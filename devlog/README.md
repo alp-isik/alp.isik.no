@@ -8,6 +8,7 @@ One short entry for each work session, the newest first.
 - On every page of an app the picture comes first, then the buttons.
 - The title and the text of About me do not jump any more when the page lies down. The page that turns is a copy without ids, and one style hung on an id. A test now compares every page with its copy.
 - The puzzle cube stands at the top left, under the plant.
+- The first page of Pull the Lever has a new pencil drawing: a track that splits in two, as in the game.
 
 ## 2026-12-23: a puzzle cube to solve
 

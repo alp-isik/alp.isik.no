@@ -100,10 +100,12 @@ test('a page that lies down looks the same as while it turned, and every caption
   page,
 }) => {
   const measure = (node) =>
-    [...node.querySelectorAll('h2, h3, p, figure, figcaption, .last, .sketch')].map(
-      (e) =>
-        `${e.tagName} ${e.offsetLeft} ${e.offsetTop} ${e.offsetWidth} ${e.offsetHeight} ${getComputedStyle(e).fontSize}`,
-    );
+    [...node.querySelectorAll('h2, h3, p, figure, figcaption, .last, .sketch')].map((e) => ({
+      name: `${e.tagName} ${e.className}`,
+      box: [e.offsetLeft, e.offsetTop, e.offsetWidth, e.offsetHeight, parseFloat(getComputedStyle(e).fontSize)],
+    }));
+  // The browser rounds each number to a whole pixel, so the same place can differ by 1.
+  const isSamePlace = (a, b) => a?.name === b?.name && a.box.every((n, i) => Math.abs(n - b.box[i]) <= 1);
   await page.setViewportSize(WIDE);
   await start(page, '/#hello');
   await page.evaluate((code) => (window.measure = eval(code)), `(${measure})`);
@@ -116,7 +118,13 @@ test('a page that lies down looks the same as while it turned, and every caption
     });
     await isStill(page);
     expect(await openPage(page)).toBe(id);
-    expect(await copy.jsonValue(), id).toEqual(await page.locator(`#${id} .page.left`).evaluate(measure));
+    const turned = await copy.jsonValue();
+    const lying = await page.locator(`#${id} .page.left`).evaluate(measure);
+    expect(turned.length, id).toBe(lying.length);
+    expect(
+      turned.filter((part, i) => !isSamePlace(part, lying[i])),
+      id,
+    ).toEqual([]);
 
     const cut = await page
       .locator(`#${id} figcaption`)

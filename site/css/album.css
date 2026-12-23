@@ -1207,6 +1207,7 @@ h3 {
 }
 .last > .sketch {
   width: 9rem;
+  margin: -0.8rem 0 0.8rem;
 }
 .strip-print {
   align-self: stretch;
