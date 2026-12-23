@@ -848,7 +848,7 @@ touch('.latte', 'steams', 'cup');
 const speaker = document.querySelector('.speaker');
 const isLoud = () => speaker.getAttribute('aria-checked') === 'true';
 
-// Each sound comes out of the speaker: its bass moves and notes float up.
+// Each sound comes out of the speaker: notes float up.
 function playSound(name) {
   if (!isLoud()) return;
   play(name);

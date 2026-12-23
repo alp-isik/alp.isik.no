@@ -1893,7 +1893,7 @@ button.thing:active > img:first-child {
 }
 .eraser {
   left: calc(var(--right) + var(--pens) + 1.6 * var(--cm));
-  top: calc(var(--pens-top) + 8.4 * var(--cm));
+  top: calc(var(--pens-top) + 4.05 * var(--cm)); /* the middle of both in one line */
 }
 .latte {
   left: calc(var(--right) + 1 * var(--cm));
@@ -2029,20 +2029,7 @@ button.thing:active > img:first-child {
     transform: translate(-0.6rem, -3.4rem) scale(1.5, 1.9);
   }
 }
-/* The bass at both ends of the speaker, and pencil notes that float up with each sound */
-.bass {
-  position: absolute;
-  left: 0;
-  top: 20%;
-  width: 3%;
-  height: 60%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, #5a5a5a, #2a2a2a 60%, #111);
-  opacity: 0;
-}
-.bass.right {
-  left: 82%;
-}
+/* Pencil notes that float up from the speaker with each sound */
 .notes {
   --to: translate(-5.4rem, -1.3rem);
   position: absolute;
@@ -2072,19 +2059,6 @@ button.thing:active > img:first-child {
 .notes svg:nth-child(3) {
   top: 0.5rem;
   width: 1.5rem;
-}
-.beats .bass {
-  animation: bass 0.22s ease-in-out 3 alternate;
-}
-@keyframes bass {
-  0% {
-    opacity: 0.9;
-    transform: none;
-  }
-  100% {
-    opacity: 0.9;
-    transform: scaleX(1.7);
-  }
 }
 .beats .notes svg {
   animation: note 1.5s ease-out;
@@ -2417,8 +2391,7 @@ button.thing:active > img:first-child {
     right: calc(50% - min(50vw, 15rem) + 2.8rem);
   }
   .lamp > img,
-  .speaker > img,
-  .bass {
+  .speaker > img {
     display: none;
   }
   .switch,
