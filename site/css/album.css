@@ -1963,10 +1963,11 @@ button.thing:active > img:first-child {
 }
 .lamp[aria-checked='false'] .moon,
 .lamp[aria-checked='true'] .sun,
+.speaker[aria-checked='false'] .on,
 .speaker[aria-checked='true'] .off {
   display: none;
 }
-.switch :is(.stem, .off) {
+.switch :is(.on, .off) {
   fill: none;
 }
 [data-theme='night'] .switch {
