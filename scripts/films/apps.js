@@ -96,7 +96,7 @@ async function filmLever(browser) {
       await page.goto(`${process.env.LEVER_URL}/play`);
       // The page holds the room of a scroll bar free: in the film it would be an empty strip.
       await page.addStyleTag({
-        content: 'html { scrollbar-gutter: auto !important; scrollbar-width: none !important; }',
+        content: 'main { scrollbar-gutter: auto !important; scrollbar-width: none !important; }',
       });
       await page.waitForTimeout(4500);
       return page;
