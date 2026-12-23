@@ -1,18 +1,11 @@
-# Lint, format check and the tests in Chrome, on each push to main and each pull request. A push that changes only docs
-# does not run it. The Actions tab has a button to run it by hand.
+# The lint, the format check and the tests in Chrome.
+# Only by hand (Actions tab, "Run workflow"): the same checks run on the PC before a push.
 name: CI
 
 on:
-  push:
-    branches: [main]
-    paths-ignore:
-      - '**.md'
-      - 'docs/**'
-      - 'devlog/**'
-  pull_request:
   workflow_dispatch:
 
-# A newer push stops the run of the one before.
+# A newer run stops the one before.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
