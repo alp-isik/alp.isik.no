@@ -54,7 +54,7 @@ Hello, Postcard Earth, ChoreLog, Pull the Lever, About me. On a phone: Hello, Ea
 | Words                                                                                                                            | Where it comes from |
 | -------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
 | A phone app for the chores at home. One tap logs a chore, you earn points, and everyone sees who did what.                       | README              |
-| I made it for our own household.                                                                                                 | README              |
+| I made it for my own household.                                                                                                  | README              |
 | Button: Read the code                                                                                                            |                     |
 | Captions: who has the most points / one tap, three points / who did what / how often                                             | the app             |
 | **When the signal drops**                                                                                                        | README              |

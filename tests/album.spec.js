@@ -95,6 +95,36 @@ test('four fast presses turn four pages, also when the pictures are slow', async
   await expect.poll(() => openPage(page)).toBe('postcard-earth-2');
 });
 
+// While a page turns, a copy of it moves. Where the copy differs from the page, the text jumps when the page lies down.
+test('a page that lies down looks the same as while it turned, and every caption fits its picture', async ({
+  page,
+}) => {
+  const measure = (node) =>
+    [...node.querySelectorAll('h2, h3, p, figure, figcaption, .last, .sketch')].map(
+      (e) =>
+        `${e.tagName} ${e.offsetLeft} ${e.offsetTop} ${e.offsetWidth} ${e.offsetHeight} ${getComputedStyle(e).fontSize}`,
+    );
+  await page.setViewportSize(WIDE);
+  await start(page, '/#hello');
+  await page.evaluate((code) => (window.measure = eval(code)), `(${measure})`);
+
+  for (const id of WIDE_PAGES.slice(WIDE_PAGES.indexOf('hello') + 1, -1)) {
+    await page.keyboard.press('ArrowRight');
+    const copy = await page.waitForFunction(() => {
+      const turning = document.querySelector('.leaf .face.back .page');
+      return turning && window.measure(turning);
+    });
+    await isStill(page);
+    expect(await openPage(page)).toBe(id);
+    expect(await copy.jsonValue(), id).toEqual(await page.locator(`#${id} .page.left`).evaluate(measure));
+
+    const cut = await page
+      .locator(`#${id} figcaption`)
+      .evaluateAll((list) => list.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent));
+    expect(cut, id).toEqual([]);
+  }
+});
+
 test('the browser Back button returns to the page before', async ({ page }) => {
   await page.setViewportSize(WIDE);
   await start(page);

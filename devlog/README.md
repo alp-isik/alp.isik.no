@@ -2,6 +2,13 @@
 
 One short entry for each work session, the newest first.
 
+## 2026-12-24: page numbers, and flat paper
+
+- Every page has a small number at its foot, and a click on it turns the page. The lifted corners are gone.
+- On every page of an app the picture comes first, then the buttons.
+- The title and the text of About me do not jump any more when the page lies down. The page that turns is a copy without ids, and one style hung on an id. A test now compares every page with its copy.
+- The puzzle cube stands at the top left, under the plant.
+
 ## 2026-12-23: a puzzle cube to solve
 
 - A click on the puzzle cube takes it up from the desk: it opens large, in 3D. A drag on a tile turns its layer, a drag beside the cube looks around it, and the keyboard can do the same.

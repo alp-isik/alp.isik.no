@@ -748,7 +748,7 @@ p {
   opacity: 0;
 }
 
-/* The outer corners: a small lift says "turn me" */
+/* The outer corners turn the page */
 .corner {
   position: absolute;
   z-index: 6;
@@ -765,41 +765,27 @@ p {
 .corner svg {
   display: none;
 }
-.corner::before {
-  content: '';
+/* The page numbers: the button to turn lies over them */
+.page[data-number]::after {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 2.1rem;
-  height: 2.1rem;
-  transform-origin: 100% 100%;
-  transition: transform 0.16s ease-out;
-  /* the shade of the lifted corner, its lighter back, and the next page in the hole */
-  background: linear-gradient(
-    135deg,
-    transparent 6%,
-    rgb(0 0 0 / 0.5) 21%,
-    #4c443c 22%,
-    #8b7d6c 33%,
-    #665b4f 49%,
-    #0c0a09 50%,
-    #1a1715 66%
-  );
+  bottom: 1.05rem;
+  font-size: 1.15rem;
+  line-height: 1;
+  color: var(--plain);
+  opacity: 0.62;
+  transition: opacity 0.16s ease-out;
 }
-.corner.prev::before {
-  right: auto;
-  left: 0;
-  transform-origin: 0 100%;
-  transform: scaleX(-1);
-  transform-origin: 50% 100%;
+.left[data-number]::after {
+  content: '\2039\a0\a0' attr(data-number);
+  left: 2.1rem;
 }
-.corner.next:hover::before,
-.corner.next:focus-visible::before {
-  transform: scale(1.7);
+.right[data-number]::after {
+  content: attr(data-number) '\a0\a0\203a';
+  right: 2.1rem;
 }
-.corner.prev:hover::before,
-.corner.prev:focus-visible::before {
-  transform: translate(35%, 0) scale(-1.7, 1.7);
+.stage:has(.corner.prev:is(:hover, :focus-visible)) .left::after,
+.stage:has(.corner.next:is(:hover, :focus-visible)) .right::after {
+  opacity: 1;
 }
 .at-start .prev,
 .at-end .next,
@@ -1153,14 +1139,15 @@ h3 {
   max-width: 25.6rem;
 }
 .chorelog .view > img {
-  aspect-ratio: 1.2;
+  aspect-ratio: 1.22;
   object-position: 50% 70%;
 }
 .view figcaption {
   font-size: 1.36rem;
 }
 .chorelog .view {
-  width: 17.4rem;
+  width: 16.9rem;
+  margin-top: 1.3rem;
 }
 .world {
   align-self: stretch;
@@ -1198,7 +1185,28 @@ h3 {
 }
 .group {
   align-self: stretch;
+  margin-top: 1.9rem;
+}
+.world {
   margin-top: auto;
+}
+.world + .row {
+  margin-bottom: auto;
+}
+/* The foot of a page: the buttons, and a drawing next to them */
+.last {
+  align-self: stretch;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 1.7rem;
+}
+.last > .links {
+  margin: 0;
+  align-self: flex-start;
+}
+.last > .sketch {
+  width: 9rem;
 }
 .strip-print {
   align-self: stretch;
@@ -1225,16 +1233,11 @@ h3 {
 .main {
   flex: none;
   width: 18.4rem;
-  align-self: center;
+  margin: auto;
 }
 .main .film {
   aspect-ratio: 780 / 1484;
   height: auto;
-}
-.two .washing {
-  flex: 1;
-  width: 8rem;
-  margin: 0 -1.2rem 0 0;
 }
 .even {
   gap: 1.6rem;
@@ -1593,7 +1596,7 @@ h1 > img {
 .me > img {
   height: auto;
 }
-#about h2 {
+.about h2 {
   margin-top: 1.5rem;
 }
 .about .what {
@@ -1777,9 +1780,6 @@ h1 > img {
 .sketch.lever {
   width: 9.6rem;
 }
-.sketch.tram {
-  width: 11rem;
-}
 
 /* ---- The desk of somebody who sits at the lower edge of the screen ----
    Everything has its real size next to the album: --cm is one centimeter, and it comes from the height of the shut album (--album). The real sizes stand in
@@ -1876,12 +1876,13 @@ button.thing:active > img:first-child {
   top: calc((var(--top) - 4.4 * var(--cm)) / 2);
 }
 .cube {
-  right: calc(var(--left) + 2 * var(--cm));
-  top: calc(var(--below) + (var(--rest) - 17.7 * var(--cm)) / 3);
+  /* next to the tabs of the left pages, and never cut off by the window */
+  left: max(0.7rem, 50% - var(--book-w) / 2 - 5.4rem - 6.5 * var(--cm));
+  top: calc(var(--top) + 4.6rem + 2.2 * var(--cm));
 }
 .controller {
   right: calc(var(--left) + 1 * var(--cm));
-  bottom: calc((var(--rest) - 17.7 * var(--cm)) / 3);
+  bottom: calc((var(--rest) - 10.2 * var(--cm)) / 2);
 }
 .pencil {
   left: calc(var(--right) + var(--pens));
@@ -2306,8 +2307,8 @@ button.thing:active > img:first-child {
   .corner.prev {
     left: 0.3rem;
   }
-  .corner::before {
-    display: none;
+  .page[data-number]::after {
+    content: none;
   }
   .corner svg {
     display: block;
@@ -2471,11 +2472,6 @@ button.thing:active > img:first-child {
     padding: 0.5rem 0.5rem 2.4rem;
     margin-top: 0;
   }
-  .two .washing {
-    flex: 1;
-    align-self: flex-end;
-    margin: 0 0 1rem;
-  }
   .even .phone {
     width: 60%;
   }
@@ -2608,7 +2604,7 @@ button.thing:active > img:first-child {
   .me {
     width: 13rem;
   }
-  #about h2 {
+  .about h2 {
     margin-top: 1.1rem;
   }
   .about .what {

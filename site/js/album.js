@@ -48,6 +48,11 @@ const pages = spreads.flatMap((spread, s) =>
     .filter(({ node, isMerged }) => !isMerged && !('empty' in node.dataset)),
 );
 
+// The numbers at the foot of the pages. The covers and the first black leaf have none.
+document
+  .querySelectorAll('.spread:not(.is-cover) .page:not(.flyleaf, [data-empty])')
+  .forEach((page, i) => (page.dataset.number = i + 1));
+
 // Where we are: a spread on a wide screen, a page on a phone. While the pictures of the next page load, `aim` is there already,
 // so a second press counts from it.
 let here = 0;
