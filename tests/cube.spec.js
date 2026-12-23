@@ -247,7 +247,7 @@ test('on the desk it lies as the visitor left it, by day and by night', async ({
       const [whole, cube] = [img, button].map((it) => it.getBoundingClientRect());
       const scale = canvas.width / whole.width;
       const pad = (canvas.width - cube.width * scale) / 2;
-      return [0.52, 0.72].map((down) =>
+      return [0.61, 0.775].map((down) =>
         [1 / 6, 1 / 2, 5 / 6].map((across) => [
           ...pen
             .getImageData(pad + across * cube.width * scale, pad + down * cube.height * scale, 1, 1)

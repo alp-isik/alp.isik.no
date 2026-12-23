@@ -4,7 +4,7 @@
 // paints them on the block, and they bend down with its edges. The light stays where it is while the cube turns.
 import { FACES, apply, multiply, placeOf, rotation } from './cube-state.js';
 
-const EYE = 12; // from the middle of the cube to the eye, in the hand. One piece is 1 wide
+const EYE = 24; // from the middle of the cube to the eye, in the hand. One piece is 1 wide
 const LENS = 0.375; // for each step that the eye is away. With this the cube fits in the canvas at every angle
 const HALF = 1.5; // half of the cube
 const ROUND = 0.085; // the edges of a piece
@@ -46,7 +46,7 @@ void main() {
   float away = eye - p.z;
   float lens = eye * ${LENS};
   // Nothing of the cube is more than 4 in front of its middle or behind it.
-  gl_Position = vec4(p.x * lens, -p.y * lens, (eye * away - eye * eye + 16.0) / 4.0, away);
+  gl_Position = vec4(p.x * lens, -p.y * lens, (16.0 - eye * p.z) / 4.0, away);
   facing = view * normal;
   at = spot.xy;
   tile = tiles[int(spot.z)];

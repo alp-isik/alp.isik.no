@@ -4,8 +4,8 @@ import { edgesOf, makePainter } from './cube-draw.js';
 import { multiply, rotation } from './cube-state.js';
 
 // Straight, seen from above: the top lies flat to the eye, and the three layers stand under it.
-export const ON_DESK = { yaw: 0, pitch: -60 };
-const EYE = 40; // far away, as for the other things on the desk, so it does not get narrow at its foot
+export const ON_DESK = { yaw: 0, pitch: -70 };
+const EYE = 1000; // so far away that there is no perspective: its sides are straight, like all things on the desk
 export const matrixOf = ({ yaw, pitch }) => multiply(rotation(0, pitch), rotation(1, yaw));
 
 const small = document.createElement('canvas');
