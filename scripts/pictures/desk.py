@@ -19,7 +19,7 @@ OUT = ROOT / "site" / "img" / "desk"
 # thing only needs its line here. The width is that of the painted thing, as it lies on the desk.
 ALBUM = 36  # the height of the shut album, 28 cm wide
 WIDTH = {
-    "latte": 15,  # the saucer is 14.5, and the ear of the cup looks out
+    "latte": 15,  # the saucer
     "controller": 16,
     "cube": 5.7,
     "pencil": 1.25,  # 14 long, and the clip stands out
