@@ -12,21 +12,18 @@ const BLACK = [0, 0, 0, 0];
 
 // The colors of the painting on the desk.
 const COLORS = {
-  white: [0.93, 0.915, 0.89, 1],
-  yellow: [0.9, 0.745, 0.17, 1],
-  red: [0.79, 0.2, 0.225, 1],
-  orange: [0.89, 0.52, 0.225, 1],
-  blue: [0.21, 0.435, 0.79, 1],
-  green: [0.24, 0.62, 0.25, 1],
+  white: [0.87, 0.86, 0.83, 1],
+  yellow: [0.85, 0.7, 0.18, 1],
+  red: [0.75, 0.23, 0.24, 1],
+  orange: [0.83, 0.51, 0.24, 1],
+  blue: [0.24, 0.435, 0.735, 1],
+  green: [0.31, 0.58, 0.26, 1],
 };
 
 // By day the light comes from the window at the upper left, at night from the lamp at the upper right, as in the pictures of the desk.
 const LIGHT = {
   day: { sun: [-0.42, -0.56, 0.71], tint: [1, 1, 1] },
   night: { sun: [0.46, -0.54, 0.7], tint: [0.9, 0.79, 0.64] },
-  // On the desk it is a small thing among the others: by day a little calmer, at night far from the lamp.
-  'day-desk': { sun: [-0.42, -0.56, 0.71], tint: [0.95, 0.94, 0.92] },
-  'night-desk': { sun: [0.46, -0.54, 0.7], tint: [0.5, 0.4, 0.28] },
 };
 
 const VERTEX = `#version 300 es
@@ -36,18 +33,26 @@ in vec3 spot; // across and down on its face, from -0.5 to 0.5, and the number o
 uniform mat3 view;
 uniform vec3 home;
 uniform float size;
-uniform float eye;
 uniform vec4 tiles[6];
 out vec3 facing;
+out vec3 across; // the two ways of the face
+out vec3 down;
 out vec2 at;
 out vec4 tile;
 void main() {
   vec3 p = view * (place * size + home);
-  float away = eye - p.z;
-  float lens = eye * ${LENS};
+  float away = ${EYE}.0 - p.z;
+  float lens = ${EYE * LENS}.0;
   // Nothing of the cube is more than 4 in front of its middle or behind it.
-  gl_Position = vec4(p.x * lens, -p.y * lens, (16.0 - eye * p.z) / 4.0, away);
+  gl_Position = vec4(p.x * lens, -p.y * lens, (16.0 - ${EYE}.0 * p.z) / 4.0, away);
   facing = view * normal;
+  int axis = spot.z < 1.5 ? 1 : spot.z < 3.5 ? 2 : 0;
+  vec3 u = vec3(0.0);
+  vec3 v = vec3(0.0);
+  u[(axis + 1) % 3] = 1.0;
+  v[(axis + 2) % 3] = 1.0;
+  across = view * u;
+  down = view * v;
   at = spot.xy;
   tile = tiles[int(spot.z)];
 }`;
@@ -55,6 +60,8 @@ void main() {
 const FRAGMENT = `#version 300 es
 precision highp float;
 in vec3 facing;
+in vec3 across;
+in vec3 down;
 in vec2 at;
 in vec4 tile;
 uniform vec3 sun;
@@ -65,19 +72,45 @@ float outside(vec2 p, float reach, float corner) {
   vec2 q = abs(p) - reach + corner;
   return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - corner;
 }
-float grain(vec2 p) {
-  return fract(sin(dot(floor(p * 70.0), vec2(12.99, 78.23))) * 43758.55) - 0.5;
+const float REACH = 0.47;
+const float CORNER = 0.12;
+const vec2 STEP = vec2(0.004, 0.0);
+float edgeAt(vec2 p) {
+  return outside(p, REACH, CORNER);
+}
+// Soft bumps, as on matte plastic.
+float dots(vec2 p) {
+  return fract(sin(dot(p, vec2(12.99, 78.23))) * 43758.55);
+}
+float bumps(vec2 p) {
+  vec2 cell = floor(p);
+  vec2 f = smoothstep(0.0, 1.0, p - cell);
+  return mix(
+    mix(dots(cell), dots(cell + vec2(1.0, 0.0)), f.x),
+    mix(dots(cell + vec2(0.0, 1.0)), dots(cell + vec2(1.0, 1.0)), f.x),
+    f.y
+  );
+}
+float surface(vec2 p) {
+  return bumps(p * 34.0 + tile.xy * 90.0) + 0.6 * bumps(p * 71.0);
 }
 void main() {
   vec3 n = normalize(facing);
-  float light = 0.6 + 0.5 * max(dot(n, sun), 0.0);
-  float shine = pow(max(dot(n, normalize(sun + vec3(0.0, 0.0, 1.0))), 0.0), 26.0);
-  float edge = outside(at, 0.468, 0.105);
-  float soft = max(fwidth(edge), 0.001);
+  float edge = edgeAt(at);
+  float soft = max(fwidth(edge), 0.004);
   float onTile = tile.a * (1.0 - smoothstep(-soft, soft, edge));
-  float rim = 1.0 - 0.3 * smoothstep(-0.018, 0.0, edge);
-  vec3 paint = tile.rgb * (light + grain(at) * 0.022) * rim + shine * 0.07;
-  vec3 body = vec3(0.045) * light + shine * 0.05;
+  // A tile bends down at its edge: the side to the light gets a bright line, the other one a dark line.
+  float bend = smoothstep(-0.045, 0.0, edge);
+  vec2 away = vec2(edgeAt(at + STEP.xy) - edgeAt(at - STEP.xy), edgeAt(at + STEP.yx) - edgeAt(at - STEP.yx)) / 0.008;
+  vec2 bump = vec2(surface(at + STEP.xy) - surface(at - STEP.xy), surface(at + STEP.yx) - surface(at - STEP.yx));
+  vec2 lean = away * bend * 1.1 - bump * 0.16;
+  vec3 top = normalize(n + across * lean.x + down * lean.y);
+  vec3 middle = normalize(sun + vec3(0.0, 0.0, 1.0)); // between the light and the eye
+  float light = 0.58 + 0.55 * max(dot(top, sun), 0.0);
+  float shine = pow(max(dot(top, middle), 0.0), 18.0);
+  vec3 paint = tile.rgb * light + shine * (0.07 + bend * 0.12);
+  float frame = pow(max(dot(n, middle), 0.0), 9.0);
+  vec3 body = vec3(0.05, 0.048, 0.046) * (0.7 + frame) + frame * 0.05;
   color = vec4(mix(body, paint, onTile) * tint, 1.0);
 }`;
 
@@ -148,8 +181,8 @@ export function makePainter(canvas) {
     gl.vertexAttribPointer(where, 3, gl.FLOAT, false, 36, i * 12);
   });
   gl.enable(gl.DEPTH_TEST);
-  const [view, home, size, far, tiles, sun, tint] = ['view', 'home', 'size', 'eye', 'tiles', 'sun', 'tint'].map(
-    (name) => gl.getUniformLocation(program, name),
+  const [view, home, size, tiles, sun, tint] = ['view', 'home', 'size', 'tiles', 'sun', 'tint'].map((name) =>
+    gl.getUniformLocation(program, name),
   );
 
   const drawBlock = (matrix, place, scale, colors) => {
@@ -163,12 +196,10 @@ export function makePainter(canvas) {
 
   // turning: the layer that is on its way, { axis, layer, angle }, or nothing.
   // light: one of LIGHT. side: how many pixels the canvas gets on each side.
-  // eye: how far away it is.
-  return ({ pieces, turning, look, light, side, eye = EYE }) => {
+  return ({ pieces, turning, look, light, side }) => {
     if (canvas.width !== side) canvas.width = canvas.height = side;
     gl.viewport(0, 0, side, side);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.uniform1f(far, eye);
     gl.uniform3fv(sun, LIGHT[light].sun);
     gl.uniform3fv(tint, LIGHT[light].tint);
     const turned = turning && multiply(look, rotation(turning.axis, turning.angle));
@@ -208,19 +239,19 @@ export function pointAt(canvas, look, x, y) {
 }
 
 // Where a point of the cube is on a canvas of this width, from its middle.
-export function onScreen(width, look, point, eye = EYE) {
+export function onScreen(width, look, point) {
   const [x, y, z] = apply(look, point);
-  const scale = (width / 2) * ((LENS * eye) / (eye - z));
+  const scale = (width / 2) * ((LENS * EYE) / (EYE - z));
   return [x * scale, y * scale];
 }
 
 // How far the cube reaches on a canvas of this width, from its middle. Each corner of the cube is a small ball.
-export function edgesOf(width, look, eye = EYE) {
+export function edgesOf(width, look) {
   const ends = [-1, 1].map((v) => v * (HALF - ROUND));
   const balls = ends.flatMap((x) => ends.flatMap((y) => ends.map((z) => [x, y, z])));
   const reach = balls.map((ball) => {
-    const [x, y] = onScreen(width, look, ball, eye);
-    const radius = (ROUND * width * LENS * eye) / 2 / (eye - apply(look, ball)[2]);
+    const [x, y] = onScreen(width, look, ball);
+    const radius = (ROUND * width * LENS * EYE) / 2 / (EYE - apply(look, ball)[2]);
     return { left: x - radius, right: x + radius, top: y - radius, bottom: y + radius };
   });
   return {

@@ -21,7 +21,7 @@ ALBUM = 36  # the height of the shut album, 28 cm wide
 WIDTH = {
     "latte": 15,  # the saucer
     "controller": 16,
-    "cube": 5.7,
+    "cube": 5.73,
     "pencil": 1.25,  # 14 long, and the clip stands out
     "eraser": 2.1,  # 5.7 long
     "lamp": 12.5,  # the shade
@@ -156,14 +156,11 @@ def remember_size(name, picture, pad, scale):
 
 
 def thing(name, day, high, night_rgb, day_rgb=(1, 1, 1), day_saturation=1.0, night_saturation=0.88, night=None):
-    """night: its picture for the night, when its own light must change sides. night_rgb None: both pictures have their light."""
+    """night: its picture for the night, when its own light must change sides."""
     print(name)
     for is_night, image in ((False, day), (True, night or day)):
         image, scale = to_scale(image, WIDTH[name])
-        if night_rgb is None:
-            lit = image
-        else:
-            lit = tint(image, night_rgb, night_saturation, 1.1) if is_night else tint(image, day_rgb, day_saturation)
+        lit = tint(image, night_rgb, night_saturation, 1.1) if is_night else tint(image, day_rgb, day_saturation)
         picture, pad = lie(lit, high, is_night, scale)
         suffix = "-night" if is_night else ""
         picture.save(OUT / f"{name}{suffix}.webp", quality=88, alpha_quality=92, method=6)
@@ -278,6 +275,41 @@ def plain_speaker():
     return trim(key(speaker))
 
 
+# The nine tiles of the painted cube, row by row, and those of the first cube in cube-state.js: its top and its front.
+CUBE_PAINTED = "WYROBGBWY"
+CUBE_TOP, CUBE_FRONT = "RYOGWGOBY", "WYROBGBWY"
+CUBE_COLUMNS, CUBE_ROWS = ((37, 122), (129, 213), (220, 305)), ((40, 123), (130, 215), (222, 309))  # its tiles, in pixels
+
+
+def stacked_cube():
+    """A full cube out of the painting, which shows its front and one low row: the front becomes the top, and under it
+    stand three low rows, straight. cube-desk.js lays the tiles in a new order, so all of them are on one even grid."""
+    painted = key_ground(painting("cube"))
+    rim = 2  # pixels of the black piece around a tile
+    side, low = 88, 27  # pixels of a tile. The low row of the painting has the same share
+    cube = Image.new("RGBA", (3 * side, 3 * side + 3 * low))
+    cube.paste((17, 16, 16, 255), (0, 0, *cube.size))
+    # Each piece has round corners, also at the outline of the cube. Drawn 4 times as large, so its edge is smooth.
+    shape = Image.new("L", (4 * cube.width, 4 * cube.height))
+    pen = ImageDraw.Draw(shape)
+    pen.rectangle((16, 16, shape.width - 16, shape.height - 16), 255)
+    for spot, color in enumerate(CUBE_TOP + CUBE_FRONT):
+        row, col = divmod(CUBE_PAINTED.index(color), 3)
+        (left, right), (top, bottom) = CUBE_COLUMNS[col], CUBE_ROWS[row]
+        tile = painted.crop((left - rim, top - rim, right + 1 + rim, bottom + 1 + rim))
+        row, col = divmod(spot, 3)
+        if row < 3:
+            x, y, height, corner = col * side, row * side, side, 12
+            piece = tile.resize((side, side), Image.LANCZOS)
+        else:
+            x, y, height, corner = col * side, 3 * side + (row - 3) * low, low, 6
+            piece = tint(tile.resize((side, low), Image.LANCZOS), (0.67, 0.61, 0.59))
+        cube.alpha_composite(piece, (x, y))
+        pen.rounded_rectangle((4 * x, 4 * y, 4 * (x + side) - 1, 4 * (y + height) - 1), 4 * corner, 255)
+    cube.putalpha(shape.resize(cube.size, Image.LANCZOS))
+    return cube
+
+
 def write_sizes():
     page = ROOT / "site" / "index.html"
     html = page.read_text(encoding="utf8")
@@ -305,7 +337,7 @@ thing("pencil", shade_across(pencil, 1.5, 0.7), 0.4, (1.75, 1.40, 1.04), (1.05, 
 eraser = trim(key_ground(painting("eraser"))).transpose(Image.ROTATE_90)
 thing("eraser", eraser, 0.6, (1.02, 0.81, 0.59), night=eraser.transpose(Image.FLIP_LEFT_RIGHT))
 
-thing("cube", Image.open(ART / "cube.webp").convert("RGBA"), 1.9, None, night=Image.open(ART / "cube-night.webp").convert("RGBA"))
+thing("cube", stacked_cube(), 1.9, (0.64, 0.52, 0.38), (0.95, 0.95, 0.95), 0.78, 0.62)
 thing("tram", Image.open(ART / "tram.webp").convert("RGBA"), 0.8, (0.76, 0.64, 0.48))
 controller = tint(trim(key_ground(painting("controller"), 7, 5)), (1, 1, 1), 1.0, 0.86)
 thing("controller", controller, 1.5, (1.08, 0.88, 0.70))

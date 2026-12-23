@@ -1,39 +1,59 @@
-// The puzzle cube as it lies on the desk: the same drawing as the large one, small, and in the light of the desk.
-// scripts/pictures/cube.js makes the first pictures with it. Later the page makes its own, so the cube lies there as the visitor left it.
-import { edgesOf, makePainter } from './cube-draw.js';
-import { multiply, rotation } from './cube-state.js';
+// The puzzle cube on the desk, as the visitor left it. Its picture is painted (scripts/pictures/desk.py makes it), so its
+// tiles are only laid in a new order: the picture of the first cube has every color on the top and on the side.
+import { atFirst, colorsOf, multiply, placeOf, rotation } from './cube-state.js';
 
-// Straight, seen from above: a square top, and under it the three layers, each 0.31 as high as a row of the top.
+// Straight, seen from above: a square top, and under it the three layers.
 export const ON_DESK = { yaw: 0, pitch: -73 };
-const STRETCH = 1 / Math.sin((73 * Math.PI) / 180); // from this angle the top is a little flat: this makes it square
-const EYE = 1000; // so far away that there is no perspective: its sides are straight, like all things on the desk
 export const matrixOf = ({ yaw, pitch }) => multiply(rotation(0, pitch), rotation(1, yaw));
 
-const small = document.createElement('canvas');
-let paint = null;
-
-// The cube on a canvas of its own, cut at its edges. light: 'day-desk' or 'night-desk'. Nothing when the browser cannot draw it.
-export function drawForDesk(pieces, light, width) {
-  if (!paint || small.getContext('webgl2').isContextLost()) paint = makePainter(small);
-  if (!paint) return null;
-  const look = matrixOf(ON_DESK);
-  const { left, right, top, bottom } = edgesOf(1, look, EYE);
-  const side = Math.round(width / (right - left));
-  paint({ pieces, look, light, side, eye: EYE });
-  const cut = document.createElement('canvas');
-  cut.width = width;
-  cut.height = Math.round((bottom - top) * side * STRETCH);
-  const pen = cut.getContext('2d');
-  pen.scale(1, STRETCH);
-  pen.drawImage(small, -(0.5 + left) * side, -(0.5 + top) * side);
-  return cut;
+const STEPS = [-1, 0, 1];
+// The places in sight, row by row: nine on the top, then nine on the front.
+const PLACES = [
+  ...STEPS.flatMap((z) => STEPS.map((x) => `U ${[x, -1, z]}`)),
+  ...STEPS.flatMap((y) => STEPS.map((x) => `F ${[x, y, 1]}`)),
+];
+function tilesOf(pieces) {
+  const colors = new Map(
+    pieces.flatMap((piece) => colorsOf(piece).map(([face, color]) => [`${face} ${placeOf(piece)}`, color])),
+  );
+  return PLACES.map((place) => colors.get(place));
 }
+const FIRST_TILES = tilesOf(atFirst());
 
-let first = null; // the pictures that came with the page. Their shadows stay
+let first = null; // the two pictures that came with the page
 async function load(src) {
   const image = Object.assign(new Image(), { src });
   await image.decode();
   return image;
+}
+
+// room: how much of the picture lies around the cube for its shadow, on each side, as a part of the width.
+function lay(picture, room, tiles) {
+  const canvas = document.createElement('canvas');
+  canvas.width = picture.naturalWidth;
+  canvas.height = picture.naturalHeight;
+  const pen = canvas.getContext('2d');
+  pen.drawImage(picture, 0, 0);
+  const pad = Math.round(room * canvas.width);
+  const wide = (canvas.width - 2 * pad) / 3; // a tile of the top is as high as it is wide
+  const low = (canvas.height - 2 * pad) / 3 - wide; // a tile of the front
+  const boxOf = (spot) => {
+    const row = Math.floor(spot / 3);
+    const isTop = row < 3;
+    return [
+      pad + (spot % 3) * wide + 1,
+      pad + (isTop ? row * wide : 3 * wide + (row - 3) * low) + 1,
+      wide - 2,
+      (isTop ? wide : low) - 2,
+    ];
+  };
+  pen.globalCompositeOperation = 'source-atop'; // the round corners at the outline stay
+  tiles.forEach((color, spot) => {
+    if (color === FIRST_TILES[spot]) return;
+    const from = spot < 9 ? FIRST_TILES.indexOf(color) : FIRST_TILES.indexOf(color, 9);
+    pen.drawImage(picture, ...boxOf(from), ...boxOf(spot));
+  });
+  return new Promise((done) => canvas.toBlob((blob) => done(URL.createObjectURL(blob)), 'image/webp', 0.95));
 }
 
 // Puts the cube as it is now in the two pictures on the desk. Ready when it shows.
@@ -41,21 +61,11 @@ export async function layDown(button, pieces) {
   const img = button.querySelector('img');
   first ??= { day: img.dataset.day, night: img.dataset.night };
   const style = getComputedStyle(button);
-  const room = style.getPropertyValue('--p') / style.getPropertyValue('--iw'); // for the shadow, on each side
+  const room = style.getPropertyValue('--p') / style.getPropertyValue('--iw');
+  const tiles = tilesOf(pieces);
   const old = [img.dataset.day, img.dataset.night];
   const [day, night] = await Promise.all(
-    ['day', 'night'].map(async (time) => {
-      const picture = await load(first[time]);
-      const canvas = document.createElement('canvas');
-      canvas.width = picture.naturalWidth;
-      canvas.height = picture.naturalHeight;
-      const pen = canvas.getContext('2d');
-      const pad = Math.round(room * canvas.width);
-      pen.drawImage(picture, 0, 0);
-      pen.drawImage(drawForDesk(pieces, `${time}-desk`, canvas.width - 2 * pad), pad, pad);
-      const blob = await new Promise((done) => canvas.toBlob(done, 'image/webp', 0.92));
-      return URL.createObjectURL(blob);
-    }),
+    [first.day, first.night].map(async (src) => lay(await load(src), room, tiles)),
   );
   // The switch for day and night reads the same two names.
   Object.assign(img.dataset, { day, night });

@@ -5,8 +5,8 @@ One short entry for each work session, the newest first.
 ## 2026-12-23: a puzzle cube to solve
 
 - A click on the puzzle cube takes it up from the desk: it opens large, in 3D. A drag on a tile turns its layer, a drag beside the cube looks around it, and the keyboard can do the same.
-- The painted cube of the desk is gone. The new one is the same drawing as the large one, only small. So it lies on the desk the way a visitor left it, by day and by night.
-- The tiles are not shapes of their own: one small program for the graphics card paints them on 26 black blocks with round edges.
+- The painted cube of the desk is gone. The new one shows all three layers. It is built from the painted tiles of the old one, and the page lays them in a new order. So it lies on the desk the way a visitor left it, by day and by night.
+- The tiles are not shapes of their own: one small program for the graphics card paints them on 26 black blocks with round edges, with the soft plastic look of the painted ones.
 - All of it is 5 small files that load with the click. No library.
 
 ![The puzzle cube in the hand](2026-12-23-puzzle-cube.webp)
