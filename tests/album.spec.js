@@ -170,6 +170,19 @@ test('a click on a thing at the edge of the window does not move the desk', asyn
   expect(await placeOfCup()).toBe(before);
 });
 
+test('with the sound on, the tram rings and the latte only steams', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  await start(page, '/#hello');
+  const speaker = page.locator('.speaker');
+  await speaker.click();
+  await expect(speaker).not.toHaveClass(/beats/); // the hello of the speaker is over
+  await page.locator('.latte').click();
+  await expect(page.locator('.latte')).toHaveClass(/steams/);
+  await expect(speaker).not.toHaveClass(/beats/);
+  await page.locator('.tram.thing').click();
+  await expect(speaker).toHaveClass(/beats/);
+});
+
 test('nothing shows a text on hover', async ({ page }) => {
   await start(page, '/#hello');
   await expect(page.locator('[title]')).toHaveCount(0);

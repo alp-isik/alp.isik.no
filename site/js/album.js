@@ -828,12 +828,12 @@ document.addEventListener('click', async (e) => {
 
 /* ---- Things on the desk ---- */
 
-// Plays the small move of a thing once, and its sound.
+// Plays the small move of a thing once, and its sound if it has one.
 function touch(selector, className, sound) {
   const thing = document.querySelector('.thing' + selector);
   thing.addEventListener('click', () => {
     if (!calm.matches) thing.classList.add(className);
-    playSound(sound);
+    if (sound) playSound(sound);
   });
   thing.addEventListener(
     'animationend',
@@ -841,7 +841,7 @@ function touch(selector, className, sound) {
   );
 }
 touch('.tram', 'rolls', 'tram');
-touch('.latte', 'steams', 'cup');
+touch('.latte', 'steams');
 
 /* ---- The speaker is the sound switch. It starts off, and the choice is not saved: a page that makes a sound by itself is rude ---- */
 

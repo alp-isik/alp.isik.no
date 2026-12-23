@@ -8,6 +8,7 @@ One short entry for each work session, the newest first.
 - The shut album is seen from right above: only a little of its thickness looks out at the open side.
 - The lamp and the speaker each got a real slide switch in place of the round icons. The one on the speaker shows a loudspeaker, not a music note: it turns on sounds, not music. Its two moving ends are gone, they looked bad.
 - The eraser lies next to the middle of the pencil.
+- The latte steams without a sound.
 - No text on hover any more.
 
 ![The desk with everything in its real size](2026-12-23-real-sizes.webp)

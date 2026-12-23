@@ -1,4 +1,4 @@
-// The sounds of the album, made in the browser: paper, a switch, a cup, a small tram.
+// The sounds of the album, made in the browser: paper, a switch, a small tram.
 // Off until somebody turns the speaker on. No sound files.
 let audio = null;
 let out = null;
@@ -83,10 +83,6 @@ const SOUNDS = {
     click(t);
     click(t + 0.07, 0.16);
   },
-  cup: (t) =>
-    [1860, 2790, 4210].forEach((pitch, i) =>
-      tone(t + i * 0.004, { pitch, length: 0.5 - i * 0.12, level: 0.12 - i * 0.03 }),
-    ),
   hello: (t) =>
     [523, 659, 784].forEach((pitch, i) => tone(t + i * 0.13, { pitch, length: 0.5, level: 0.16, type: 'triangle' })),
   tram: (t) => {
