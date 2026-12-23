@@ -132,6 +132,18 @@ for (const [name, viewport] of [
   });
 }
 
+test('the shut album does not cover the things on the desk', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  for (const id of ['cover', 'end']) {
+    await start(page, '/');
+    await start(page, `/#${id}`);
+    for (const name of ['Night', 'Sound']) await page.getByRole('switch', { name }).click({ trial: true });
+    for (const name of ['Push the toy tram', 'Warm the latte up']) {
+      await page.getByRole('button', { name }).click({ trial: true });
+    }
+  }
+});
+
 test('the lamp turns the night on, and the choice stays', async ({ page }) => {
   await start(page, '/#hello');
   const lamp = page.getByRole('switch', { name: 'Night' });

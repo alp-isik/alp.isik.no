@@ -251,6 +251,19 @@ p {
   translate: -1.75% 1.68%;
 }
 
+/* Only the book itself takes a click. The shut album slides over, and the empty half of its box then lies over the things on the desk */
+.stage,
+.boards > *,
+.is-cover > [data-empty] {
+  pointer-events: none;
+}
+.page,
+.board,
+.stack i,
+.corner {
+  pointer-events: auto;
+}
+
 /* The pages that lie under the open ones: thinner on one side, thicker on the other */
 .stack,
 .spreads,
