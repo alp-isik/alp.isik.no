@@ -138,7 +138,7 @@ test('the shut album does not cover the things on the desk', async ({ page }) =>
     await start(page, '/');
     await start(page, `/#${id}`);
     for (const name of ['Night', 'Sound']) await page.getByRole('switch', { name }).click({ trial: true });
-    for (const name of ['Push the toy tram', 'Warm the latte up']) {
+    for (const name of ['Push the toy tram', 'Warm the latte up', 'Pick up the puzzle cube']) {
       await page.getByRole('button', { name }).click({ trial: true });
     }
   }

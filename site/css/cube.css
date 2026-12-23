@@ -1,0 +1,116 @@
+/* The puzzle cube in the hand: large in the middle, over the dimmed page. It loads with the first click on the cube (cube.js). */
+.cube-box {
+  --bar: 9.4rem; /* room for the line and the buttons. The line takes two or three rows on a phone */
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #f6efe4;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cube-box[open] {
+  display: grid;
+  grid-template-rows: 1fr var(--bar);
+  place-items: center;
+}
+.cube-box:active {
+  cursor: grabbing;
+}
+.cube-box::backdrop {
+  background: none;
+}
+/* The dim is a part of the box, so it goes away while the cube flies back */
+.cube-box::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(22 14 8 / 0.82);
+}
+.cube-box::before,
+.cube-bar,
+.cube-close {
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+}
+.cube-box.is-up::before,
+.is-up .cube-bar,
+.is-up .cube-close {
+  opacity: 1;
+}
+.cube-box canvas {
+  --side: min(100dvw, 100dvh - var(--bar));
+  position: relative;
+  width: var(--side);
+  height: var(--side);
+  border-radius: 2rem;
+}
+.cube-box canvas:focus-visible {
+  outline-offset: -5px;
+}
+.cube-box:not(.is-up) canvas {
+  outline: none;
+}
+.cube-bar {
+  position: relative;
+  align-self: start;
+  padding: 0.6rem 1rem 0;
+  text-align: center;
+  cursor: default;
+}
+.cube-bar #cube-line {
+  text-wrap: balance;
+}
+.cube-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 1.2rem;
+  margin-top: 1rem;
+}
+.cube-buttons .slip {
+  min-width: 5.4rem;
+  min-height: 44px;
+  touch-action: manipulation;
+}
+.cube-buttons .slip:active {
+  scale: 0.96;
+}
+.cube-close {
+  position: absolute;
+  top: calc(1.2rem + env(safe-area-inset-top));
+  right: calc(1.2rem + env(safe-area-inset-right));
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  touch-action: manipulation;
+}
+.cube-close:hover {
+  background: rgb(255 248 236 / 0.14);
+}
+.cube-close svg {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+/* The desk has no cube while it is in the hand */
+.cube.is-away > img {
+  visibility: hidden;
+}
+@media (max-width: 600px) {
+  .cube-box {
+    --bar: 13rem;
+  }
+}

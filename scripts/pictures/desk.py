@@ -156,11 +156,14 @@ def remember_size(name, picture, pad, scale):
 
 
 def thing(name, day, high, night_rgb, day_rgb=(1, 1, 1), day_saturation=1.0, night_saturation=0.88, night=None):
-    """night: its picture for the night, when its own light must change sides."""
+    """night: its picture for the night, when its own light must change sides. night_rgb None: both pictures have their light."""
     print(name)
     for is_night, image in ((False, day), (True, night or day)):
         image, scale = to_scale(image, WIDTH[name])
-        lit = tint(image, night_rgb, night_saturation, 1.1) if is_night else tint(image, day_rgb, day_saturation)
+        if night_rgb is None:
+            lit = image
+        else:
+            lit = tint(image, night_rgb, night_saturation, 1.1) if is_night else tint(image, day_rgb, day_saturation)
         picture, pad = lie(lit, high, is_night, scale)
         suffix = "-night" if is_night else ""
         picture.save(OUT / f"{name}{suffix}.webp", quality=88, alpha_quality=92, method=6)
@@ -302,8 +305,7 @@ thing("pencil", shade_across(pencil, 1.5, 0.7), 0.4, (1.75, 1.40, 1.04), (1.05, 
 eraser = trim(key_ground(painting("eraser"))).transpose(Image.ROTATE_90)
 thing("eraser", eraser, 0.6, (1.02, 0.81, 0.59), night=eraser.transpose(Image.FLIP_LEFT_RIGHT))
 
-cube = trim(key_ground(painting("cube")))
-thing("cube", cube, 1.9, (0.64, 0.52, 0.38), (0.95, 0.95, 0.95), 0.78, 0.62)
+thing("cube", Image.open(ART / "cube.webp").convert("RGBA"), 1.9, None, night=Image.open(ART / "cube-night.webp").convert("RGBA"))
 thing("tram", Image.open(ART / "tram.webp").convert("RGBA"), 0.8, (0.76, 0.64, 0.48))
 controller = tint(trim(key_ground(painting("controller"), 7, 5)), (1, 1, 1), 1.0, 0.86)
 thing("controller", controller, 1.5, (1.08, 0.88, 0.70))

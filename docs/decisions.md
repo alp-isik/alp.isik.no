@@ -26,6 +26,7 @@ What the album does on purpose, and why.
 - **No text on hover, anywhere.** Every control has a name for a screen reader.
 - **The sound starts off, and the choice is not saved.** A page that makes a sound by itself is rude.
 - **Light has one direction.** By day it comes from a window at the upper left, at night from the lamp at the upper right. Every shadow follows it.
+- **The puzzle cube can be solved, and nothing of it loads before the click on it.** Most visitors never pick it up, so they do not pay for it. It has no counter, timer or best score. The cube on the desk is the same drawing, small, so it lies there the way a visitor left it.
 - **The things lie tidy:** level, in line, with even spaces.
 
 ## The words

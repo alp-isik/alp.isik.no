@@ -15,7 +15,8 @@
     "test": "playwright test",
     "film:earth": "node --env-file=.env scripts/films/postcard-earth.js",
     "film:apps": "node --env-file=.env scripts/films/apps.js",
-    "gold": "node scripts/pictures/gold.js"
+    "gold": "node scripts/pictures/gold.js",
+    "cube": "node scripts/pictures/cube.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

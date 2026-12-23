@@ -1876,12 +1876,12 @@ button.thing:active > img:first-child {
   top: calc((var(--top) - 4.4 * var(--cm)) / 2);
 }
 .cube {
-  right: calc(var(--left) + 2.4 * var(--cm));
-  top: calc(var(--below) + (var(--rest) - 16.8 * var(--cm)) / 3);
+  right: calc(var(--left) + 2 * var(--cm));
+  top: calc(var(--below) + (var(--rest) - 17.5 * var(--cm)) / 3);
 }
 .controller {
   right: calc(var(--left) + 1 * var(--cm));
-  bottom: calc((var(--rest) - 16.8 * var(--cm)) / 3);
+  bottom: calc((var(--rest) - 17.5 * var(--cm)) / 3);
 }
 .pencil {
   left: calc(var(--right) + var(--pens));

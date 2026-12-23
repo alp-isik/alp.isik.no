@@ -19,6 +19,7 @@ Then open http://127.0.0.1:5320/.
 - **The book is a row of spreads**, two pages next to each other. Between two spreads lies one leaf. A phone shows one page at a time.
 - **A page that turns is a copy**, cut into upright strips that hang on each other, so the outer edge goes first and the card bends. Only `transform` and `opacity` move, so it stays smooth. The code is in [site/js/album.js](site/js/album.js).
 - **The sounds are made in the browser**, with no sound files: [site/js/sound.js](site/js/sound.js). They are off until you turn the speaker on.
+- **The puzzle cube on the desk can be solved.** It is drawn with WebGL, without a library, and loads with the first click on it: [cube.js](site/js/cube.js) has the hands and the keys, [cube-state.js](site/js/cube-state.js) the pieces and the turns, [cube-draw.js](site/js/cube-draw.js) the drawing, and [cube-desk.js](site/js/cube-desk.js) puts it back on the desk the way you left it.
 - **Day and night are two sets of pictures.** The lamp on the desk is the switch.
 
 ## Folders
@@ -29,7 +30,7 @@ Then open http://127.0.0.1:5320/.
 | `art/`              | The paintings that the pictures of the book and the desk are made from                              |
 | `scripts/pictures/` | Makes those pictures, with their light and shadow                                                   |
 | `scripts/films/`    | Films the real apps for the prints                                                                  |
-| `tests/`            | Goes through the album in Chrome                                                                    |
+| `tests/`            | Goes through the album in Chrome, and solves the cube                                               |
 | `docs/`             | [Decisions](docs/decisions.md) and [the words](docs/words.md)                                       |
 | `devlog/`           | [What happened, session by session](devlog/README.md)                                               |
 

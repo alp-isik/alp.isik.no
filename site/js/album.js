@@ -666,7 +666,7 @@ document.addEventListener('click', (e) => {
 });
 
 addEventListener('keydown', (e) => {
-  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.altKey || e.ctrlKey || e.metaKey || document.querySelector('dialog[open]')) return;
   // The shut album opens with Enter or Space too, when no other button has the focus.
   const cover = spreads[spreadOf(aim)].querySelector('.cover');
   if (cover && ['Enter', ' '].includes(e.key) && !e.target.closest('a, button')) {
@@ -842,6 +842,13 @@ function touch(selector, className, sound) {
 }
 touch('.tram', 'rolls', 'tram');
 touch('.latte', 'steams');
+
+// The puzzle cube opens large, and can be solved. Its code and its look come with the first click, not before.
+const cube = document.querySelector('.cube');
+cube.addEventListener('click', async (e) => {
+  const { openCube } = await import('./cube.js');
+  openCube(cube, { withKeys: e.detail === 0 });
+});
 
 /* ---- The speaker is the sound switch. It starts off, and the choice is not saved: a page that makes a sound by itself is rude ---- */
 
