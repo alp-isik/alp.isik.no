@@ -2,6 +2,15 @@
 
 One short entry for each work session, the newest first.
 
+## 2026-12-23: real sizes on the desk
+
+- Everything on the desk has its real size next to the album: a latte is almost half as wide as an open page is high. One scale and one table of real sizes, so a new thing needs one line.
+- The shut album is seen from right above: only a little of its thickness looks out at the open side.
+- The lamp and the speaker each got a real slide switch in place of the round icons.
+- No text on hover any more.
+
+![The desk with everything in its real size](2026-12-23-real-sizes.webp)
+
 ## 2026-12-23: a repo of its own, and a calmer album
 
 The site is a photo album on a desk, because my projects are things to look at: a painted world, a phone app and a toy game. A page of cards could not show that they move.

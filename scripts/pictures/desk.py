@@ -14,7 +14,22 @@ from PIL import Image, ImageDraw, ImageFilter
 ROOT = pathlib.Path(__file__).parents[2]
 ART = ROOT / "art" / "desk"
 OUT = ROOT / "site" / "img" / "desk"
-REM = 34  # pixels of a picture for one rem on the page
+
+# The real size of everything on the desk, in cm. The page takes one scale from the album (--cm in album.css), so a new
+# thing only needs its line here. The width is that of the painted thing, as it lies on the desk.
+ALBUM = 36  # the height of the shut album, 28 cm wide
+WIDTH = {
+    "latte": 15,  # the saucer is 14.5, and the ear of the cup looks out
+    "controller": 16,
+    "cube": 5.7,
+    "pencil": 1.25,  # 14 long, and the clip stands out
+    "eraser": 2.1,  # 5.7 long
+    "lamp": 12.5,  # the shade
+    "speaker": 14,  # a small one: 12, and the loop
+    "tram": 9,
+    "plant": 17.5,  # the pot is 13, and the leaves reach over it
+}
+SHARP = 46  # pixels of a picture for one cm: two for each pixel of a laptop. A smaller painting stays as it is
 sizes = {}
 
 
@@ -97,10 +112,10 @@ def shade_across(image, left, right):
     return Image.fromarray(np.clip(a, 0, 255).astype("uint8"), "RGBA")
 
 
-def lie(image, high, night):
-    """The thing on the wood, and the room around it for the shadow, in pixels. high: how far it stands off the desk,
-    in rem. The lamp is lower than the window, so its shadows are longer and harder."""
-    pad = int(REM * (0.8 + high * 1.6))
+def lie(image, high, night, scale):
+    """The thing on the wood, and the room around it for the shadow, in pixels. high: how far it stands off the desk
+    for its shadow, in cm. scale: pixels for one cm. The lamp is lower than the window, so its shadows are longer and harder."""
+    pad = int(scale * (0.8 + high * 1.6))
     size = (image.width + 2 * pad, image.height + 2 * pad)
     shape = Image.new("L", size)
     shape.paste(image.getchannel("A"), (pad, pad))
@@ -109,8 +124,8 @@ def lie(image, high, night):
 
     def cast(dx, dy, soft, strength):
         nonlocal dark
-        moved = np.roll(np.roll(shape, int(round(dx * REM)), 1), int(round(dy * REM)), 0)
-        dark = 1 - (1 - dark) * (1 - blur(moved, soft * REM) * strength)
+        moved = np.roll(np.roll(shape, int(round(dx * scale)), 1), int(round(dy * scale)), 0)
+        dark = 1 - (1 - dark) * (1 - blur(moved, soft * scale) * strength)
 
     way = -1 if night else 1
     far = (1.1 if night else 0.78) * high
@@ -127,24 +142,29 @@ def lie(image, high, night):
     return out, pad
 
 
-def to_width(image, rem):
-    width = round(rem * REM)
-    return image.resize((width, round(image.height * width / image.width)), Image.LANCZOS)
+def to_scale(image, cm):
+    """The picture in its real size, and how many pixels one cm has. It never gets larger than its painting."""
+    scale = min(SHARP, image.width / cm)
+    if scale < SHARP:
+        print(f"  {image.width} px for {cm} cm: {image.width / cm / SHARP:.0%} of what a sharp screen shows")
+    width = round(cm * scale)
+    return image.resize((width, round(image.height * width / image.width)), Image.LANCZOS), scale
 
 
-def remember_size(name, picture, pad):
-    sizes[name] = [round(v / REM, 3) for v in (picture.width, picture.height, pad)]
+def remember_size(name, picture, pad, scale):
+    sizes[name] = [round(v / scale, 3) for v in (picture.width, picture.height, pad)]
 
 
-def thing(name, day, rem, high, night_rgb, day_rgb=(1, 1, 1), day_saturation=1.0, night_saturation=0.88, night=None):
-    """rem: how wide it is on the page. night: its picture for the night, when its own light must change sides."""
+def thing(name, day, high, night_rgb, day_rgb=(1, 1, 1), day_saturation=1.0, night_saturation=0.88, night=None):
+    """night: its picture for the night, when its own light must change sides."""
+    print(name)
     for is_night, image in ((False, day), (True, night or day)):
-        image = to_width(image, rem)
+        image, scale = to_scale(image, WIDTH[name])
         lit = tint(image, night_rgb, night_saturation, 1.1) if is_night else tint(image, day_rgb, day_saturation)
-        picture, pad = lie(lit, high, is_night)
+        picture, pad = lie(lit, high, is_night, scale)
         suffix = "-night" if is_night else ""
-        picture.save(OUT / f"{name}{suffix}.webp", quality=90, alpha_quality=95, method=6)
-    remember_size(name, picture, pad)
+        picture.save(OUT / f"{name}{suffix}.webp", quality=88, alpha_quality=92, method=6)
+    remember_size(name, picture, pad, scale)
 
 
 # ---- Oak ----
@@ -198,10 +218,13 @@ def biggest_part(image):
     return a
 
 
-def make_lamp(angle, rem, high):
+def make_lamp(angle, high):
+    print("lamp")
     lamp = trim(key(painting("lamp"))).transpose(Image.FLIP_LEFT_RIGHT)  # it stands at the right
     lamp = lamp.rotate(angle, Image.BICUBIC, expand=True)
-    lamp = to_width(lamp.crop(lamp.getbbox()), rem)
+    lamp = lamp.crop(lamp.getbbox())
+    # Only the shade and its arm fit on the page: the joint and the foot are outside of the window.
+    lamp, scale = to_scale(lamp.crop((0, 90, 402, lamp.height)), WIDTH["lamp"])
     a = np.asarray(lamp).astype(float)
     top, low = a[..., :3].max(2), a[..., :3].min(2)
     height, width = top.shape
@@ -213,7 +236,7 @@ def make_lamp(angle, rem, high):
     white = Image.fromarray(biggest_part(white)[..., 3])
     white = as_array(white.filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.GaussianBlur(0.8)))
 
-    picture, pad = lie(lamp, high, False)
+    picture, pad = lie(lamp, high, False, scale)
     picture.save(OUT / "lamp.webp", quality=88, alpha_quality=92, method=6)
 
     warm = np.asarray(tint(lamp, (0.82, 0.70, 0.50), 0.95, 1.05)).astype(float)
@@ -221,13 +244,13 @@ def make_lamp(angle, rem, high):
     fire = np.dstack([np.full_like(top, 255), 214 + 38 * hot, 130 + 110 * hot])
     warm[..., :3] = warm[..., :3] * (1 - white[..., None]) + fire * white[..., None]
 
-    night, pad = lie(Image.fromarray(np.clip(warm, 0, 255).astype("uint8"), "RGBA"), high, True)
+    night, pad = lie(Image.fromarray(np.clip(warm, 0, 255).astype("uint8"), "RGBA"), high, True, scale)
     night = np.asarray(night).astype(float)
     shine = Image.new("L", (width + 2 * pad, height + 2 * pad))
     shine.paste(as_image(white), (pad, pad))
     shine = as_array(shine)
     alpha = night[..., 3] / 255
-    halo = np.clip(blur(shine, 0.4 * REM) * 0.9 + blur(shine, 1.3 * REM) * 1.35, 0, 0.92)
+    halo = np.clip(blur(shine, 0.5 * scale) * 0.9 + blur(shine, 1.8 * scale) * 1.35, 0, 0.92)
     halo = halo * (1 - shine) * (1 - 0.72 * alpha)
     whole = alpha + (1 - alpha) * halo
     k, h = alpha[..., None], halo[..., None]
@@ -235,7 +258,21 @@ def make_lamp(angle, rem, high):
     color = np.clip(color / np.maximum(whole, 0.01)[..., None], 0, 255)
     night = Image.fromarray(np.dstack([color, whole * 255]).astype("uint8"), "RGBA")
     night.save(OUT / "lamp-night.webp", quality=88, alpha_quality=92, method=6)
-    remember_size("lamp", picture, pad)
+    remember_size("lamp", picture, pad, scale)
+
+
+def plain_speaker():
+    """The painted speaker without its four buttons: the page puts one switch there. Each button gets the weave next to it."""
+    speaker = painting("speaker")
+    top, bottom, soft = 425, 575, 8
+    for left, right, source in ((352, 498, 206), (540, 692, 1028), (740, 858, 1034), (898, 1040, 200)):
+        width = right - left
+        mask = np.zeros((bottom - top, width))
+        mask[soft:-soft, soft:-soft] = 1
+        mask = blur(mask, soft / 2)[..., None]
+        patch = speaker[top:bottom, source : source + width].copy()
+        speaker[top:bottom, left:right] = speaker[top:bottom, left:right] * (1 - mask) + patch * mask
+    return trim(key(speaker))
 
 
 def write_sizes():
@@ -245,6 +282,8 @@ def write_sizes():
         style = f"--iw: {width}; --ih: {height}; --p: {pad}"
         html, found = re.subn(rf'(class="{name} thing"[^>]*?style=")[^"]*', rf"\g<1>{style}", html)
         assert found == 1, name
+    html, found = re.subn(r'(class="desk" style="--album: )[^"]*', rf"\g<1>{ALBUM}", html)
+    assert found == 1, "album"
     page.write_text(html, encoding="utf8", newline="\n")
 
 
@@ -253,22 +292,22 @@ make_oak()
 
 FAR, MIDDLE = (0.70, 0.55, 0.39), (0.84, 0.67, 0.47)  # the light of the lamp on the left side of the desk, and near it
 
-thing("latte", trim(key_ground(painting("latte"))), 9.8, 0.8, MIDDLE)
+thing("latte", trim(key_ground(painting("latte"))), 1.2, MIDDLE)
 
 # Both lie upright. The pencil points down, so its painted light is at the right, as the lamp wants it. The window
 # wants it at the left. The eraser points up, so its light is at the left, and a mirror puts it right for the night.
 # Black things from a JPEG: a wider rim is cleaned, and the darks are lifted a little, so the form stays clear.
 pencil = tint(trim(key_ground(painting("pencil"), 6, 3)), (1, 1, 1), 1.0, 0.78).transpose(Image.ROTATE_270)
-thing("pencil", shade_across(pencil, 1.5, 0.7), 0.83, 0.3, (1.75, 1.40, 1.04), (1.05, 1.04, 1.03), night=pencil)
+thing("pencil", shade_across(pencil, 1.5, 0.7), 0.4, (1.75, 1.40, 1.04), (1.05, 1.04, 1.03), night=pencil)
 eraser = trim(key_ground(painting("eraser"))).transpose(Image.ROTATE_90)
-thing("eraser", eraser, 1.46, 0.4, (1.02, 0.81, 0.59), night=eraser.transpose(Image.FLIP_LEFT_RIGHT))
+thing("eraser", eraser, 0.6, (1.02, 0.81, 0.59), night=eraser.transpose(Image.FLIP_LEFT_RIGHT))
 
 cube = trim(key_ground(painting("cube")))
-thing("cube", cube, 3.75, 1.3, (0.64, 0.52, 0.38), (0.95, 0.95, 0.95), 0.78, 0.62)
-thing("tram", Image.open(ART / "tram.webp").convert("RGBA"), 7.6, 0.55, (0.76, 0.64, 0.48))
+thing("cube", cube, 1.9, (0.64, 0.52, 0.38), (0.95, 0.95, 0.95), 0.78, 0.62)
+thing("tram", Image.open(ART / "tram.webp").convert("RGBA"), 0.8, (0.76, 0.64, 0.48))
 controller = tint(trim(key_ground(painting("controller"), 7, 5)), (1, 1, 1), 1.0, 0.86)
-thing("controller", controller, 10.4, 1.0, (1.08, 0.88, 0.70))
-thing("speaker", trim(key(painting("speaker"))), 11.6, 1.2, (1.5, 1.2, 0.9), (1.16, 1.14, 1.12))
-thing("plant", trim(key(painting("plant"))), 11.4, 2.0, FAR)
-make_lamp(-14, 11.4, 2.6)
+thing("controller", controller, 1.5, (1.08, 0.88, 0.70))
+thing("speaker", plain_speaker(), 1.5, (1.5, 1.2, 0.9), (1.16, 1.14, 1.12))
+thing("plant", trim(key(painting("plant"))), 3.0, FAR)
+make_lamp(-14, 3.2)
 write_sizes()

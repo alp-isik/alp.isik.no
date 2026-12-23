@@ -144,6 +144,37 @@ test('the shut album does not cover the things on the desk', async ({ page }) =>
   }
 });
 
+test('the things on the desk have their real size next to the album, and both switches are in sight', async ({
+  page,
+}) => {
+  for (const viewport of [WIDE, { width: 1280, height: 720 }, { width: 1920, height: 950 }]) {
+    await page.setViewportSize(viewport);
+    await start(page, '/');
+    await start(page, '/#cover');
+    const album = await page.locator('#cover .cover').boundingBox();
+    const latte = await page.locator('.latte').boundingBox();
+    expect(latte.width / album.height).toBeCloseTo(15 / 36, 2); // 15 cm next to 36 cm
+    for (const thing of ['lamp', 'speaker']) {
+      await expect(page.locator(`.${thing} .switch`)).toBeInViewport({ ratio: 1 });
+    }
+  }
+});
+
+test('a click on a thing at the edge of the window does not move the desk', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  await start(page, '/#hello');
+  const placeOfCup = () => page.locator('.latte').evaluate((e) => e.getBoundingClientRect().left);
+  const before = await placeOfCup();
+  await page.locator('.latte').click();
+  await page.locator('.latte').focus();
+  expect(await placeOfCup()).toBe(before);
+});
+
+test('nothing shows a text on hover', async ({ page }) => {
+  await start(page, '/#hello');
+  await expect(page.locator('[title]')).toHaveCount(0);
+});
+
 test('the lamp turns the night on, and the choice stays', async ({ page }) => {
   await start(page, '/#hello');
   const lamp = page.getByRole('switch', { name: 'Night' });

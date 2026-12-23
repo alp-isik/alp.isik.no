@@ -4,6 +4,7 @@ What the album does on purpose, and why.
 
 ## The book
 
+- **The shut album is seen from right above.** Only a little of its thickness looks out at the open side, nothing at the foot.
 - **The shut album lies in the middle of the screen, with nothing next to it.** The book itself is the button. It slides over while its cover turns, so the open book is in the middle too.
 - **It opens by itself once per visit**, on the pages with the photo. A click, a key or a scroll ends the opening. With reduced motion, or an address of a page, it does not play.
 - **"Hi, I'm Alp." is a real page of the book**, not only a part of the opening. Back always goes one page back, and the book shuts only after its first page.
@@ -19,7 +20,10 @@ What the album does on purpose, and why.
 
 ## The desk
 
-- **The lamp is the switch for day and night, the speaker the one for the sound.** They stand at the top right, where people look for them. They have no text on hover, but a name for a screen reader.
+- **Everything has its real size.** One scale for the whole desk comes from the height of the shut album (36 cm), and the real sizes stand in one table in `scripts/pictures/desk.py`. A new thing gets one line there. A big thing may lie partly outside of the window, but nothing covers the book, a tab, a switch or another thing.
+- **A phone and an upright tablet show only the album.** There is no room next to it, and tiny things would look wrong.
+- **The lamp is the switch for day and night, the speaker the one for the sound.** They stand at the top right, where people look for them. Each has one slide switch on it: the knob shows what is on now, and the slot glows. On a phone only the two switches show, next to the tabs.
+- **No text on hover, anywhere.** Every control has a name for a screen reader.
 - **The sound starts off, and the choice is not saved.** A page that makes a sound by itself is rude.
 - **Light has one direction.** By day it comes from a window at the upper left, at night from the lamp at the upper right. Every shadow follows it.
 - **The things lie tidy:** level, in line, with even spaces.

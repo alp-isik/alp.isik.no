@@ -78,25 +78,24 @@ Hello, Postcard Earth, ChoreLog, Pull the Lever, About me. On a phone: Hello, Ea
 
 ## About me
 
-| Words                                                                                                                 | Where it comes from      |
-| --------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| I came to code the long way: journalism, then cabin crew, then coffee. All three taught me to ask until I understand. |                          |
-| Labels: Turkish native, English C2, Norwegian B2 spoken                                                               |                          |
-| **How I got here**                                                                                                    |                          |
-| Journalism, 2017 - 2021. A bachelor's degree, in Kastamonu.                                                           |                          |
-| Cabin crew, 2022. More than 100 flights. I still know where the exits are.                                            |                          |
-| Oslo. A new country, and a new language to learn.                                                                     |                          |
-| Starbucks, since 2024. Barista. I built their monthly staffing plan with a Node.js script.                            |                          |
-| Noroff, since 2025. Back-end development. Year 1: an A on average.                                                    |                          |
-| **What I work with**                                                                                                  | profile                  |
-| Back end: Node.js, Express, REST APIs, Sequelize, MySQL, SQLite, JWT                                                  | profile                  |
-| Front end: React, React Router, Tailwind CSS, Vite                                                                    | profile                  |
-| Tests: Jest, Supertest, Vitest, Playwright                                                                            | profile, README          |
-| Running it: Docker, Docker Compose, GitHub Actions                                                                    | profile                  |
-| **The next photo**                                                                                                    |                          |
-| I finish at Noroff in June 2027. This spot is free for what comes next.                                               |                          |
-| In the empty corners: my first day as a developer                                                                     |                          |
-| Label: The pictures in my projects are AI-made too, over many rounds of feedback.                                     | README of Pull the Lever |
+| Words                                                                                                                 | Where it comes from |
+| --------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| I came to code the long way: journalism, then cabin crew, then coffee. All three taught me to ask until I understand. |                     |
+| Labels: Turkish native, English C2, Norwegian B2 spoken                                                               |                     |
+| **How I got here**                                                                                                    |                     |
+| Journalism, 2017 - 2021. A bachelor's degree, in Kastamonu.                                                           |                     |
+| Cabin crew, 2022. More than 100 flights. I still know where the exits are.                                            |                     |
+| Oslo. A new country, and a new language to learn.                                                                     |                     |
+| Starbucks, since 2024. Barista. I built their monthly staffing plan with a Node.js script.                            |                     |
+| Noroff, since 2025. Back-end development. Year 1: an A on average.                                                    |                     |
+| **What I work with**                                                                                                  | profile             |
+| Back end: Node.js, Express, REST APIs, Sequelize, MySQL, SQLite, JWT                                                  | profile             |
+| Front end: React, React Router, Tailwind CSS, Vite                                                                    | profile             |
+| Tests: Jest, Supertest, Vitest, Playwright                                                                            | profile, README     |
+| Running it: Docker, Docker Compose, GitHub Actions                                                                    | profile             |
+| **The next photo**                                                                                                    |                     |
+| I finish at Noroff in June 2027. This spot is free for what comes next.                                               |                     |
+| In the empty corners: my first day as a developer                                                                     |                     |
 
 ## The back cover
 

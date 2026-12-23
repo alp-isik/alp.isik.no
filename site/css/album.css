@@ -53,10 +53,9 @@
 
 :root {
   color-scheme: light;
-  --book-w: min(100vw - 24.4rem, (100dvh - 7.6rem) * 1.6);
-  --book-h: min(100dvh - 7.6rem, (100vw - 24.4rem) / 1.5);
+  --book-w: min(100vw - 30.4rem, (100dvh - 11.1rem) * 1.6);
+  --book-h: min(100dvh - 11.1rem, (100vw - 30.4rem) / 1.5);
   --top: calc((100dvh - var(--book-h)) / 2 + 0.4rem);
-  --side: calc((100vw - var(--book-w)) / 2);
   --table: url(../img/desk/oak-day.webp);
   --card-left: url(../img/book/page-left-day.webp);
   --card-right: url(../img/book/page-right-day.webp);
@@ -66,8 +65,6 @@
   --back: url(../img/book/back-day.webp);
   --closed: url(../img/book/closed-day.webp);
   --closed-back: url(../img/book/closed-back-day.webp);
-  --spine-foot: url(../img/book/spine-foot-day.webp);
-  --spine-foot-back: url(../img/book/spine-foot-back-day.webp);
   --card: #2a2623;
   --card-back: #1d1a18;
   --ink: #f6efe4;
@@ -100,8 +97,6 @@
   --back: url(../img/book/back-night.webp);
   --closed: url(../img/book/closed-night.webp);
   --closed-back: url(../img/book/closed-back-night.webp);
-  --spine-foot: url(../img/book/spine-foot-night.webp);
-  --spine-foot-back: url(../img/book/spine-foot-back-night.webp);
   --card: #1f1a16;
   --card-back: #15110e;
   --ink: #f2e4cd;
@@ -127,7 +122,7 @@
   box-sizing: border-box;
 }
 html {
-  font-size: clamp(10.7px, min(100vw / 97, 100dvh / 56), 24px);
+  font-size: clamp(10.7px, min(100vw / 103, 100dvh / 59.5), 24px);
   -webkit-text-size-adjust: 100%;
   background: var(--table) 0 0 / 100% 100% fixed #7d5733;
 }
@@ -245,10 +240,10 @@ p {
   visibility: visible !important;
 }
 [data-open='cover']:not([data-turning]) .fall.right {
-  translate: 1.75% 1.68%;
+  translate: 1.75% 0;
 }
 [data-open='end']:not([data-turning]) .fall.left {
-  translate: -1.75% 1.68%;
+  translate: -1.75% 0;
 }
 
 /* Only the book itself takes a click. The shut album slides over, and the empty half of its box then lies over the things on the desk */
@@ -370,11 +365,9 @@ p {
   align-items: center;
   justify-content: center;
 }
-/* The shut album is thick: under the cover lie the black pages, a little smaller, and the lower board of the same cloth. They look out at the open side and
-   at the foot. While the album opens or shuts, album.js moves them with the cover (see SHUT there). */
+/* The shut album is seen from right above, so only a little of its thickness looks out at the open side: the black pages and the lower board. While the album opens or shuts, album.js moves them with the cover (see SHUT there). */
 .closed {
   visibility: hidden;
-  container-type: size;
 }
 .closed.right {
   left: 50%;
@@ -386,30 +379,11 @@ p {
 }
 [data-open='cover']:not([data-turning]) .closed.right {
   visibility: visible;
-  translate: 1.75% 1.68%;
+  translate: 1.75% 0;
 }
 [data-open='end']:not([data-turning]) .closed.left {
   visibility: visible;
-  translate: -1.75% 1.68%;
-}
-/* The foot of the spine: one piece of cloth from the corner of the cover down to the corner of the lower board, so the two boards are one book */
-.spine-foot {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 8.5cqw;
-  height: 1.78cqh;
-  background: var(--spine-foot) 0 0 / 100% 100%;
-  --slant: atan2(1.75cqw, 1.68cqh);
-  transform: skewX(var(--slant));
-  transform-origin: 0 100%;
-}
-.closed.left .spine-foot {
-  left: auto;
-  right: 0;
-  background-image: var(--spine-foot-back);
-  --slant: atan2(-1.75cqw, 1.68cqh);
-  transform-origin: 100% 100%;
+  translate: -1.75% 0;
 }
 [data-open='cover']:not([data-turning]) .board.right,
 [data-open='end']:not([data-turning]) .board.left,
@@ -981,11 +955,6 @@ h3 {
 }
 .typed b {
   font-weight: 700;
-}
-.credit {
-  margin-top: auto;
-  font-size: 1.05rem;
-  text-wrap: pretty;
 }
 /* The last words lie on the back cover, on a card */
 .card-note {
@@ -1819,19 +1788,22 @@ h1 > img {
   width: 11rem;
 }
 
-/* ---- The desk of somebody who sits at the lower edge of the screen: plant, speaker and lamp at the back, controller and latte at the front ----
-   Each thing is one picture with its shadow in it, a day and a night file. --iw, --ih and --p are its width, its height and the
-   room of its shadow, in units of --u. The box is the thing itself, so a click on a shadow does nothing. */
+/* ---- The desk of somebody who sits at the lower edge of the screen ----
+   Everything has its real size next to the album: --cm is one centimeter, and it comes from the height of the shut album (--album). The real sizes stand in
+   scripts/pictures/desk.py. Each thing is one picture with its shadow in it, a day and a night file. --iw, --ih and --p are its width, its height and the
+   room of its shadow in cm. The box is the thing itself, so a click on a shadow does nothing. */
 .desk {
+  --cm: calc(var(--book-h) / var(--album));
   position: fixed;
   inset: 0;
+  overflow: clip; /* not hidden: a click or the keyboard on a thing at the edge would scroll the whole desk */
   pointer-events: none;
 }
 .stage {
   z-index: 1;
 } /* above the shadows of the things */
 .thing {
-  --u: 1rem;
+  --u: var(--cm);
   position: absolute;
   width: calc((var(--iw) - 2 * var(--p)) * var(--u));
   height: calc((var(--ih) - 2 * var(--p)) * var(--u));
@@ -1853,12 +1825,12 @@ img.thing {
   margin: calc(var(--p) * -1 * var(--u));
   pointer-events: none;
 }
-button.thing > img:first-child {
-  transition: transform 0.2s ease-out;
+button.thing > :is(img:first-child, .switch) {
+  transition: translate 0.2s ease-out;
 }
 @media (hover: hover) {
-  button.thing:hover > img:first-child {
-    transform: translateY(-0.16rem);
+  button.thing:hover > :is(img:first-child, .switch) {
+    translate: 0 -0.16rem;
   }
 }
 button.thing:active > img:first-child {
@@ -1867,7 +1839,9 @@ button.thing:active > img:first-child {
 .thing:focus-visible {
   outline: none;
 }
-.thing:focus-visible::after {
+/* The lamp and the speaker lie partly outside of the window, so their ring goes around the switch */
+.thing:not(:has(.switch)):focus-visible::after,
+.thing:focus-visible > .switch::after {
   content: '';
   position: absolute;
   inset: -0.35rem;
@@ -1876,111 +1850,127 @@ button.thing:active > img:first-child {
   box-shadow: 0 0 0 6px #ffe9b0;
   pointer-events: none;
 }
-/* Tidy: on each side all things have one middle line, --mid from the edge, and the free room between the tabs and the front row is shared evenly */
+.thing:focus-visible > .switch::after {
+  border-radius: 9rem;
+}
+/* The things lie around the open book, so their places count from its edges. On a narrow window the outer ones lie partly outside of it, as on a real desk.
+   --left and --right are the edges of the book, --below the end of the tabs, --rest the room under them. */
 .desk {
-  --mid: 6.2rem;
-  --tabs-end: calc(var(--top) + 27.2rem);
-  --gap: calc((100dvh - 9.1rem - var(--tabs-end) - 7.6rem) / 3);
-  --pens: calc((var(--tabs-end) + 100dvh - 10.8rem) / 2);
+  --left: calc(50% + var(--book-w) / 2); /* from the right side of the window */
+  --right: calc(50% + var(--book-w) / 2); /* from the left side of the window */
+  --below: calc(var(--top) + 24rem + max(3.46rem, 45px));
+  --rest: calc(100dvh - var(--below));
+  --pens: calc(7.1 * var(--cm)); /* next to the tabs */
+  --pens-top: calc(var(--top) + 6rem);
 }
 .lamp {
-  right: 0.5rem;
-  top: 0.5rem;
-}
-.cube {
-  left: calc(var(--mid) - 1.87rem);
-  top: calc(var(--tabs-end) + var(--gap));
-}
-.thing.tram {
-  left: calc(var(--mid) - 3.8rem);
-  top: calc(var(--tabs-end) + 2 * var(--gap) + 4.1rem);
-}
-.controller {
-  left: calc(var(--mid) - 5.2rem);
-  bottom: 2.7rem;
+  left: calc(var(--right) - 1.3 * var(--cm));
+  top: calc(min(var(--top) + 4.9rem, 21 * var(--cm)) - (var(--ih) - 2 * var(--p)) * var(--cm));
 }
 .speaker {
-  right: 16.4rem;
-  top: calc(var(--top) / 2 - 1.75rem);
+  left: calc(var(--right) - 17.5 * var(--cm));
+  top: calc((var(--top) - 4.75 * var(--cm)) / 2);
 }
 .plant {
-  left: calc(var(--mid) - 5.7rem);
-  top: 0.5rem;
+  right: calc(var(--left) + 0.9 * var(--cm));
+  top: calc(var(--top) + 4.6rem - 17.2 * var(--cm));
+}
+.thing.tram {
+  left: calc(50% - var(--book-w) / 2 + 3 * var(--cm));
+  top: calc((var(--top) - 4.4 * var(--cm)) / 2);
+}
+.cube {
+  right: calc(var(--left) + 2.4 * var(--cm));
+  top: calc(var(--below) + (var(--rest) - 16.8 * var(--cm)) / 3);
+}
+.controller {
+  right: calc(var(--left) + 1 * var(--cm));
+  bottom: calc((var(--rest) - 16.8 * var(--cm)) / 3);
 }
 .pencil {
-  right: calc(var(--mid) + 1.2rem);
-  top: calc(var(--pens) - 4.47rem);
+  left: calc(var(--right) + var(--pens));
+  top: var(--pens-top);
 }
 .eraser {
-  right: calc(var(--mid) - 2.03rem);
-  top: calc(var(--pens) + 0.57rem);
+  left: calc(var(--right) + var(--pens) + 1.6 * var(--cm));
+  top: calc(var(--pens-top) + 8.4 * var(--cm));
 }
 .latte {
-  right: calc(var(--mid) - 4.9rem);
-  bottom: 1rem;
+  left: calc(var(--right) + 1 * var(--cm));
+  bottom: calc((var(--rest) - 14.5 * var(--cm)) / 2);
 }
 
-/* The two switches: an enamel button for the light and one for the sound, side by side between the speaker and the lamp,
-   at the top right, where a page has its controls. A click on the lamp or on the speaker does the same. */
-.badge {
+/* The switch of the lamp sits on its shade, the one of the speaker on its cloth: a slide switch with an enamel knob, as on a real lamp.
+   The knob shows what is on now, and the slot behind it glows. A click anywhere on the lamp or the speaker moves it. */
+.switch {
+  --h: calc(1.75 * var(--cm));
+  --w: calc(var(--h) * 1.9);
+  --rim: calc(var(--h) * 0.07);
   position: absolute;
-  width: 2.3rem;
-  height: 2.3rem;
-  transition: transform 0.15s ease-out;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fffaf0, #e8d9ba 75%, #cdb98f);
+  width: var(--w);
+  height: var(--h);
+  border-radius: var(--h);
+  border: var(--rim) solid transparent;
+  background:
+    var(--slot) padding-box,
+    linear-gradient(160deg, #f0cd85, #a47a35 45%, #6d4c1c 70%, #c79b50) border-box;
   box-shadow:
-    0 0 0 0.11rem #a98343,
-    0.05rem 0.16rem 0.25rem 0.06rem rgb(0 0 0 / 0.6);
-  display: grid;
-  place-items: center;
-  color: #2a1c08;
+    0 calc(var(--h) * 0.04) calc(var(--h) * 0.1) rgb(0 0 0 / 0.65),
+    inset 0 calc(var(--h) * 0.08) calc(var(--h) * 0.16) rgb(0 0 0 / 0.6);
 }
-.badge svg {
-  grid-area: 1 / 1;
-  width: 76%;
-  fill: none;
+.switch svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  aspect-ratio: 1;
+  padding: calc(var(--h) * 0.13);
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 28%, #fffdf6, #f1e6cd 62%, #d3bf97);
+  box-shadow:
+    0 calc(var(--h) * 0.05) calc(var(--h) * 0.12) rgb(0 0 0 / 0.75),
+    inset 0 calc(var(--h) * -0.03) calc(var(--h) * 0.05) rgb(110 80 30 / 0.5);
+  color: #33230d;
+  fill: currentColor;
   stroke: currentColor;
-  stroke-width: 2.2;
+  stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
+  transition: translate 0.18s ease-out;
 }
-.badge :is(circle, ellipse),
-.badge .moon path {
-  fill: currentColor;
+[aria-checked='true'] > .switch svg {
+  translate: calc(var(--w) - var(--h)) 0;
 }
-[data-theme='day'] .badge .moon,
-[data-theme='night'] .badge .sun {
-  display: none;
+.lamp .switch {
+  --slot: linear-gradient(#5f9fd0, #a9d4ee);
+  left: 58%;
+  bottom: 21%;
+  rotate: 38deg;
 }
-[data-theme='night'] .badge {
-  filter: brightness(0.86) sepia(0.2);
+.lamp[aria-checked='true'] .switch {
+  --slot: linear-gradient(#0f1838, #2b3a6e);
 }
-.lamp .badge {
-  right: 10.3rem;
-  top: calc(var(--top) / 2 - 1.65rem);
+.lamp .switch svg {
+  rotate: -38deg;
 }
-.lamp .badge::after,
-.speaker .badge::after {
-  content: '';
-  position: absolute;
-  inset: -0.35rem -0.2rem;
+.speaker .switch {
+  --slot: linear-gradient(#0b0b0b, #2a2826);
+  left: calc(6 * var(--cm) - var(--w) / 2);
+  top: calc(50% - var(--h) / 2);
 }
-.speaker .badge {
-  right: -2.9rem;
-  top: 0.6rem;
+.speaker[aria-checked='true'] .switch {
+  --slot: linear-gradient(#e0862a, #ffd27a);
 }
-@media (hover: hover) {
-  button:hover > .badge {
-    transform: scale(1.08);
-  }
-}
-.speaker .off {
-  stroke: #b3261e;
-  stroke-width: 3;
-}
+.lamp[aria-checked='false'] .moon,
+.lamp[aria-checked='true'] .sun,
 .speaker[aria-checked='true'] .off {
   display: none;
+}
+.switch :is(.stem, .off) {
+  fill: none;
+}
+[data-theme='night'] .switch {
+  filter: brightness(0.88) sepia(0.15);
 }
 
 /* What the things do */
@@ -1994,7 +1984,7 @@ button.thing:active > img:first-child {
   }
   45%,
   55% {
-    transform: translateX(2.4rem);
+    transform: translateX(calc(4 * var(--cm)));
   }
 }
 /* The steam: three soft wisps */
@@ -2002,8 +1992,8 @@ button.thing:active > img:first-child {
   position: absolute;
   left: 34%;
   top: 26%;
-  width: 1.7rem;
-  height: 3rem;
+  width: calc(2 * var(--cm));
+  height: calc(3.6 * var(--cm));
   border-radius: 50%;
   background: radial-gradient(closest-side, rgb(255 250 240 / 0.85), transparent);
   opacity: 0;
@@ -2041,17 +2031,16 @@ button.thing:active > img:first-child {
 /* The bass at both ends of the speaker, and pencil notes that float up with each sound */
 .bass {
   position: absolute;
-  left: 0.02rem;
-  top: 21%;
-  width: 0.5rem;
-  height: 58%;
+  left: 0;
+  top: 20%;
+  width: 3%;
+  height: 60%;
   border-radius: 50%;
   background: radial-gradient(closest-side, #5a5a5a, #2a2a2a 60%, #111);
   opacity: 0;
 }
 .bass.right {
-  left: auto;
-  right: 1.95rem;
+  left: 82%;
 }
 .notes {
   --to: translate(-5.4rem, -1.3rem);
@@ -2150,13 +2139,13 @@ button.thing:active > img:first-child {
   display: none;
   background:
     radial-gradient(
-      circle 8rem at calc(100% - 12rem) 9.6rem,
+      circle 11rem at calc(50% + var(--book-w) / 2 + 4rem) calc(var(--top) - 1rem),
       rgb(255 206 122 / 0.3),
       rgb(255 190 96 / 0.13) 45%,
       transparent 75%
     ),
     radial-gradient(
-      ellipse 62vw 78vh at calc(100% - var(--side) + 0.5rem) calc(var(--top) + 3rem),
+      ellipse 62vw 78vh at calc(50% + var(--book-w) / 2 + 1rem) var(--top),
       rgb(255 176 70 / 0.1),
       rgb(255 160 60 / 0.05) 45%,
       transparent 75%
@@ -2313,7 +2302,7 @@ button.thing:active > img:first-child {
   .flap,
   .closed.left,
   [data-theme] .glow,
-  .thing:not(.lamp, .speaker) {
+  .thing.tram {
     display: none;
   }
   .tabs a[aria-current] {
@@ -2392,12 +2381,27 @@ button.thing:active > img:first-child {
   [data-theme='night'] .stage::after {
     background-position: 0 30%;
   }
+  /* Next to a wider desk the bars show the same piece of wood as the desk */
+  @media (min-width: 600px) {
+    .stage::before,
+    .stage::after,
+    [data-theme='night'] .stage::after {
+      background-size: 100vw 100dvh;
+      background-position: calc(min(50vw, 15rem) - 50vw) 0;
+    }
+    .stage::after,
+    [data-theme='night'] .stage::after {
+      background-position-y: calc(var(--foot) - 100dvh);
+    }
+  }
   /* The two switches stand at the top right, next to the tabs. There is only room for their buttons, not for the lamp and the speaker */
   .desk {
-    inset: 0 0 auto;
-    margin: auto;
-    width: min(100%, 30rem);
-    height: var(--head);
+    --cm: calc((100dvh - var(--head) - var(--foot)) * 1.04 / var(--album));
+    --left: calc(50% + 15rem);
+    --right: var(--left);
+    --below: 50dvh;
+    --pens: calc(1.6 * var(--cm));
+    --pens-top: calc(var(--head) + 1rem);
     z-index: 2;
   }
   .lamp,
@@ -2405,29 +2409,31 @@ button.thing:active > img:first-child {
     width: 2.75rem;
     height: var(--head);
     top: 0;
-    right: 0.05rem;
+    left: auto;
+    right: calc(50% - min(50vw, 15rem) + 0.05rem);
   }
   .speaker {
-    right: 2.8rem;
+    right: calc(50% - min(50vw, 15rem) + 2.8rem);
   }
   .lamp > img,
   .speaker > img,
   .bass {
     display: none;
   }
-  .badge,
-  .lamp .badge,
-  .speaker .badge {
+  .switch,
+  .lamp .switch,
+  .speaker .switch {
+    --h: 1.5rem;
+    --w: 2.5rem;
     inset: 0;
     margin: auto;
-    width: 1.9rem;
-    height: 1.9rem;
-    box-shadow:
-      0 0 0 1.5px #a98343,
-      0 1px 2px rgb(0 0 0 / 0.6);
+    rotate: none;
   }
-  .thing:focus-visible::after {
-    inset: 0.15rem;
+  .lamp .switch svg {
+    rotate: none;
+  }
+  .thing:focus-visible > .switch::after {
+    inset: -0.2rem;
   }
   .notes {
     --to: translate(-0.4rem, 3.4rem);
@@ -2684,12 +2690,10 @@ button.thing:active > img:first-child {
   :root {
     --cover: url(../img/book/cover-tall-day.webp);
     --closed: url(../img/book/closed-tall-day.webp);
-    --spine-foot: url(../img/book/spine-foot-tall-day.webp);
   }
   :root[data-theme='night'] {
     --cover: url(../img/book/cover-tall-night.webp);
     --closed: url(../img/book/closed-tall-night.webp);
-    --spine-foot: url(../img/book/spine-foot-tall-night.webp);
   }
   .closed.right {
     inset: calc(var(--head) + 0.3rem) 0.95rem calc(var(--foot) + 1rem) 0;
@@ -2738,6 +2742,12 @@ button.thing:active > img:first-child {
   *::after {
     transition: none !important;
     animation: none !important;
+  }
+}
+/* A phone and an upright tablet have no desk next to the page, and a tiny one would look wrong: there only the album shows */
+@media ((max-width: 1099px) or (max-height: 599px)) and ((max-aspect-ratio: 8/7) or (max-height: 559px)) {
+  .thing:not(.lamp, .speaker) {
+    display: none;
   }
 }
 /* A short phone: all of Hello on one screen */

@@ -100,9 +100,7 @@ const backgroundsOf = (time) => [
       'page-right',
       'board-left',
       'board-right',
-      ...(onePage.matches
-        ? ['cover-tall', 'closed-tall', 'spine-foot-tall']
-        : ['cover', 'closed', 'closed-back', 'back', 'spine-foot', 'spine-foot-back']),
+      ...(onePage.matches ? ['cover-tall', 'closed-tall'] : ['cover', 'closed', 'closed-back', 'back']),
     ].map((name) => `book/${name}`),
   ].map((name) => `img/${name}-${time}.webp`),
   ...['hello', 'earth', 'chorelog', 'lever', 'about'].flatMap((name) =>
@@ -118,9 +116,8 @@ let film = null; // { box, video }
 const pauseButton = (box) => box.querySelector('.pause');
 
 function setPaused(box, isPaused) {
-  const words = isPaused ? 'Play the film' : 'Stop the film';
   box.classList.toggle('is-paused', isPaused);
-  Object.assign(pauseButton(box), { ariaLabel: words, title: words });
+  pauseButton(box).ariaLabel = isPaused ? 'Play the film' : 'Stop the film';
 }
 
 function stopFilm() {
@@ -295,12 +292,10 @@ function show(place) {
 /* ---- One leaf ---- */
 
 // How far the lower board looks out of the shut album, in percent of the board. The same numbers are in album.css (.closed, .fall).
-const SHUT = { x: 1.75, y: 1.68 };
+const SHUT = 1.75;
 // The shut album lies in the middle of the screen, as the open one does, and its tabs look out farther. In percent of the stage, and in rem.
 const SLIDE = 25.44;
 const TABS_OUT = { right: 2.95, left: 3.2 };
-// The foot of the spine reaches from the cover to that board, so it is as high as the board is down (0 to 1).
-const spineFoot = (down) => ({ transform: `skewX(var(--slant)) scaleY(${down})` });
 
 const el = (className, parent) => {
   const e = document.createElement('div');
@@ -433,11 +428,10 @@ function moveCover(name, angles, time, play) {
   document.querySelectorAll(`:is(.closed, .fall).${name}`).forEach((e) =>
     play(
       e,
-      down.map((d) => ({ visibility: 'visible', translate: `${side * d * SHUT.x}% ${d * SHUT.y}%` })),
+      down.map((d) => ({ visibility: 'visible', translate: `${side * d * SHUT}% 0` })),
       time,
     ),
   );
-  play(document.querySelector(`.closed.${name} .spine-foot`), down.map(spineFoot), time);
   // The whole book slides with the angle of the cover, so it is one movement. The two covers have a property each, as in album.css.
   const shut = angles.map((v) => (1 + side * Math.cos(rad(v))) / 2);
   const move = (x) => (side > 0 ? { translate: `${x} 0` } : { transform: `translateX(${x})` });
@@ -578,11 +572,10 @@ function turnPages(from, to, opening) {
       down.map((d) => ({
         visibility: 'visible',
         opacity: Math.min(1, 2 * d),
-        translate: `${d * SHUT.x}% ${d * SHUT.y}%`,
+        translate: `${d * SHUT}% 0`,
       })),
       time,
     );
-    play(document.querySelector('.closed.right .spine-foot'), down.map(spineFoot), time);
     for (const part of [box, document.querySelector('.boards')])
       play(
         part,

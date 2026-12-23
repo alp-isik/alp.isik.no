@@ -1,8 +1,8 @@
 """Makes the book: python scripts/pictures/book.py
 
 From the paintings in art/book (black card, green cloth, the gold print of the covers) come, by day and by night: the
-pages, the inside of the covers (board), the covers, and what looks out under a cover when the album is shut (closed,
-spine-foot). The pictures go to site/img/book. By day the light comes from a window at the upper left, at night from
+pages, the inside of the covers (board), the covers, and what looks out next to a cover when the album is shut
+(closed). The pictures go to site/img/book. By day the light comes from a window at the upper left, at night from
 the lamp at the upper right. gold.js makes the gold print.
 """
 
@@ -18,8 +18,7 @@ OUT = ROOT / "site" / "img" / "book"
 DAY_CLOTH = np.array([1.12, 1.2, 1.22])  # how much lighter the cloth is than its painting
 
 # How far the lower board looks out of the shut album, in parts of a cover. The same numbers are in album.css and album.js.
-SHUT = (0.0175, 0.0168)
-LAP = 0.001  # how far the foot of the spine goes under the cover, in parts of its height
+SHUT = 0.0175
 
 
 def save(a, name, quality, **more):
@@ -157,7 +156,7 @@ def make_boards():
 
 
 class Cover:
-    """One cover, and what looks out under it. kind: front, tall (the front on a phone) or back."""
+    """One cover, and what looks out next to it. kind: front, tall (the front on a phone) or back."""
 
     def __init__(self, kind):
         self.kind = kind
@@ -225,89 +224,30 @@ class Cover:
         return self.picture(color)
 
     def closed(self, time):
-        """What looks out under a shut cover: the lower board of the same cloth, and on it the black pages, a little
-        smaller. album.css moves it to the side by SHUT."""
+        """What looks out next to a shut cover, at its open side: the lower board of the same cloth, and on it the black
+        pages, a little smaller. album.css moves it to the side by SHUT."""
         k = self.scale
         from_open = (self.x if self.is_back else self.width - 1 - self.x) + 0.5
-        from_foot = self.height - 1 - self.y + 0.5
+        from_end = np.minimum(self.y, self.height - 1 - self.y) + 0.5  # the head or the foot of the book
         from_spine = self.width - 1 - self.x if self.is_back else self.x
-        side, foot = from_open - 9 * k, from_foot - 11 * k  # the board stands out next to the pages
-        depth = np.minimum(side, foot)  # how deep a place lies in the block of pages, from its edge
+        side, end = from_open - 9 * k, from_end - 11 * k  # the board stands out next to the pages
+        depth = np.minimum(side, end)  # how deep a place lies in the block of pages, from its edge
 
         longest = max(self.width, self.height)
         points = np.arange(0, longest + 140, 140)
         soft = np.interp(np.arange(longest), points, np.random.default_rng(7).uniform(0, 1, len(points)))
-        along = np.where(side < foot, self.y, self.x)
+        along = np.where(side < end, self.y, self.x)
         pages = page_edges(depth / k, 0.3 + 0.7 * soft[along])
 
         is_page = np.clip((from_spine - 16 * k) / (8 * k), 0, 1)
         mask = (np.clip(depth + 0.5, 0, 1) * is_page)[..., None]
         cloth = self.cloth * 0.9 * (1 - 0.6 * np.exp(-np.clip(-depth, 0, 99) / (3.2 * k)) * is_page)[..., None]
         color = cloth * (1 - mask) + pages * mask
-        under = np.maximum(SHUT[0] * self.width - from_open, SHUT[1] * self.height - from_foot)
+        under = SHUT * self.width - from_open
         color *= (1 - 0.62 * np.exp(-np.clip(under, 0, 99) / (5 * k)))[..., None]  # the shadow of the cover
         if time == "night":
             color *= np.clip(self.night * 1.25, 0.3, 3)
         return self.picture(color)
-
-    def spine_foot(self, time):
-        """The foot of the spine, where the boards, the pages and the spine meet. A real cover is one piece of cloth: it
-        goes from the upper board around the back of the pages to the lower board. The picture is straight, album.css
-        leans it from the corner of the cover to the corner of the lower board."""
-        zoom, k = 2, self.scale
-        width, height = round(0.085 * self.width * zoom), round((SHUT[1] + LAP) * self.height * zoom)
-        row, column = np.mgrid[0:height, 0:width]
-        x = (column + 0.5) / zoom / k  # from the spine
-        y = (row + 0.5) / zoom - LAP * self.height  # under the edge of the cover
-        up = SHUT[1] * self.height - y  # over the foot of the lower board
-        spine, board = 12, 11  # the cloth of the spine and the lower board, as thick as they look
-
-        side = self.cloth[:, ::-1] if self.is_back else self.cloth
-        tall, wide = round(2 * height / zoom), round(width / zoom) + 60
-        patch = side[self.height - tall - 30 : self.height - 30, 30 : 30 + wide]
-        patch = Image.fromarray(np.clip(patch, 0, 255).astype("uint8"))
-        patch = patch.resize((patch.width * zoom, patch.height * zoom), Image.LANCZOS)
-        patch = np.asarray(patch).astype(float)[:height, :width]
-        color = side[self.height - 260 : self.height - 60, 120:420].mean((0, 1))
-        cloth = patch / patch.mean((0, 1)) * color * 1.3
-
-        # The lower board goes on as in closed().
-        rows = np.clip(self.height - 1 - up.astype(int), 0, self.height - 1)
-        columns = np.clip((x * k).astype(int), 0, self.width - 1)
-        is_board = (np.clip((x - 24) / 50, 0, 1) * (up < board * k))[..., None]
-        cloth = cloth * (1 - is_board) + side[rows, columns] * 0.9 * is_board
-
-        # The block of pages, with a small round corner: how deep a place lies in it.
-        page_x, page_y, corner = x - spine, up / k - board, 6
-        rest = np.hypot(np.clip(corner - page_x, 0, None), np.clip(corner - page_y, 0, None))
-        is_corner = (page_x < corner) & (page_y < corner)
-        inside = np.minimum(np.minimum(page_x, page_y), np.where(is_corner, corner - rest, 99))
-        pages = page_edges(page_y, 0.62 * np.clip((page_x - 1) / 7, 0, 1))
-        pages = pages * np.clip(0.35 + page_x / 16, 0.35, 1)[..., None]
-
-        # The cloth goes down to the pages, turns away at its outer edge, and catches light where it bends.
-        cloth *= (1 - 0.5 * np.exp(-np.clip(-inside, 0, 99) / 3.2))[..., None]
-        cloth *= (0.62 + 0.38 * np.clip(x / 5, 0, 1) * np.clip(up / k / 4, 0, 1))[..., None]
-        bend = np.exp(-(((x - 4.5) / 2) ** 2)) * np.clip(1 - up / SHUT[1] / self.height, 0.25, 1)
-        cloth *= (1 + 0.35 * bend)[..., None]
-        is_page = np.clip(inside * zoom * k + 0.5, 0, 1)
-        out = cloth * (1 - is_page[..., None]) + pages * is_page[..., None]
-        shadow = (0.62 * is_page + 0.3 * (1 - is_page)) * np.exp(-np.clip(y, 0, 99) / (5 * k))
-        out *= (1 - shadow)[..., None]
-
-        # It melts into the lower board, its outer corner is a little round, and nothing looks out next to the cover.
-        alpha = np.clip((width / zoom / k - x) / 26, 0, 1)
-        radius = 5
-        far = np.hypot(np.clip(radius - x, 0, None), np.clip(radius - up / k, 0, None))
-        is_outer = (x < radius) & (up / k < radius)
-        alpha = alpha * np.where(is_outer, np.clip((radius - far) * zoom * k + 0.5, 0, 1), 1)
-        lean = SHUT[0] * self.width / SHUT[1] / self.height / k
-        alpha = alpha * np.clip((up - 1.4) * zoom, 0, 1) * ((y > 0) | (x > -y * lean + 1))
-        if time == "night":
-            night = self.night[:, ::-1] if self.is_back else self.night
-            out *= np.clip(np.median(night[self.height - 120 :, :120], axis=(0, 1)) * 1.25, 0.3, 3)
-        image = Image.fromarray(np.dstack([np.clip(out, 0, 255), alpha * 255]).astype("uint8"), "RGBA")
-        return image.transpose(Image.FLIP_LEFT_RIGHT) if self.is_back else image
 
 
 def page_edges(depth, strength):
@@ -325,7 +265,6 @@ def make_covers():
         for time in ("day", "night"):
             save(cover.printed(time), f"{name}-{time}", quality, alpha_quality=95)
             save(cover.closed(time), f"closed{suffix}-{time}", 80, alpha_quality=95)
-            save(cover.spine_foot(time), f"spine-foot{suffix}-{time}", 90, alpha_quality=95)
 
 
 OUT.mkdir(parents=True, exist_ok=True)
