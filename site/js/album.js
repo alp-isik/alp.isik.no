@@ -22,7 +22,7 @@ const spreads = [...document.querySelectorAll('.spread')];
 const tabs = [...document.querySelectorAll('.tabs a')];
 const [stackLeft, stackRight] = ['left', 'right'].map((s) => [...document.querySelectorAll(`.stack.${s} i`)]);
 const HOME = '#hello';   // where an address without a # opens
-const onePage = matchMedia('(max-width: 1099px), (max-height: 479px)');
+const onePage = matchMedia('(max-width: 1099px), (max-height: 599px)');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const systemNight = matchMedia('(prefers-color-scheme: dark)');
 const LAST = spreads.length - 1;

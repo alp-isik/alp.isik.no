@@ -42,7 +42,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { font-size: clamp(12px, min(100vw / 97, 100dvh / 56), 24px); -webkit-text-size-adjust: 100%; background: var(--table) 0 0 / 100% 100% fixed #7d5733; }
+html { font-size: clamp(10.7px, min(100vw / 97, 100dvh / 56), 24px); -webkit-text-size-adjust: 100%; background: var(--table) 0 0 / 100% 100% fixed #7d5733; }
 [data-theme='night'] { background-color: #2a170b; }
 body, h1, h2, h3, p, dl, dd, figure { margin: 0; }
 body { overflow: hidden; font: var(--text-weight) var(--text) / 1.5 var(--book); font-variant-numeric: lining-nums; color: var(--ink); -webkit-font-smoothing: antialiased; }
@@ -409,7 +409,7 @@ button.thing:active > img:first-child { transform: scale(.985); }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .55s; animation-timing-function: ease-in-out; }
 
 /* ---- A phone or a tablet: the same album, one page at a time. On a tablet it lies in the middle of the desk ---- */
-@media (max-width: 1099px), (max-height: 479px) {
+@media (max-width: 1099px), (max-height: 599px) {
   html { font-size: clamp(16px, min(100vw / 24.4, 100dvh / 52.7), 24px); }
   :root { --foot: 3.4rem; --head: 3.15rem; --controls: 5.6rem; }
   :root { --text: 1.16rem; } :is(figcaption, .note, .postcard, .tags, .card-note) { font-size: 1.36rem; }
