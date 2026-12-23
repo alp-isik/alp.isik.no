@@ -1,0 +1,481 @@
+/* The photo album: green cloth, black card, prints in corners, white pencil, an oak table and a desk lamp. */
+@font-face { font-family: 'Besley'; src: url(../fonts/besley-latin.woff2); font-weight: 400 800; unicode-range: U+0000-00FF, U+0131, U+2000-206F; font-display: swap; }
+@font-face { font-family: 'Besley'; src: url(../fonts/besley-latin-ext.woff2); font-weight: 400 800; unicode-range: U+0100-0130, U+0132-02BA, U+1E00-1EFF; font-display: swap; }
+@font-face { font-family: 'Pencil'; src: url(../fonts/nothing-you-could-do-latin.woff2); font-display: swap; }
+
+/* The full stop of the pencil font is so small that Node.js reads as Nodejs: this one comes from Besley */
+@font-face { font-family: 'Pencil'; src: url(../fonts/besley-latin.woff2); font-weight: 400; unicode-range: U+002E; font-display: swap; }
+
+/* The words that are printed on the black pages */
+@font-face { font-family: 'Fraunces'; src: url(../fonts/fraunces-latin.woff2); font-weight: 400 700; unicode-range: U+0000-00FF, U+0131, U+2000-206F; font-display: swap; }
+@font-face { font-family: 'Fraunces'; src: url(../fonts/fraunces-latin-ext.woff2); font-weight: 400 700; unicode-range: U+0100-0130, U+0132-02BA; font-display: swap; }
+:root { --book: 'Fraunces', serif; --title: 'Fraunces', serif; --text: 1.32rem; --text-weight: 440; --title-space: -.02em; }
+
+:root {
+  color-scheme: light;
+  --book-w: min(100vw - 24.4rem, (100dvh - 7.6rem) * 1.6);
+  --book-h: min(100dvh - 7.6rem, (100vw - 24.4rem) / 1.5);
+  --top: calc((100dvh - var(--book-h)) / 2 + .4rem); --side: calc((100vw - var(--book-w)) / 2);
+  --table: url(../img/desk/oak-day.webp);
+  --card-left: url(../img/book/page-left-day.webp); --card-right: url(../img/book/page-right-day.webp);
+  --board-left: url(../img/book/board-left-day.webp); --board-right: url(../img/book/board-right-day.webp);
+  --cover: url(../img/book/cover-day.webp); --back: url(../img/book/back-day.webp); --closed: url(../img/book/closed-day.webp); --closed-back: url(../img/book/closed-back-day.webp); --spine-foot: url(../img/book/spine-foot-day.webp); --spine-foot-back: url(../img/book/spine-foot-back-day.webp);
+  --card: #2a2623; --card-back: #1d1a18;
+  --ink: #f6efe4; --soft: #cabfb0; --line: #5b534b; --white: #f8f4ec; --caption: #35302b;
+  --on-table: #26150a; --fall: rgb(48 26 8 / .55);
+  --sky: #a3cff0; --ginger: #f5b865; --tram: #f59a8a; --plain: #ece2d2; --moss: #b9d6a2; --on-tab: #1f1a17;
+  --focus: #ffe08a; --bright: 1; --pencil: .95;
+  --step: .19rem;
+  --cast: 1; /* the shadows fall to the right of the window. At night they fall to the left of the lamp */
+}
+:root[data-theme='night'] {
+  color-scheme: dark;
+  --table: url(../img/desk/oak-night.webp);
+  --card-left: url(../img/book/page-left-night.webp); --card-right: url(../img/book/page-right-night.webp);
+  --board-left: url(../img/book/board-left-night.webp); --board-right: url(../img/book/board-right-night.webp);
+  --cover: url(../img/book/cover-night.webp); --back: url(../img/book/back-night.webp); --closed: url(../img/book/closed-night.webp); --closed-back: url(../img/book/closed-back-night.webp); --spine-foot: url(../img/book/spine-foot-night.webp); --spine-foot-back: url(../img/book/spine-foot-back-night.webp);
+  --card: #1f1a16; --card-back: #15110e;
+  --ink: #f2e4cd; --soft: #bdac94; --line: #4c4238; --white: #dccfb8; --caption: #2c2621;
+  --on-table: #f6e2c2; --fall: rgb(0 0 0 / .7);
+  --sky: #8db6d4; --ginger: #dba252; --tram: #da8070; --plain: #d2c4ab; --moss: #a1bd8b;
+  --bright: .92; --pencil: .82; --cast: -1;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: clamp(12px, min(100vw / 97, 100dvh / 56), 24px); -webkit-text-size-adjust: 100%; background: var(--table) 0 0 / 100% 100% fixed #7d5733; }
+[data-theme='night'] { background-color: #2a170b; }
+body, h1, h2, h3, p, dl, dd, figure { margin: 0; }
+body { overflow: hidden; font: var(--text-weight) var(--text) / 1.5 var(--book); font-variant-numeric: lining-nums; color: var(--ink); -webkit-font-smoothing: antialiased; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+h1, h2, h3, h4 { margin: 0; font-weight: 400; text-wrap: balance; }
+p { text-wrap: pretty; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.spread:focus { outline: none; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---- The book on the table ---- */
+.stage { position: fixed; inset: .8rem 0 0; margin: auto; width: var(--book-w); height: var(--book-h); perspective: 2600px; }
+.boards, .boards > * { position: absolute; inset: 0; }
+.board.left { right: 50%; background: var(--board-left) 0 0 / 100% 100%; }
+.board.right { left: 50%; background: var(--board-right) 0 0 / 100% 100%; }
+.fall { margin: .3rem; border-radius: .5rem; box-shadow: calc(.3rem * var(--cast)) .5rem .9rem var(--fall), calc(1.4rem * var(--cast)) 2rem 3.4rem var(--fall); }
+.fall.left { right: 50%; } .fall.right { left: 50%; }
+:root:not([data-boards*='left']) .boards :is(.board, .fall).left, :root:not([data-boards*='right']) .boards :is(.board, .fall).right { visibility: hidden; }
+[data-open='cover'] .fall.right, [data-open='end'] .fall.left { visibility: visible !important; }
+[data-open='cover']:not([data-turning]) .fall.right { translate: 1.75% 1.68%; } [data-open='end']:not([data-turning]) .fall.left { translate: -1.75% 1.68%; }
+
+/* The pages that lie under the open ones: thinner on one side, thicker on the other */
+.stack, .spreads, .tabs { position: absolute; inset: 1.9% 4.2%; }
+.stack i { position: absolute; top: 0; bottom: 0; width: 50%; transition: transform .45s ease-out; box-shadow: 0 0 .16rem rgb(0 0 0 / .9); }
+.stack.right i { left: 50%; background: var(--card-right) 100% 0 / 100% 100%; transform: translate(calc(var(--at, 0) * var(--step)), calc(var(--at, 0) * .05rem)); }
+.stack.left i { left: 0; background: var(--card-left) 0 0 / 100% 100%; transform: translate(calc(var(--at, 0) * var(--step) * -1), calc(var(--at, 0) * .05rem)); }
+.stack i:nth-child(1) { z-index: 8; } .stack i:nth-child(2) { z-index: 7; } .stack i:nth-child(3) { z-index: 6; } .stack i:nth-child(4) { z-index: 5; }
+.stack i:nth-child(5) { z-index: 4; } .stack i:nth-child(6) { z-index: 3; } .stack i:nth-child(7) { z-index: 2; } .stack i:nth-child(8) { z-index: 1; }
+.stack { isolation: isolate; }
+:root:not([data-boards*='left']) .stack.left, :root:not([data-boards*='right']) .stack.right, [data-open='cover'] .stack.left, [data-open='end'] .stack.right, :is([data-open='hi'], [data-open='drawings']) .stack.left { visibility: hidden; }
+
+.spreads { z-index: 2; transform-style: preserve-3d; }
+.spread { position: absolute; inset: 0; visibility: hidden; }
+.spread.is-open { visibility: visible; }
+.page { position: absolute; top: 0; bottom: 0; width: 50%; padding: 3.7rem 3.5rem 3rem; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; }
+.page.left { left: 0; padding-right: 4rem; background: var(--card-left) 0 0 / 100% 100% var(--card); }
+.page.right { left: 50%; padding-left: 4rem; background: var(--card-right) 0 0 / 100% 100% var(--card); }
+.no-left > .page.left, .no-right > .page.right { visibility: hidden; }
+
+/* ---- The covers ---- */
+.is-cover .page { overflow: visible; }
+/* The shut album is thick: under the cover lie the black pages, a little smaller, and the lower board of the same cloth. They look out at the open side and
+   at the foot. While the album opens or shuts, album.js moves them with the cover (see SHUT there). */
+.closed { visibility: hidden; container-type: size; }
+.closed.right { left: 50%; background: var(--closed) 0 0 / 100% 100%; } .closed.left { right: 50%; background: var(--closed-back) 0 0 / 100% 100%; }
+[data-open='cover']:not([data-turning]) .closed.right { visibility: visible; translate: 1.75% 1.68%; }
+[data-open='end']:not([data-turning]) .closed.left { visibility: visible; translate: -1.75% 1.68%; }
+/* The foot of the spine: one piece of cloth from the corner of the cover down to the corner of the lower board, so the two boards are one book */
+.spine-foot { position: absolute; left: 0; bottom: 0; width: 8.5cqw; height: 1.78cqh; background: var(--spine-foot) 0 0 / 100% 100%; --slant: atan2(1.75cqw, 1.68cqh); transform: skewX(var(--slant)); transform-origin: 0 100%; }
+.closed.left .spine-foot { left: auto; right: 0; background-image: var(--spine-foot-back); --slant: atan2(-1.75cqw, 1.68cqh); transform-origin: 100% 100%; }
+[data-open='cover']:not([data-turning]) .board.right, [data-open='end']:not([data-turning]) .board.left, [data-open='cover']:not([data-turning]) .stack.right, [data-open='end']:not([data-turning]) .stack.left { visibility: hidden; }
+/* A silk ribbon to find the page again. It lies between the pages: when the album shuts, it goes in with them */
+.ribbon { position: absolute; left: 53.4%; bottom: -2.3rem; width: 1.35rem; height: 4rem; rotate: 2deg; filter: drop-shadow(.12rem .16rem .12rem rgb(40 18 2 / .6)); }
+.ribbon::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(0 0 0 / .55) 38%, transparent 58%), repeating-linear-gradient(90deg, rgb(255 255 255 / .07) 0 1px, transparent 1px 3px), linear-gradient(97deg, #7d1a1c, #b5372f 28%, #942423 55%, #a8302b 75%, #6b1417); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - .5rem), 0 100%); }
+.ribbon { transition: translate .45s ease-out .8s, visibility 0s .8s; }
+:is([data-open='cover'], [data-open='end'], [data-opening]) .ribbon { translate: 0 -2.6rem; visibility: hidden; transition: translate .16s ease-in, visibility 0s .16s; }
+[data-theme='night'] .ribbon { filter: brightness(.5) drop-shadow(-.12rem .16rem .12rem rgb(0 0 0 / .8)); }
+.is-cover .page:not(:has(.cover)) { background: none; justify-content: center; color: var(--on-table); }
+.is-cover .page:has(.cover) { background: none; padding: 0; }
+.cover { position: absolute; inset: -1.975% -9.17% -1.975% 0; background: var(--cover) 0 0 / 100% 100%; }
+.cover.back { inset: -1.975% 0 -1.975% -9.17%; background-image: var(--back); }
+
+/* ---- Index tabs: a linen ribbon folded over the edge of a page and stitched onto it ----
+   The link is the part that sticks out. The part on the black card is the .flap inside the page, the
+   same picture in the same place, so it turns with the page and lies under the pages on top of it.
+   The page cuts the link where it starts (clip-path). That line never moves: only the cloth, its shadow and its word
+   slide out by --out. If the line and the cloth both move, a dark gap opens between the tab and the page. */
+.tabs { z-index: 1; pointer-events: none; }
+.tabs a, .flap { --w: 9.8rem; --over: 2.31rem; position: absolute; width: var(--w); height: max(3.46rem, 45px); }
+.tabs a::after, .flap { background: var(--right) 0 0 / 100% 100%; } .tabs a::after { content: ''; position: absolute; z-index: -1; inset: 0; }
+.tabs a::before, .tabs a::after, .tabs a > span { transform: translateX(var(--out)); transition: transform .18s ease-out; } .tabs a.is-left::before, .tabs a.is-left::after, .tabs a.is-left > span { transform: translateX(calc(var(--out) * -1)); }
+.tabs a {
+  font-family: 'Besley', serif; -webkit-text-stroke: 0;
+  --shift: calc(var(--depth, 0) * var(--step)); --out: 0rem;
+  left: calc(100% - var(--over)); padding: 0 1rem .1rem calc(var(--over) + .95rem); display: flex; align-items: center; line-height: 1.06;
+  pointer-events: auto; font-weight: 700; font-size: 1.02rem; letter-spacing: -.005em; text-decoration: none; color: #170d06;
+  clip-path: inset(-1rem -1rem -1rem calc(var(--over) - .1rem)); transform: translateX(var(--shift)) rotate(var(--lean)); transform-origin: var(--over) 50%; transition: transform .18s ease-out;
+}
+/* The room below is for the tail of the g: the mask ends where the box ends */
+.tabs a > span { padding: .1em 0 .28em; margin-bottom: -.18em; max-width: 5.6rem; -webkit-mask: url(../img/paper/ink.png) 0 0 / 9rem; mask: url(../img/paper/ink.png) 0 0 / 9rem; }
+.tabs a.is-left, .flap.left { left: auto; right: calc(100% - var(--over)); } .tabs a.is-left::after, .flap.left { background-image: var(--left); }
+.tabs a.is-left { padding: 0 calc(var(--over) + .95rem) .1rem 1rem; justify-content: flex-end; text-align: right; clip-path: inset(-1rem calc(var(--over) - .1rem) -1rem -1rem); transform: translateX(calc(var(--shift) * -1)) rotate(var(--lean)); transform-origin: calc(100% - var(--over)) 50%; }
+.tabs a[aria-current], .riding a.is-pulled { --out: .55rem; }
+.tabs a:hover { --out: .4rem; } .tabs a[aria-current]:hover { --out: .75rem; }
+.tabs a:focus-visible { outline: none; } .tabs a:focus-visible > span { outline: 3px solid #14202c; outline-offset: 3px; -webkit-mask: none; mask: none; background: #fff; }
+.flap { left: calc(100% - var(--over)); transform: translateX(var(--out)) rotate(var(--lean)); transform-origin: var(--over) 50%; --out: 0rem; z-index: 2; }
+.flap::before { content: ''; position: absolute; z-index: -1; inset: .3rem .2rem -.06rem .28rem; box-shadow: .04rem .12rem .28rem rgb(0 0 0 / .95); }
+.flap.left { transform: translateX(calc(var(--out) * -1)) rotate(var(--lean)); transform-origin: calc(100% - var(--over)) 50%; }
+.flap.right, .flap.left.is-pulled { --out: .55rem; }
+:is(.tabs a, .flap).hello { top: 5.6rem; --lean: -.5deg; --right: url(../img/tabs/hello.webp); --left: url(../img/tabs/hello-left.webp); }
+:is(.tabs a, .flap).earth { top: 10rem; --lean: .4deg; --right: url(../img/tabs/earth.webp); --left: url(../img/tabs/earth-left.webp); }
+:is(.tabs a, .flap).chorelog { top: 14.4rem; --lean: -.3deg; --right: url(../img/tabs/chorelog.webp); --left: url(../img/tabs/chorelog-left.webp); }
+:is(.tabs a, .flap).lever { top: 18.8rem; --lean: .6deg; --right: url(../img/tabs/lever.webp); --left: url(../img/tabs/lever-left.webp); }
+:is(.tabs a, .flap).about { top: 23.2rem; --lean: -.4deg; --right: url(../img/tabs/about.webp); --left: url(../img/tabs/about-left.webp); }
+[data-theme='night'] :is(.tabs a, .flap).hello { --right: url(../img/tabs/hello-night.webp); --left: url(../img/tabs/hello-left-night.webp); }
+[data-theme='night'] :is(.tabs a, .flap).earth { --right: url(../img/tabs/earth-night.webp); --left: url(../img/tabs/earth-left-night.webp); }
+[data-theme='night'] :is(.tabs a, .flap).chorelog { --right: url(../img/tabs/chorelog-night.webp); --left: url(../img/tabs/chorelog-left-night.webp); }
+[data-theme='night'] :is(.tabs a, .flap).lever { --right: url(../img/tabs/lever-night.webp); --left: url(../img/tabs/lever-left-night.webp); }
+[data-theme='night'] :is(.tabs a, .flap).about { --right: url(../img/tabs/about-night.webp); --left: url(../img/tabs/about-left-night.webp); }
+/* The soft shadow on the desk: a copy of the shape would cost a filter, this lies under the ribbon */
+.stage > .tabs a::before { content: ''; position: absolute; z-index: -1; inset: .3rem .1rem -.12rem calc(var(--over) + .2rem); border-radius: .3rem; box-shadow: calc(.1rem * var(--cast)) .2rem .45rem rgb(30 14 2 / .75); }
+.stage > .tabs a.is-left::before { inset: .3rem calc(var(--over) + .2rem) -.12rem .1rem; }
+[data-open='cover'] .stage > .tabs a, [data-open='end'] .stage > .tabs a { --shift: 0rem; }
+[data-open='cover']:not([data-turning]) .tabs a { --shift: 2.95rem !important; } [data-open='end']:not([data-turning]) .tabs a { --shift: 3.2rem !important; }
+.earth { --tab: var(--sky); } .chorelog { --tab: var(--ginger); } .lever { --tab: var(--tram); } .about { --tab: var(--moss); } .hello, .is-cover { --tab: var(--plain); }
+.short { display: none; }
+
+/* ---- The sheet that turns ---- */
+.leaf { position: absolute; top: 0; z-index: 5; transform-style: preserve-3d; pointer-events: none; }
+.strip { position: absolute; top: 0; height: 100%; transform-origin: 0 50%; transform-style: preserve-3d; will-change: transform; }
+.face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; }
+.face.back { transform: rotateY(180deg); }
+.is-board .face { overflow: visible; }
+.copy { position: absolute; top: 0; }
+.copy .board { position: absolute; inset: -1.975% -4.585%; }
+.copy .board.left { right: 50%; } .copy .board.right { left: 50%; }
+.shade { position: absolute; inset: 0; background: #000; opacity: 0; will-change: opacity; }
+.is-board .shade { inset: -1.975% -9.17% -1.975% 0; border-radius: .3rem; } .is-board .back .shade { inset: -1.975% 0 -1.975% -9.17%; }
+.riding { inset: auto; top: 0; z-index: auto; backface-visibility: hidden; transform: translateZ(-.4px); }
+.riding.back { transform: rotateY(180deg) translateZ(-.4px); }
+.cast { position: absolute; top: 0; bottom: 0; width: 50%; z-index: 4; opacity: 0; pointer-events: none; }
+.cast.right { left: 50%; background: linear-gradient(to right, rgb(0 0 0 / .7), rgb(0 0 0 / .3) 55%, transparent); }
+.cast.left { left: 0; background: linear-gradient(to left, rgb(0 0 0 / .7), rgb(0 0 0 / .3) 55%, transparent); }
+/* Under a cover it falls on the desk, so it is soft on all sides */
+.cast.on-desk { top: -10%; bottom: -10%; background: radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / .6), rgb(0 0 0 / .28) 50%, transparent); } .cast.right.on-desk { background: radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / .6), rgb(0 0 0 / .28) 50%, transparent); }
+
+/* The opening: the pages below are there from the start, for the keyboard and for a screen reader, but nobody sees them yet */
+[data-opening] .no-left > .page.left { visibility: visible; opacity: 0; }
+[data-opening] .corner, [data-opening] #cover > .page.left { visibility: hidden !important; }
+.flyleaf { justify-content: center; align-items: center; } .flyleaf p { font: 400 3.4rem/1.2 'Pencil', cursive; color: var(--white); opacity: var(--pencil); rotate: -3deg; margin-top: -6rem; -webkit-text-stroke: .02em; } .flyleaf img { width: 15rem; height: auto; opacity: var(--pencil); margin-top: -3rem; }
+/* Nothing shows before its pictures are there: the desk first, then the book on it */
+.stage, .desk { transition: opacity .35s; } [data-loading] :is(.stage, .desk, .glow) { opacity: 0; }
+
+/* The outer corners: a small lift says "turn me" */
+.corner { position: absolute; z-index: 6; bottom: 1.9%; width: 4.6rem; height: 4.6rem; }
+.corner.next { right: 4.2%; } .corner.prev { left: 4.2%; }
+.corner svg { display: none; }
+.corner::before {
+  content: ''; position: absolute; right: 0; bottom: 0; width: 2.1rem; height: 2.1rem; transform-origin: 100% 100%; transition: transform .16s ease-out;
+  /* the shade of the lifted corner, its lighter back, and the next page in the hole */
+  background: linear-gradient(135deg, transparent 6%, rgb(0 0 0 / .5) 21%, #4c443c 22%, #8b7d6c 33%, #665b4f 49%, #0c0a09 50%, #1a1715 66%);
+}
+.corner.prev::before { right: auto; left: 0; transform-origin: 0 100%; transform: scaleX(-1); transform-origin: 50% 100%; }
+.corner.next:hover::before, .corner.next:focus-visible::before { transform: scale(1.7); }
+.corner.prev:hover::before, .corner.prev:focus-visible::before { transform: translate(35%, 0) scale(-1.7, 1.7); }
+.at-start .prev, .at-end .next, [data-open='cover'] .corner, [data-open='end'] .corner, [data-turning] .corner { visibility: hidden; }
+
+/* ---- Words ---- */
+:is(figcaption, .note, .postcard, .tags, .card-note) { font-family: 'Pencil', cursive; font-weight: 400; font-size: 1.5rem; line-height: 1.42; -webkit-text-stroke: .018em; }
+/* ----
+   The black pages are printed, as in a photo book. His hand writes on paper: under the pictures, on the cards and
+   the luggage labels. The stroke makes the thin pencil line readable. Only small facts are typed (a link, a year, what a project is made with), and each lies there as a gummed label. */
+h2, h3, .kit h4, .way h4 { font-family: var(--title); letter-spacing: var(--title-space); }
+h2 { font-size: 3.5rem; line-height: 1.05; color: var(--tab); }
+h3 { font-size: 2.1rem; line-height: 1.15; color: var(--tab); }
+.claim { font-size: 1.95rem; line-height: 1.2; }
+.what { font-size: calc(var(--text) * 1.1); margin-top: 1.4rem; max-width: 23.5rem; }
+.text { margin-top: 1.1rem; max-width: 23.5rem; }
+.whole-word { white-space: nowrap; } .quiet { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .22em; } .quiet:hover { text-decoration-thickness: 2px; }
+.links { display: flex; flex-wrap: wrap; gap: .8rem .9rem; align-items: center; margin-top: 1.5rem; }
+.slip, .typed, .date, .kit li, .quick a { font-family: 'Besley', serif; font-weight: 600; -webkit-text-stroke: 0; color: #22180f; }
+.slip, .typed, .date, .kit li { position: relative; isolation: isolate; }
+.slip::before, .typed::before, .date::before, .kit li::before { content: ''; position: absolute; inset: -.1rem; z-index: -1; border: .3rem solid transparent; border-image: url(../img/paper/label.webp) 14 fill / .5rem stretch; box-shadow: .05rem .12rem .18rem -.02rem rgb(0 0 0 / .8); }
+[data-theme='night'] :is(.slip, .typed, .date, .kit li)::before { filter: brightness(var(--bright)); }
+.slip { font-size: 1.05rem; line-height: 1.3; padding: .5rem .85rem .56rem; text-decoration: none; rotate: -.5deg; } .slip:nth-child(even) { rotate: .6deg; }
+.slip.first { font-size: 1.16rem; padding: .62rem 1.1rem .7rem; }
+/* The label of the first link has the color of its page */
+[data-theme='night'] .lever .slip.first::after { opacity: .84; } /* the red is the darkest paper, and its word must stay clear */
+.slip.first::after { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--tab); mix-blend-mode: multiply; border-radius: .2rem; }
+/* With a live link the code is the second one */
+.slip.first:not([hidden]) ~ .first { font-size: 1.05rem; padding: .5rem .85rem .56rem; } .slip.first:not([hidden]) ~ .first::after { display: none; }
+.open:not(.big) [data-live]:not([hidden]) + a { display: none; }
+.slip:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em; }
+.typed { margin-top: 1.6rem; padding: .7rem .95rem .78rem; max-width: 23rem; font-size: 1.08rem; line-height: 1.42; font-weight: 500; rotate: -.4deg; text-wrap: balance; } .typed b { font-weight: 700; }
+.credit { margin-top: auto; font-size: 1.05rem; text-wrap: pretty; }
+/* The first and the last words lie next to the book, on a card */
+.card-note { position: relative; isolation: isolate; flex: none; width: 27rem; padding: 2.8rem 2.6rem 2.7rem 3rem; margin-left: -1rem; color: #2d241b; rotate: -1.6deg; }
+/* The paper is a layer of its own: Chrome sometimes drops words of an element that has a filter and is turned a little */
+.card-note::before { content: ''; position: absolute; inset: 0; z-index: -1; background: url(../img/paper/postcard.webp) 50% 50% / 100% 100%; filter: drop-shadow(.1rem .15rem .15rem rgb(40 18 2 / .6)) drop-shadow(.7rem 1rem 1.1rem rgb(40 18 2 / .4)); }
+[data-theme='night'] .card-note::before { filter: brightness(.8) drop-shadow(-.2rem .3rem .25rem rgb(0 0 0 / .8)) drop-shadow(-.8rem 1.2rem 1.2rem rgb(0 0 0 / .6)); }
+.card-note > p:first-child { font-size: 2.2rem; line-height: 1.3; -webkit-text-stroke-width: .02em; }
+
+/* ---- Prints ---- */
+.print { position: relative; padding: .75rem .75rem 2.9rem; background: var(--white); box-shadow: 0 .1rem .2rem rgb(0 0 0 / .8), calc(.3rem * var(--cast)) .45rem 1rem rgb(0 0 0 / .55); }
+.print > img { width: 100%; height: 100%; object-fit: cover; }
+/* His photo keeps its own colors at night too */
+[data-theme='night'] :is(.print:not(.photo, .me), .row button) > img, [data-theme='night'] .way img { filter: brightness(var(--bright)); }
+.print figcaption { position: absolute; inset: auto .6rem .5rem; font-size: 1.4rem; line-height: 1.6; color: var(--caption); text-align: center; white-space: nowrap; }
+.print:not(:has(figcaption)) { padding-bottom: .75rem; }
+.print > i { position: absolute; width: 1.9rem; height: 1.9rem; z-index: 1; background: linear-gradient(135deg, #4a433c, #2d2824); clip-path: polygon(0 0, 100% 0, 0 100%); }
+.print > i:nth-child(1) { left: -.32rem; top: -.32rem; } .print > i:nth-child(2) { right: -.32rem; top: -.32rem; transform: rotate(90deg); }
+.print > i:nth-child(3) { right: -.32rem; bottom: -.32rem; transform: rotate(180deg); } .print > i:nth-child(4) { left: -.32rem; bottom: -.32rem; transform: rotate(270deg); }
+/* A film lies over its first picture. The button stands in the corner of the picture */
+.film { position: relative; display: block; width: 100%; height: 100%; min-height: 0; }
+.film > :is(img, video, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.film > video { opacity: 0; } .film > video.is-on { opacity: 1; }
+[data-theme='night'] .film > :is(img, video, canvas) { filter: brightness(var(--bright)); }
+.pause { position: absolute; z-index: 3; right: .5rem; bottom: .5rem; width: 2.1rem; height: 2.1rem; min-width: 28px; min-height: 28px; border-radius: 50%; background: rgb(20 16 13 / .72); color: #fff8ec; display: grid; place-items: center; }
+.pause::after { content: ''; position: absolute; inset: -.5rem; } .pause svg { width: 58%; fill: currentColor; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.pause .go, .is-paused .pause .bars { display: none; } .is-paused .pause .go { display: block; }
+/* With a caption there is room for it on the white edge, so it covers nothing */
+.print:not(.open *) .pause { bottom: -2.45rem; right: -.2rem; width: 1.9rem; height: 1.9rem; background: none; color: var(--caption); } .print:not(.open *) .pause:hover { background: rgb(60 40 20 / .16); }
+.pause:hover { background: rgb(20 16 13 / .92); }
+.print > .old { position: absolute; inset: .75rem .75rem 2.9rem; width: calc(100% - 1.5rem); height: calc(100% - 3.65rem); object-fit: cover; pointer-events: none; }
+.tilt-a { rotate: -.7deg; } .tilt-b { rotate: .6deg; } .tilt-c { rotate: -.35deg; }
+.full { flex: 1; min-height: 0; align-self: stretch; }
+.earth h2 { font-size: 3.1rem; white-space: nowrap; }
+.view { width: 24rem; margin-top: auto; padding: .65rem .65rem 2.6rem; } .view > img { height: auto; aspect-ratio: 2.02; } .earth .view > img { aspect-ratio: 2.38; object-position: 50% 62%; } .earth .left > :is(.what, .text) { max-width: 25.6rem; } .chorelog .view > img { aspect-ratio: 1.2; object-position: 50% 70%; } .view figcaption { font-size: 1.36rem; } .chorelog .view { width: 17.4rem; }
+.world { align-self: stretch; } .world > img { height: auto; aspect-ratio: 1.56; object-position: 50% 0; } .game { flex: none !important; margin: auto 0; } .game .film { height: auto; aspect-ratio: 900 / 1146; }
+.wide:not(.view) { align-self: stretch; flex: 0 1 auto; min-height: 0; aspect-ratio: 1.42; } .wide + .wide { margin-top: 2.1rem; } .wide.low { aspect-ratio: 1.6; }
+.low { margin-top: auto; }
+.group > img { height: auto; } .group { align-self: stretch; margin-top: auto; } .strip-print { align-self: stretch; margin-top: auto; } .strip-print > img { height: auto; }
+.two { display: flex; gap: 1.5rem; align-self: stretch; align-items: flex-end; flex: 1; min-height: 0; } .phone > img { height: auto; } .phone figcaption { font-size: 1.36rem; inset-inline: .5rem; }
+.main { flex: none; width: 18.4rem; align-self: center; } .main .film { aspect-ratio: 780 / 1484; height: auto; } .two .washing { flex: 1; width: 8rem; margin: 0 -1.2rem 0 0; }
+.even { gap: 1.6rem; align-items: flex-start; margin: 0 -1.2rem 0 -.4rem; } .even .phone { flex: 1; } .even .phone + .phone { margin-top: 5.4rem; }
+.row { align-self: stretch; display: flex; gap: .75rem; margin-top: 1.5rem; }
+.row button { flex: 1; aspect-ratio: 1.4; padding: .26rem; background: var(--white); box-shadow: 0 .15rem .4rem rgb(0 0 0 / .7); transition: transform .15s ease-out; }
+.row button:hover { transform: translateY(-.2rem); }
+.row img { width: 100%; height: 100%; object-fit: cover; }
+.row button[aria-pressed='true'] { outline: 3px solid var(--tab); outline-offset: 2px; }
+ .row img { object-position: 50% 45%; }
+.empty { padding: 0; background: rgb(255 255 255 / .025); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .07); }
+.empty > i { background: linear-gradient(135deg, #6a6057, #463f38); width: 2.4rem; height: 2.4rem; }
+
+/* ---- Hello: three prints that ask to be picked up, and a postcard ---- */
+.three { align-self: stretch; flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1.12fr) minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); gap: 1.6rem 1.4rem; margin: -.9rem -.3rem -.7rem -.7rem; }
+.own { margin: -1.5rem 0 1.7rem; line-height: 1.42; }
+.open { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+.big { grid-column: 1 / -1; }
+.open .print { min-height: 0; display: flex; flex-direction: column; padding: .65rem .65rem 0; transition: transform .22s cubic-bezier(.3, 1.3, .5, 1), box-shadow .22s; }
+.open .print > img, .open .film { flex: 1; min-height: 0; height: 0; } .open .print > img { object-position: 0 0; } .open.big img, .open.big :is(video, canvas) { object-position: 0 100%; } .open.lever .print > img { object-position: 34% 45%; }
+.open .print figcaption { position: static; padding: .45rem .2rem .55rem; display: grid; grid-template-columns: 1fr auto; column-gap: .6rem; align-items: baseline; text-align: left; font-size: 1.36rem; line-height: 1.25; white-space: normal; }
+.open h3 { font-family: inherit; letter-spacing: 0; font-size: 1.62rem; line-height: 1.15; color: var(--deep); -webkit-text-stroke-width: .035em; } .open figcaption > p:last-child { grid-column: 1 / -1; }
+/* A narrow print has its name on a line of its own, and the stamp at the end of the last line */
+.open:not(.big) figcaption { display: block; padding-inline: .1rem 0; } .open:not(.big) h3 { font-size: 1.5rem; white-space: nowrap; } .open:not(.big) .quick { float: right; margin-top: 1.72rem; shape-outside: inset(1.72rem 0 0); }
+.whole { text-decoration: none; } .whole::after { content: ''; position: absolute; inset: 0; z-index: 2; }
+.whole:focus-visible { outline: none; } .whole:focus-visible::after { outline: 3px solid var(--focus); outline-offset: 3px; }
+.quick { display: flex; gap: .45rem; position: relative; z-index: 4; }
+/* A rubber stamp on the white edge */
+.quick a { font-size: 1.03rem; font-weight: 700; line-height: 1.2; color: var(--deep); text-decoration: none; padding: .16rem .4rem .22rem; border: 1.5px solid; border-radius: .22rem; rotate: -1.2deg; position: relative; } .quick a::after { content: ''; position: absolute; inset: -.55rem -.2rem; } .quick a:hover { background: var(--deep); color: #fff8ec; } .quick a:focus-visible { outline-color: #14436e; }
+.open.earth { --deep: #1d5480; } .open.chorelog { --deep: #774200; } .open.lever { --deep: #942617; }
+.big .print { rotate: -.5deg; } .open.chorelog .print { rotate: .7deg; } .open.lever .print { rotate: -.6deg; }
+/* The print lifts out of its corners a little */
+@media (hover: hover) {
+  .open:has(.whole:hover) .print { transform: translate(-.12rem, -.28rem); box-shadow: 0 .1rem .2rem rgb(0 0 0 / .7), calc(.6rem * var(--cast)) .95rem 1.5rem rgb(0 0 0 / .6); }
+  .open:has(.whole:hover) h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .16em; }
+}
+
+.hi { display: flex; align-items: center; gap: 1.9rem; align-self: stretch; margin-top: -1.4rem; }
+.photo { flex: none; width: 13.9rem; padding: .65rem .65rem 2.5rem; } .photo > img { height: auto; }
+h1 { flex: 1; min-width: 0; } h1 > img { width: 100%; height: auto; }
+.hello .claim { font-family: var(--title); letter-spacing: var(--title-space); font-size: 1.8rem; margin-top: 1.5rem; white-space: nowrap; }
+.hello .who { margin-top: .5rem; }
+.postcard {
+  position: relative; margin: auto auto -1rem .2rem; width: 20.6rem; max-width: 100%; aspect-ratio: 1.8; font-style: normal; color: #2d241b;
+  isolation: isolate; background: linear-gradient(#dcc296, #dcc296) 50% 50% / 96% 95% no-repeat; /* until the paper is there */
+  display: grid; grid-template: 1fr repeat(3, 2.2rem) / 38% 1fr; column-gap: 1.9rem; padding: .9rem 1.4rem 1rem 1.4rem;
+}
+.postcard::before { content: ''; position: absolute; left: calc(38% + 1.29rem); top: 1.7rem; bottom: 1.8rem; width: 1px; background: rgb(60 40 20 / .4); }
+.postcard::after { content: ''; position: absolute; inset: -6% -3.9%; z-index: -1; background: url(../img/paper/postcard.webp) 0 0 / 100% 100%; }
+[data-theme='night'] .postcard::after, [data-theme='night'] .tags li::before { filter: brightness(var(--bright)); }
+.postcard > i { position: absolute; width: 1.9rem; height: 1.9rem; background: linear-gradient(135deg, #4a433c, #2d2824); clip-path: polygon(0 0, 100% 0, 0 100%); }
+.postcard > i:nth-child(1) { left: -.3rem; top: -.3rem; } .postcard > i:nth-child(2) { right: -.3rem; top: -.3rem; transform: rotate(90deg); } .postcard > i:nth-child(3) { right: -.3rem; bottom: -.3rem; transform: rotate(180deg); } .postcard > i:nth-child(4) { left: -.3rem; bottom: -.3rem; transform: rotate(270deg); }
+.note { grid-row: 1 / -1; align-self: center; font-size: 1.6rem; line-height: 1.5; rotate: -4deg; }
+.stamp { grid-column: 2; justify-self: end; width: 4.6rem; height: 3.6rem; padding: .34rem; background: radial-gradient(circle at 50% 50%, transparent .13rem, #fbf6ea .15rem) -.2rem -.2rem / .42rem .42rem; }
+.stamp img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.postcard a { grid-column: 2; display: flex; align-items: center; border-bottom: 1px solid rgb(60 40 20 / .45); font-size: 1.42rem; -webkit-text-stroke-width: .024em; text-decoration: none; }
+.postcard a:hover { text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 2px; }
+.postcard a:focus-visible { outline-color: #14436e; }
+
+/* ---- About me ---- */
+.me { width: 15.6rem; padding: .7rem .7rem .75rem; } .me > img { height: auto; }
+#about h2 { margin-top: 1.5rem; }
+.about .what { font-size: var(--text); margin-top: .9rem; }
+.tags { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem 1rem; margin: auto 0 0; padding: 0; list-style: none; align-self: stretch; }
+.tags li { aspect-ratio: 2.75; display: grid; align-content: center; padding: 0 .4rem 0 41%; line-height: 1.15; font-size: 1.36rem; color: #2d2115; position: relative; }
+/* The paper is a layer of its own: Chrome sometimes drops the words of an element that has a filter and is turned a little */
+.tags li::before { content: ''; position: absolute; inset: -12.2% -4.3%; z-index: -1; background: url(../img/paper/tag.webp) 0 0 / 100% 100%; }
+.tags, .kit ul { isolation: isolate; }
+.tags li:nth-child(1) { rotate: -1.4deg; } .tags li:nth-child(2) { rotate: .9deg; } .tags li:nth-child(3) { rotate: -.6deg; }
+.tags b { font-size: 1.42rem; font-weight: 400; -webkit-text-stroke-width: .03em; }
+.way { list-style: none; margin: 1.2rem 0 0; padding: 0; align-self: stretch; flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; position: relative; }
+.way::before { content: ''; position: absolute; left: 3.7rem; top: 2.4rem; bottom: 2.4rem; border-left: 2px dashed rgb(246 239 228 / .38); }
+.way li { position: relative; display: grid; grid-template-columns: 7.6rem 1fr; gap: 1.1rem; align-items: center; }
+.way img { justify-self: center; max-width: 7.7rem; max-height: 7.6rem; width: auto; height: auto; }
+.way li:nth-child(2) img { max-width: 8.4rem; } .way li:nth-child(1) img { rotate: 3deg; } .way li:nth-child(3) img { rotate: -7deg; } .way li:nth-child(5) img { rotate: -3deg; }
+.way h4 { display: inline; font-size: 1.36rem; line-height: 1.3; color: var(--tab); margin-right: .8rem; } .way p { margin-top: .15rem; font-size: 1.3rem; line-height: 1.42; }
+.date { display: inline-block; font-size: 1.03rem; line-height: 1.2; padding: .16rem .5rem .2rem; rotate: 1deg; translate: 0 -.18rem; white-space: nowrap; }
+
+/* ---- What I work with: gummed labels ---- */
+.kits { align-self: stretch; display: grid; gap: .95rem; margin-top: 1rem; }
+.kit h4 { font-size: 1.28rem; line-height: 1.25; }
+.kit ul { list-style: none; margin: .35rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .45rem .4rem; }
+.kit li { padding: .32rem .58rem .38rem; font-size: 1.02rem; line-height: 1.5; }
+.kit li:nth-child(3n) { rotate: .8deg; } .kit li:nth-child(3n + 1) { rotate: -.6deg; } .kit li:nth-child(4n) { rotate: -.9deg; }
+.empty { display: grid; place-items: center; width: 23rem; height: 15rem; margin: 2rem auto 0; } .empty p { max-width: 12em; text-align: center; }
+
+/* ---- White pencil: the sketches are part of the page, they never move ---- */
+.sketch { width: 10.6rem; height: auto; flex: 0 1 auto; min-height: 0; object-fit: contain; object-position: 100% 100%; opacity: var(--pencil); pointer-events: none; margin-top: auto; align-self: flex-end; }
+.globe { width: 7rem; } .sketch.lever { width: 9.6rem; } .sketch.tram { width: 11rem; }
+
+/* ---- The desk of somebody who sits at the lower edge of the screen: plant, speaker and lamp at the back, controller and latte at the front ----
+   Each thing is one picture with its shadow in it, a day and a night file. --iw, --ih and --p are its width, its height and the
+   room of its shadow, in units of --u. The box is the thing itself, so a click on a shadow does nothing. */
+.desk { position: fixed; inset: 0; pointer-events: none; }
+.stage { z-index: 1; } /* above the shadows of the things */
+.thing { --u: 1rem; position: absolute; width: calc((var(--iw) - 2 * var(--p)) * var(--u)); height: calc((var(--ih) - 2 * var(--p)) * var(--u)); pointer-events: auto; }
+.thing > img { position: absolute; left: calc(var(--p) * -1 * var(--u)); top: calc(var(--p) * -1 * var(--u)); width: calc(var(--iw) * var(--u)); max-width: none; height: calc(var(--ih) * var(--u)); pointer-events: none; }
+img.thing { width: calc(var(--iw) * var(--u)); height: calc(var(--ih) * var(--u)); max-width: none; margin: calc(var(--p) * -1 * var(--u)); pointer-events: none; }
+button.thing > img:first-child { transition: transform .2s ease-out; }
+@media (hover: hover) { button.thing:hover > img:first-child { transform: translateY(-.16rem); } }
+button.thing:active > img:first-child { transform: scale(.985); }
+.thing:focus-visible { outline: none; } .thing:focus-visible::after { content: ''; position: absolute; inset: -.35rem; border-radius: .7rem; outline: 3px solid #14202c; box-shadow: 0 0 0 6px #ffe9b0; pointer-events: none; }
+/* Tidy: on each side all things have one middle line, --mid from the edge, and the free room between the tabs and the front row is shared evenly */
+.desk { --mid: 6.2rem; --tabs-end: calc(var(--top) + 27.2rem); --gap: calc((100dvh - 9.1rem - var(--tabs-end) - 7.6rem) / 3); --pens: calc((var(--tabs-end) + 100dvh - 10.8rem) / 2 - 1.85rem); }
+.lamp { right: .5rem; top: .5rem; }
+.cube { left: calc(var(--mid) - 1.87rem); top: calc(var(--tabs-end) + var(--gap)); }
+.thing.tram { left: calc(var(--mid) - 3.8rem); top: calc(var(--tabs-end) + 2 * var(--gap) + 4.1rem); }
+.controller { left: calc(var(--mid) - 5.2rem); bottom: 2.7rem; }
+.speaker { right: 16.4rem; top: calc(var(--top) / 2 - 1.75rem); }
+.plant { left: calc(var(--mid) - 5.7rem); top: .5rem; }
+.pencil { right: calc(var(--mid) - 4.55rem); top: var(--pens); }
+.eraser { right: calc(var(--mid) + .65rem); top: calc(var(--pens) + 2.2rem); }
+.latte { right: calc(var(--mid) - 4.9rem); bottom: 1rem; }
+
+/* The two switches: an enamel button for the light and one for the sound, side by side between the speaker and the lamp,
+   at the top right, where a page has its controls. A click on the lamp or on the speaker does the same. */
+.badge { position: absolute; width: 2.3rem; height: 2.3rem; transition: transform .15s ease-out; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fffaf0, #e8d9ba 75%, #cdb98f); box-shadow: 0 0 0 .11rem #a98343, .05rem .16rem .25rem .06rem rgb(0 0 0 / .6); display: grid; place-items: center; color: #2a1c08; }
+.badge svg { grid-area: 1 / 1; width: 76%; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; } .badge :is(circle, ellipse), .badge .moon path { fill: currentColor; }
+[data-theme='day'] .badge .moon, [data-theme='night'] .badge .sun { display: none; }
+[data-theme='night'] .badge { filter: brightness(.86) sepia(.2); }
+.lamp .badge { right: 10.3rem; top: calc(var(--top) / 2 - 1.65rem); } .lamp .badge::after, .speaker .badge::after { content: ''; position: absolute; inset: -.35rem -.2rem; }
+.speaker .badge { right: -2.9rem; top: .6rem; }
+@media (hover: hover) { button:hover > .badge { transform: scale(1.08); } }
+.speaker .off { stroke: #b3261e; stroke-width: 3; } .speaker[aria-checked='true'] .off { display: none; }
+
+/* What the things do */
+.rolls > img { animation: roll 1.9s cubic-bezier(.45, .05, .4, 1); }
+@keyframes roll { 0%, 100% { transform: none; } 45%, 55% { transform: translateX(2.4rem); } }
+/* The steam: three soft wisps */
+.latte i { position: absolute; left: 34%; top: 26%; width: 1.7rem; height: 3rem; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 250 240 / .85), transparent); opacity: 0; pointer-events: none; }
+.latte i:nth-of-type(2) { left: 47%; } .latte i:nth-of-type(3) { left: 27%; top: 40%; }
+.steams i { animation: steam 2.4s ease-out 2; } .steams i:nth-of-type(2) { animation-delay: .7s; } .steams i:nth-of-type(3) { animation-delay: 1.4s; }
+@keyframes steam { 0% { opacity: 0; transform: translateY(.6rem) scale(.7); } 35% { opacity: .75; } 100% { opacity: 0; transform: translate(-.6rem, -3.4rem) scale(1.5, 1.9); } }
+/* The bass at both ends of the speaker, and pencil notes that float up with each sound */
+.bass { position: absolute; left: .02rem; top: 21%; width: .5rem; height: 58%; border-radius: 50%; background: radial-gradient(closest-side, #5a5a5a, #2a2a2a 60%, #111); opacity: 0; } .bass.right { left: auto; right: 1.95rem; }
+.notes { --to: translate(-5.4rem, -1.3rem); position: absolute; left: -.8rem; top: 48%; } .notes svg { position: absolute; width: 1.7rem; fill: var(--note, #2c1a0c); stroke: var(--note, #2c1a0c); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; } .notes path { fill: none; } [data-theme='night'] .notes { --note: #f6e2c2; }
+.notes svg:nth-child(2) { top: -.9rem; width: 1.4rem; } .notes svg:nth-child(3) { top: .5rem; width: 1.5rem; }
+.beats .bass { animation: bass .22s ease-in-out 3 alternate; } @keyframes bass { 0% { opacity: .9; transform: none; } 100% { opacity: .9; transform: scaleX(1.7); } }
+.beats .notes svg { animation: note 1.5s ease-out; } .beats .notes svg:nth-child(2) { animation-delay: .16s; } .beats .notes svg:nth-child(3) { animation-delay: .34s; }
+@keyframes note { 0% { opacity: 0; transform: translateY(1rem) rotate(-8deg); } 25% { opacity: 1; } 100% { opacity: 0; transform: var(--to) rotate(12deg) scale(1.1); } }
+
+/* ---- The light of a window on the desk, where the sun of this hour puts it (setSunlight in album.js) ---- */
+.sunlight { position: fixed; inset: -6% -10%; pointer-events: none; background: url(../img/desk/window-light.webp) 50% 50% / 100% 100%; opacity: .5; transform: translateX(var(--sun-x, 0)) skewX(var(--sun-lean, 0deg)) scaleY(var(--sun-long, 1)); }
+.sunlight::after { content: ''; position: absolute; inset: 0; background: #ffb347; opacity: calc(var(--sun-gold, 0) * .55); -webkit-mask: url(../img/desk/window-light.webp) 0 0 / 100% 100%; mask: url(../img/desk/window-light.webp) 0 0 / 100% 100%; }
+[data-theme='night'] .sunlight { display: none; }
+
+/* ---- At night the light of the lamp also lies on the book ---- */
+.glow { position: fixed; z-index: 2; inset: 0; pointer-events: none; display: none; background: radial-gradient(circle 8rem at calc(100% - 12rem) 9.6rem, rgb(255 206 122 / .3), rgb(255 190 96 / .13) 45%, transparent 75%), radial-gradient(ellipse 62vw 78vh at calc(100% - var(--side) + .5rem) calc(var(--top) + 3rem), rgb(255 176 70 / .1), rgb(255 160 60 / .05) 45%, transparent 75%); }
+[data-theme='night'] .glow { display: block; }
+
+.is-cover .page { cursor: default; }
+.page { touch-action: pan-y pinch-zoom; } .corner { touch-action: none; }
+
+/* The change of the light */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .55s; animation-timing-function: ease-in-out; }
+
+/* ---- A phone or a tablet: the same album, one page at a time. On a tablet it lies in the middle of the desk ---- */
+@media (max-width: 1099px), (max-height: 479px) {
+  html { font-size: clamp(16px, min(100vw / 24.4, 100dvh / 52.7), 24px); }
+  :root { --foot: 3.4rem; --head: 3.15rem; --controls: 5.6rem; }
+  :root { --text: 1.16rem; } :is(figcaption, .note, .postcard, .tags, .card-note) { font-size: 1.36rem; }
+  .stage { width: min(100%, 30rem); height: 100dvh; inset: 0; overflow: hidden; perspective: 1500px; }
+  .boards .fall, .boards .left { display: none; } .boards .board.right { inset: var(--head) 0 0 -14%; visibility: visible !important; }
+  .spreads, .stack { inset: calc(var(--head) + .3rem) .95rem var(--foot) 0; }
+  .stack.left { display: none; } .stack i, .stack.right i { width: 100%; left: 0; }
+  .spread { inset: 0; }
+  .page, .page.left, .page.right { left: 0; width: 100%; padding: 1.6rem 1.25rem 1.2rem; visibility: hidden; overflow: hidden auto; background: var(--card-right) 0 0 / 100% 100% var(--card); overscroll-behavior: none; }
+  .spread.is-open > .page.is-here { visibility: visible; }
+  .stage::before { content: ''; position: absolute; z-index: 20; inset: 0 0 auto; height: var(--head); background: var(--table) 0 0 / 60rem; }
+  .tabs { inset: 0 var(--controls) auto 0; height: var(--head); z-index: 20; display: flex; gap: .2rem; padding: .3rem 0 0 .3rem; pointer-events: auto; overflow-x: auto; scrollbar-width: none; }
+  .tabs a, .tabs a.is-left, .tabs a:hover, .tabs a.is-left:hover { position: static; flex: 1 1 auto; width: auto; height: 100%; margin: 0 !important; padding: 0 .3rem; justify-content: center; font-size: .86rem; border-radius: 0; transform: none; clip-path: none; color: #170d06; background: var(--up) 50% 0 / 100% auto no-repeat; box-shadow: none; }
+  .tabs .hello { --up: url(../img/tabs/hello-up.webp); } [data-theme='night'] .tabs .hello { --up: url(../img/tabs/hello-up-night.webp); } .tabs .earth { --up: url(../img/tabs/earth-up.webp); } [data-theme='night'] .tabs .earth { --up: url(../img/tabs/earth-up-night.webp); } .tabs .chorelog { --up: url(../img/tabs/chorelog-up.webp); } [data-theme='night'] .tabs .chorelog { --up: url(../img/tabs/chorelog-up-night.webp); } .tabs .lever { --up: url(../img/tabs/lever-up.webp); } [data-theme='night'] .tabs .lever { --up: url(../img/tabs/lever-up-night.webp); } .tabs .about { --up: url(../img/tabs/about-up.webp); } [data-theme='night'] .tabs .about { --up: url(../img/tabs/about-up-night.webp); }
+  .stage > .tabs a::before, .tabs a::after, .flap, .ribbon, .closed.left, [data-theme] .glow, .thing:not(.lamp, .speaker) { display: none; }
+  .tabs a[aria-current] { box-shadow: none; margin-top: -.22rem !important; height: calc(100% + .22rem); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .3em; }
+  .long { display: none; } .short { display: inline; }
+
+  /* The foot: page back and next page */
+  .corner { bottom: 0; width: 4.4rem; height: var(--foot); display: grid; place-items: center; z-index: 21; }
+  .corner.next { right: .3rem; } .corner.prev { left: .3rem; }
+  .corner::before { display: none; } .corner svg { display: block; width: 2.7rem; fill: none; stroke: #26150a; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  [data-open='cover'] .corner.next, [data-open='end'] .corner.prev, [data-turning] .corner { visibility: visible; } [data-open='end'] .corner.next, .at-start .corner.prev { visibility: hidden; }
+  .tabs a > span, .tabs a.is-left > span { transform: none; } .tabs a > span { -webkit-mask: none; mask: none; color: #0f0803; }
+  /* The bar at the foot is the edge of the desk */
+  .stage::after { content: ''; position: absolute; z-index: 20; inset: auto 0 0; height: var(--foot); background: var(--table) 0 100% / 60rem; box-shadow: 0 -.1rem .35rem rgb(0 0 0 / .7); } [data-theme='night'] .stage::after { background-position: 0 30%; }
+  /* The two switches stand at the top right, next to the tabs. There is only room for their buttons, not for the lamp and the speaker */
+  .desk { inset: 0 0 auto; margin: auto; width: min(100%, 30rem); height: var(--head); z-index: 2; }
+  .lamp, .speaker { width: 2.75rem; height: var(--head); top: 0; right: .05rem; } .speaker { right: 2.8rem; } .lamp > img, .speaker > img, .bass { display: none; }
+  .badge, .lamp .badge, .speaker .badge { inset: 0; margin: auto; width: 1.9rem; height: 1.9rem; box-shadow: 0 0 0 1.5px #a98343, 0 1px 2px rgb(0 0 0 / .6); } .thing:focus-visible::after { inset: .15rem; }
+  .notes { --to: translate(-.4rem, 3.4rem); left: .6rem; top: 2.8rem; --note: var(--ink); } .notes svg, .notes svg:nth-child(n) { width: 1.2rem; top: 0; } .notes svg:nth-child(2) { left: -1.2rem; } .notes svg:nth-child(3) { left: 1.2rem; }
+
+  h2 { font-size: 2.7rem; } h3 { font-size: 1.75rem; } .earth h2 { font-size: 2.5rem; }
+  .what { margin-top: 1rem; } .links { margin-top: 1.3rem; gap: .8rem; } .slip { padding: .62rem .72rem .68rem; } .slip.first { font-size: 1.08rem; padding-inline: .85rem; }
+  .card-note { width: 100%; margin: 0; padding: 2.2rem 1.6rem; } .card-note > p:first-child { font-size: 1.85rem; }
+  .print figcaption { font-size: 1.18rem; }
+  .flyleaf { gap: 3rem; } .flyleaf img { margin-top: 0; max-height: 44%; object-fit: contain; }
+  /* Two phones on one page: the second lies over the first, so both stay large */
+  .two { gap: 0; flex: none; align-items: flex-start; } .main, .even .phone { flex: none; width: 74%; padding: .5rem .5rem 2.4rem; margin-top: 0; } .two .washing { flex: 1; align-self: flex-end; margin: 0 0 1rem; }
+  .even .phone { width: 60%; } .even .phone + .phone { margin: 7rem 0 0 -20%; } .phone figcaption { font-size: 1.1rem; } .even .phone:first-child figcaption { text-align: left; }
+  /* A project on one page: the text, then its pictures. It scrolls */
+  .full { flex: none; aspect-ratio: .82; } .game { aspect-ratio: auto; } .game .film { height: auto; }
+  [data-merge] .page > * { flex-shrink: 0; } [data-merge] .page > :is(.print, .two) { margin-top: 1.6rem; } [data-merge] .page > :first-child { margin-top: 0 !important; } [data-merge] .page > .row { margin-top: 1rem; } [data-merge] .page > h3 { margin-top: 1.8rem; }
+  .view, .chorelog .view { width: 100%; } .earth .view > img { aspect-ratio: 2.02; } .view figcaption { font-size: 1.12rem; }
+  .row { gap: .5rem; margin-top: 1.1rem; } .row button { min-height: 2.75rem; }
+  .sketch { max-height: 9rem; } [data-merge] .sketch { margin: 1.4rem 0 .4rem; }
+  .own { margin: 0 0 1.1rem; }
+  .three { gap: 1.2rem .9rem; margin: 0; grid-template-rows: auto minmax(12rem, 1fr); } .big .film { flex: none; height: auto; aspect-ratio: 1080 / 748; } .open .print { padding: .5rem .5rem 0; } .open h3 { font-size: 1.32rem; } .open .print figcaption { font-size: 1.1rem; padding: .35rem .1rem .45rem; } .open.big h3 { font-size: 1.5rem; } .open:not(.big) h3 { font-size: 1.3rem; } .open:not(.big) .quick { margin-top: 1.4rem; shape-outside: inset(1.4rem 0 0); } .open:not(.big) .quick a { padding-inline: .3rem; font-size: .95rem; }
+  .postcard::before { left: calc(38% + 1.09rem); }
+  .hi { margin-top: -.4rem; gap: 1.3rem; } .photo { width: 11.6rem; padding: .55rem .55rem 2.2rem; } .hello .claim { font-size: 1.45rem; margin-top: 1.1rem; }
+  .postcard { width: 100%; margin: auto 0 .2rem; padding: .8rem 1.2rem .8rem; column-gap: 1.6rem; grid-template-rows: 1fr repeat(3, 2.75rem); aspect-ratio: auto; min-height: 12.6rem; } .note { font-size: 1.35rem; } .stamp { width: 4.2rem; height: 3.3rem; }
+  .me { width: 13rem; } #about h2 { margin-top: 1.1rem; } .about .what { margin-top: .7rem; }
+  .tags { gap: .3rem .7rem; } .tags li { font-size: 1.1rem; } .tags b { font-size: 1.14rem; }
+  .way { margin-top: .8rem; } .way li { grid-template-columns: 5.2rem 1fr; gap: 1rem; } .way::before { left: 2.5rem; } .way img, .way li:nth-child(2) img { max-width: 5rem; max-height: 5rem; } .way h4 { font-size: 1.2rem; } .way p { font-size: calc(var(--text) * .95); margin-top: 0; }
+  .kits { gap: .95rem; margin-top: .9rem; } .kit li { font-size: .98rem; padding: .35rem .7rem .4rem; }
+  .empty { width: 100%; height: 12rem; margin-top: 1.4rem; } 
+  :root { --cover: url(../img/book/cover-tall-day.webp); --closed: url(../img/book/closed-tall-day.webp); --spine-foot: url(../img/book/spine-foot-tall-day.webp); } :root[data-theme='night'] { --cover: url(../img/book/cover-tall-night.webp); --closed: url(../img/book/closed-tall-night.webp); --spine-foot: url(../img/book/spine-foot-tall-night.webp); }
+  .closed.right { inset: calc(var(--head) + .3rem) .95rem calc(var(--foot) + 1rem) 0; z-index: 1; } [data-open='cover']:not([data-turning]) .boards .board.right { visibility: hidden !important; }
+  .is-cover .cover { inset: 0 0 1rem; } .is-cover .page:has(.cover) { padding: 0; background: none; }
+  .is-cover .page:not(:has(.cover)) { background: var(--card-right) 0 0 / 100% 100%; color: var(--ink); }
+}
+@media (forced-colors: active) { .tabs a[aria-current], button[aria-pressed='true'] { outline: 3px solid Highlight; outline-offset: -3px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+/* A short phone: all of Hello on one screen */
+@media (max-width: 1099px) and (max-height: 740px) and (orientation: portrait) { .photo { width: 9.2rem; } .hi { margin-top: -.7rem; } .hello .claim { margin-top: .7rem; } .postcard { min-height: 11.2rem !important; grid-template-rows: 1fr repeat(3, 2.75rem) !important; } .stamp { height: 2.7rem !important; width: 3.6rem !important; } }

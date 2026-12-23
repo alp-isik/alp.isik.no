@@ -1,0 +1,13 @@
+{
+  "name": "alp.isik.no",
+  "version": "1.0.0",
+  "private": true,
+  "description": "My portfolio: a photo album on a desk, with my projects in it.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node scripts/serve.js"
+  }
+}
