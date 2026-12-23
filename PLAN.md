@@ -10,5 +10,4 @@
 - Put the site live at alp.isik.no.
 - A picture and a text for link previews (Open Graph).
 - The cover looks stretched on a phone that lies on its side: give it a cover of its own.
-- More things on the desk.
 - Larger paintings of the plant, the latte, the lamp, the controller and the tram: they are a little soft on a very sharp screen (`desk.py` prints how much).
