@@ -3,8 +3,9 @@
 import { edgesOf, makePainter } from './cube-draw.js';
 import { multiply, rotation } from './cube-state.js';
 
-// Straight, seen from above: the top lies flat to the eye, and the three layers stand under it.
-export const ON_DESK = { yaw: 0, pitch: -70 };
+// Straight, seen from above: a square top, and under it the three layers, each 0.31 as high as a row of the top.
+export const ON_DESK = { yaw: 0, pitch: -73 };
+const STRETCH = 1 / Math.sin((73 * Math.PI) / 180); // from this angle the top is a little flat: this makes it square
 const EYE = 1000; // so far away that there is no perspective: its sides are straight, like all things on the desk
 export const matrixOf = ({ yaw, pitch }) => multiply(rotation(0, pitch), rotation(1, yaw));
 
@@ -21,8 +22,10 @@ export function drawForDesk(pieces, light, width) {
   paint({ pieces, look, light, side, eye: EYE });
   const cut = document.createElement('canvas');
   cut.width = width;
-  cut.height = Math.round((bottom - top) * side);
-  cut.getContext('2d').drawImage(small, -(0.5 + left) * side, -(0.5 + top) * side);
+  cut.height = Math.round((bottom - top) * side * STRETCH);
+  const pen = cut.getContext('2d');
+  pen.scale(1, STRETCH);
+  pen.drawImage(small, -(0.5 + left) * side, -(0.5 + top) * side);
   return cut;
 }
 
