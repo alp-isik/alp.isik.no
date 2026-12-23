@@ -1,0 +1,15 @@
+# Devlog
+
+One short entry for each work session, the newest first.
+
+## 2026-12-23: a repo of its own, and a calmer album
+
+The site is a photo album on a desk, because my projects are things to look at: a painted world, a phone app and a toy game. A page of cards could not show that they move.
+
+- The code got its own repo, with clear folders, tests in Chrome and the scripts that make the pictures.
+- Back always goes one page back. The greeting was only a part of the opening, so Back from Hello shut the book. Now it is a page.
+- The shut album is one book: one piece of cloth joins the cover, the black pages and the lower board. It lies in the middle and slides over while it opens.
+- The lamp and the speaker moved to the top right, so all light and shadows of the night were made again.
+- The pencil drawings stand still, Oslo is the first city of Pull the Lever, and each app has one code link.
+
+![The open album on the desk](2026-12-23-album.webp)
