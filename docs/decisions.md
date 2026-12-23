@@ -31,7 +31,7 @@ What the album does on purpose, and why.
 ## The words
 
 - **Plain and short.** A line that needs a second read goes.
-- **One code link for each app: "Read the code".** No links to single files, tests or docs. The one other link is the first 12-line clock, because it is part of the story.
+- **One code link for each app: "Read the code".** No links to single files, tests or docs.
 - **"What I work with" is four plain lists.**
 - **Handwriting only on the pictures.** The text on the pages is Fraunces: easy to read.
 
