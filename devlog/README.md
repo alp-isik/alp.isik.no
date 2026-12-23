@@ -9,6 +9,7 @@ One short entry for each work session, the newest first.
 - The lamp and the speaker each got a real slide switch in place of the round icons. The one on the speaker shows a loudspeaker, not a music note: it turns on sounds, not music. Its two moving ends are gone, they looked bad.
 - The latte stands next to the tabs, and the pencil and the eraser lie in the corner under it, side by side.
 - The latte has a plain heart, and its cup stands in the middle of the saucer. It steams without a sound.
+- Every text is proofread: shorter, and it says what each app does and how it works.
 - No text on hover any more.
 
 ![The desk with everything in its real size](2026-12-23-real-sizes.webp)
