@@ -20,7 +20,7 @@ What the album does on purpose, and why.
 
 ## The desk
 
-- **Everything has its real size.** One scale for the whole desk comes from the height of the shut album (36 cm), and the real sizes stand in one table in `scripts/pictures/desk.py`. A new thing gets one line there. A big thing may lie partly outside of the window, but nothing covers the book, a tab, a switch or another thing.
+- **Everything has its real size.** One scale for the whole desk comes from the height of the shut album (36 cm), and the real sizes stand in one table in `scripts/pictures/desk.py`. A new thing gets one line there. A big thing may lie partly outside of the window, but nothing covers the book, a tab, a switch or another thing. The tabs lie over the edge of the saucer: next to them the window would cut the cup in half.
 - **A phone and an upright tablet show only the album.** There is no room next to it, and tiny things would look wrong.
 - **The lamp is the switch for day and night, the speaker the one for the sound.** They stand at the top right, where people look for them. Each has one slide switch on it: the knob shows what is on now, and the slot glows. On a phone only the two switches show, next to the tabs.
 - **No text on hover, anywhere.** Every control has a name for a screen reader.

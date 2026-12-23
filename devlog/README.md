@@ -7,7 +7,7 @@ One short entry for each work session, the newest first.
 - Everything on the desk has its real size next to the album: a latte is almost half as wide as an open page is high. One scale and one table of real sizes, so a new thing needs one line.
 - The shut album is seen from right above: only a little of its thickness looks out at the open side.
 - The lamp and the speaker each got a real slide switch in place of the round icons. The one on the speaker shows a loudspeaker, not a music note: it turns on sounds, not music. Its two moving ends are gone, they looked bad.
-- The eraser lies next to the middle of the pencil.
+- The latte stands next to the tabs, and the pencil and the eraser lie in the corner under it, side by side.
 - The latte steams without a sound.
 - No text on hover any more.
 

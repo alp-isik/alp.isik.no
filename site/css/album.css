@@ -1860,8 +1860,11 @@ button.thing:active > img:first-child {
   --right: calc(50% + var(--book-w) / 2); /* from the left side of the window */
   --below: calc(var(--top) + 24rem + max(3.46rem, 45px));
   --rest: calc(100dvh - var(--below));
-  --pens: calc(7.1 * var(--cm)); /* next to the tabs */
-  --pens-top: calc(var(--top) + 6rem);
+  --cup: calc(
+    1.9 * var(--cm)
+  ); /* the tabs lie over the edge of the saucer, so the window does not cut the cup in half */
+  --cup-top: calc(var(--top) + 16.9rem - 7.65 * var(--cm)); /* in line with the middle tab */
+  --pens: calc(3.7 * var(--cm));
 }
 .lamp {
   left: calc(var(--right) - 1.3 * var(--cm));
@@ -1889,15 +1892,15 @@ button.thing:active > img:first-child {
 }
 .pencil {
   left: calc(var(--right) + var(--pens));
-  top: var(--pens-top);
+  bottom: calc((var(--rest) - 13.7 * var(--cm)) / 2);
 }
 .eraser {
   left: calc(var(--right) + var(--pens) + 1.6 * var(--cm));
-  top: calc(var(--pens-top) + 4.05 * var(--cm)); /* the middle of both in one line */
+  bottom: calc((var(--rest) - 5.6 * var(--cm)) / 2); /* the middle of both in one line */
 }
 .latte {
-  left: calc(var(--right) + 1 * var(--cm));
-  bottom: calc((var(--rest) - 14.5 * var(--cm)) / 2);
+  left: calc(var(--right) + var(--cup));
+  top: var(--cup-top);
 }
 
 /* The switch of the lamp sits on its shade, the one of the speaker on its cloth: a slide switch with an enamel knob, as on a real lamp.
@@ -2375,8 +2378,9 @@ button.thing:active > img:first-child {
     --left: calc(50% + 15rem);
     --right: var(--left);
     --below: 50dvh;
+    --cup: calc(1 * var(--cm));
+    --cup-top: calc(var(--head) + 1rem);
     --pens: calc(1.6 * var(--cm));
-    --pens-top: calc(var(--head) + 1rem);
     z-index: 2;
   }
   .lamp,
