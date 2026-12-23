@@ -139,7 +139,7 @@
                     <h3><a class="whole" href="#postcard-earth">Postcard Earth</a></h3>
                     <p class="quick">
                       <a data-live="earth" aria-label="Live of Postcard Earth">Live</a
-                      ><a href="https://github.com/alp-isik/cellverse" aria-label="Code of Postcard Earth">Code</a>
+                      ><a href="https://github.com/alp-isik/postcard-earth" aria-label="Code of Postcard Earth">Code</a>
                     </p>
                     <p>The world right now, painted</p>
                   </figcaption>
@@ -208,12 +208,14 @@
             <p class="text">It is also a clock: the light shows you what time it is there.</p>
             <p class="text">
               It started in February 2026 as a <span class="whole-word">12-line</span>
-              <a class="quiet" href="https://github.com/alp-isik/cellverse/blob/121cc67/script.js">digital clock</a>
+              <a class="quiet" href="https://github.com/alp-isik/postcard-earth/blob/121cc67/script.js"
+                >digital clock</a
+              >
               that I wrote by hand.
             </p>
             <p class="links">
               <a class="slip first" data-live="earth">Open it live</a>
-              <a class="slip" href="https://github.com/alp-isik/cellverse">Read the code</a>
+              <a class="slip" href="https://github.com/alp-isik/postcard-earth">Read the code</a>
             </p>
             <figure class="print wide view tilt-b">
               <i></i><i></i><i></i><i></i
@@ -1027,7 +1029,7 @@
     <div class="glow" aria-hidden="true"></div>
     <script>
       // The one place for the live addresses. An app without one shows no "Live" button yet.
-      const live = { earth: 'https://alp-isik.github.io/cellverse/', chorelog: '', lever: '' };
+      const live = { earth: 'https://alp-isik.github.io/postcard-earth/', chorelog: '', lever: '' };
       for (const a of document.querySelectorAll('[data-live]')) {
         const address = live[a.dataset.live];
         a.hidden = !address;
