@@ -28,7 +28,7 @@ const systemNight = matchMedia('(prefers-color-scheme: dark)');
 const LAST = spreads.length - 1;
 
 // The pages of the phone. There a project keeps its text and its pictures on one page, so a spread with
-// data-merge moves its right half under its left half. A blank page and the back cover are for the wide book only.
+// data-merge moves its right half under its left half. A blank page is for the wide book only.
 const sideOf = (spread, side) => spread.querySelector('.page.' + side);
 const halves = spreads
   .filter((spread) => 'merge' in spread.dataset)
@@ -41,7 +41,7 @@ placeHalves();
 const pages = spreads.flatMap((spread, s) =>
   ['left', 'right']
     .map((side) => ({ s, node: sideOf(spread, side), isMerged: side === 'right' && 'merge' in spread.dataset }))
-    .filter(({ node, isMerged }) => !isMerged && !('empty' in node.dataset) && !('wideOnly' in node.dataset)),
+    .filter(({ node, isMerged }) => !isMerged && !('empty' in node.dataset)),
 );
 
 // Where we are: a spread on a wide screen, a page on a phone. While the pictures of the next page load, `aim` is there already,
@@ -253,6 +253,9 @@ function show(place) {
 
 // How far the lower board looks out of the shut album, in percent of the board. The same numbers are in album.css (.closed, .fall).
 const SHUT = { x: 1.75, y: 1.68 };
+// The shut album lies in the middle of the screen, as the open one does, and its tabs look out farther. In percent of the stage, and in rem.
+const SLIDE = 25.44;
+const TABS_OUT = { right: 2.95, left: 3.2 };
 // The foot of the spine reaches from the cover to that board, so it is as high as the board is down (0 to 1).
 const spineFoot = (down) => ({ transform: `skewX(var(--slant)) scaleY(${down})` });
 
@@ -351,6 +354,20 @@ function player(list) {
 
 /* ---- Turning on a wide screen ---- */
 
+// What moves with a cover (right: the front, left: the back) while it opens or shuts. angles: where it stands, 0 is on the right side.
+function moveCover(name, angles, time, play) {
+  const side = name === 'right' ? 1 : -1;
+  // The pages and the lower board come out from under the cover as it comes down, and go back as it lifts.
+  const down = angles.map((v) => Math.max(0, side * Math.cos(rad(v))));
+  document.querySelectorAll(`:is(.closed, .fall).${name}`).forEach((e) => play(e, down.map((d) => ({ visibility: 'visible', translate: `${side * d * SHUT.x}% ${d * SHUT.y}%` })), time));
+  play(document.querySelector(`.closed.${name} .spine-foot`), down.map(spineFoot), time);
+  // The whole book slides with the angle of the cover, so it is one movement. The two covers have a property each, as in album.css.
+  const shut = angles.map((v) => (1 + side * Math.cos(rad(v))) / 2);
+  const move = (x) => (side > 0 ? { translate: `${x} 0` } : { transform: `translateX(${x})` });
+  play(stage, shut.map((k) => move(`${-side * k * SLIDE}%`)), time);
+  play(document.querySelector('.stage > .tabs'), shut.map((k) => move(`${side * k * TABS_OUT[name]}rem`)), time);
+}
+
 function turnSpreads(from, to, opening) { // opening: the times of the leaves when the album opens by itself
   const on = from < to;
   const W = box.clientWidth / 2;
@@ -375,7 +392,7 @@ function turnSpreads(from, to, opening) { // opening: the times of the leaves wh
     const isBoard = k === 0 || k === LAST - 1;
     return { k, isBoard, front: side(k, 'right', isBoard), back: side(k + 1, 'left', isBoard) };
   });
-  const times = opening?.leaves ?? plan(leaves.length);
+  const times = opening ?? plan(leaves.length);
 
   leaves.forEach(({ k, isBoard, front, back }, i) => {
     const isEnd = i === 0 || i === leaves.length - 1;
@@ -421,16 +438,8 @@ function turnSpreads(from, to, opening) { // opening: the times of the leaves wh
   const leftLeaf = on ? times[0] : times.at(-1);
   play(castRight, middle.map((v) => ({ opacity: v < 90 ? 0.85 * Math.cos(rad(v)) : 0 })), rightLeaf);
   play(castLeft, middle.map((v) => ({ opacity: v > 90 ? 0.85 * Math.sin(rad(v)) : 0 })), leftLeaf);
-  if (a === 0 && !opening) play(spreads[0].querySelector('.page.left'), middle.map((v) => ({ opacity: Math.max(0, 1 - v / 110) })), on ? times[0] : times.at(-1));
-  if (b === LAST) play(spreads[LAST].querySelector('.page.right'), middle.map((v) => ({ opacity: Math.max(0, (v - 70) / 110) })), on ? times.at(-1) : times[0]);
-  // The pages and the lower board come out from under the cover as it comes down, and go back as it lifts.
-  const under = (name, side, time) => {
-    const down = middle.map((v) => Math.max(0, side * Math.cos(rad(v))));
-    document.querySelectorAll(`:is(.closed, .fall).${name}`).forEach((e) => play(e, down.map((d) => ({ visibility: 'visible', translate: `${side * d * SHUT.x}% ${d * SHUT.y}%` })), time));
-    play(document.querySelector(`.closed.${name} .spine-foot`), down.map(spineFoot), time);
-  };
-  if (a === 0) under('right', 1, on ? times[0] : times.at(-1));
-  if (b === LAST) under('left', -1, on ? times.at(-1) : times[0]);
+  if (a === 0) moveCover('right', middle, on ? times[0] : times.at(-1), play);
+  if (b === LAST) moveCover('left', middle, on ? times.at(-1) : times[0], play);
   return { list, nodes: [...made, castLeft, castRight] };
 }
 
@@ -440,7 +449,7 @@ function turnPages(from, to, opening) {
   const on = from < to;
   const { width, height } = box.getBoundingClientRect();
   const leaves = pick(from, to);
-  const times = opening?.leaves ?? plan(leaves.length);
+  const times = opening ?? plan(leaves.length);
   const list = [];
   const play = player(list);
   const oldScroll = pages[from].node.scrollTop;
@@ -468,6 +477,7 @@ function turnPages(from, to, opening) {
     const time = on ? times[0] : times.at(-1);
     play(document.querySelector('.closed.right'), down.map((d) => ({ visibility: 'visible', opacity: Math.min(1, 2 * d), translate: `${d * SHUT.x}% ${d * SHUT.y}%` })), time);
     play(document.querySelector('.closed.right .spine-foot'), down.map(spineFoot), time);
+    for (const part of [box, document.querySelector('.boards')]) play(part, down.map((d) => ({ translate: `calc(var(--shut) * ${d}) 0` })), time);
   }
   if (on) show(to);
   box.append(...made);
@@ -530,19 +540,21 @@ addEventListener('popstate', (e) => {
   goTo(saved ?? placeOf(location.hash));
 });
 
+// The link may be on a page that is closed now: the keyboard goes on from the new page.
+function keepFocus(click) {
+  if (click.detail === 0 && document.activeElement === document.body) spreads[spreadOf(here)].focus({ preventScroll: true });
+}
+
 document.addEventListener('click', (e) => {
   const link = e.target.closest('a[href^="#"]');
   if (link && !e.ctrlKey && !e.metaKey) {
     e.preventDefault();
     const target = placeOf(link.hash);
-    visit(target).then(() => {
-      // The link may be on a page that is closed now: the keyboard goes on from the new page.
-      if (e.detail === 0 && document.activeElement === document.body) spreads[spreadOf(here)].focus({ preventScroll: true });
-    });
+    visit(target).then(() => keepFocus(e));
     return;
   }
   const turn = e.target.closest('[data-turn]');
-  if (turn) return void visit(aim + Number(turn.dataset.turn));
+  if (turn) return void visit(aim + Number(turn.dataset.turn)).then(() => keepFocus(e));
   // An empty spot of the book turns the page on that side, as a finger would.
   if (!e.target.closest('.stage') || onePage.matches || e.target.closest('a, button') || String(getSelection())) return;
   visit(aim + (e.clientX > innerWidth / 2 ? 1 : -1));
@@ -550,6 +562,12 @@ document.addEventListener('click', (e) => {
 
 addEventListener('keydown', (e) => {
   if (e.altKey || e.ctrlKey || e.metaKey) return;
+  // The shut album opens with Enter or Space too, when no other button has the focus.
+  const cover = spreads[spreadOf(aim)].querySelector('.cover');
+  if (cover && ['Enter', ' '].includes(e.key) && !e.target.closest('a, button')) {
+    e.preventDefault();
+    return cover.click();
+  }
   const to = { ArrowRight: aim + 1, PageDown: aim + 1, ArrowLeft: aim - 1, PageUp: aim - 1, Home: 0, End: lastPlace() }[e.key];
   if (to === undefined) return;
   e.preventDefault();
@@ -570,10 +588,13 @@ const isEdge = (e) => {
 
 // How far a turn is (0 to 1) when its edge lies under the pointer.
 function progressAt(e) {
-  const { left, width } = box.getBoundingClientRect();
-  const on = grip.turn.to > grip.turn.from;
-  if (onePage.matches) return Math.min(HAND, Math.max(0, ((on ? grip.x - e.clientX : e.clientX - grip.x) / width) * 0.95));
-  const reach = Math.min(1, Math.max(-1, (e.clientX - left - width / 2) / (width / 2)));
+  const { from, to } = grip.turn;
+  const on = to > from;
+  if (onePage.matches) return Math.min(HAND, Math.max(0, ((on ? grip.x - e.clientX : e.clientX - grip.x) / box.clientWidth) * 0.95));
+  // The book lies in the middle of the screen. With a cover it slides, so the edge moves less than the page is wide.
+  const slide = (stage.clientWidth * SLIDE) / 200;
+  const cover = Math.min(from, to) === 0 ? 1 : Math.max(from, to) === LAST ? -1 : 0;
+  const reach = Math.min(1, Math.max(-1, (e.clientX - innerWidth / 2 + cover * slide) / (box.clientWidth / 2 - Math.abs(cover) * slide)));
   const way = Math.acos(on ? reach : -reach) / Math.PI;                  // 0 to 1, as an angle
   return Math.min(HAND, (0.8 * Math.acos(1 - 2 * way)) / Math.PI);       // the outer edge swings in the first 0.8 of a turn
 }
@@ -713,10 +734,10 @@ speaker.addEventListener('click', () => {
    The page is on Hello from the start, so the keyboard and a screen reader have it at once. What moves is a
    copy on top. A click, a key or a scroll ends it. */
 
-// Milliseconds: a calm moment, then the cover, then the greeting and the drawings. They are pages of the book, so a visitor can turn back to them.
+// Milliseconds: a calm moment, then the cover, a moment for the greeting, then its page.
 const OPENING = onePage.matches
-  ? { from: 750, slide: 900, leaves: [{ delay: 750, duration: 1000 }, { delay: 1350, duration: 800 }, { delay: 1950, duration: 850 }] }
-  : { from: 750, slide: 1150, leaves: [{ delay: 750, duration: 1150 }, { delay: 1500, duration: 850 }, { delay: 1980, duration: 950 }] };
+  ? [{ delay: 750, duration: 1000 }, { delay: 2150, duration: 850 }]
+  : [{ delay: 750, duration: 1300 }, { delay: 2300, duration: 950 }];
 
 function wasOpened() {
   try {
@@ -730,13 +751,6 @@ function prepareOpening() {
   root.dataset.turning = root.dataset.opening = 'yes';
   const turn = onePage.matches ? turnPages : turnSpreads;
   running = { ...turn(0, here, OPENING), from: here, to: here };
-  if (!onePage.matches) {
-    const time = { delay: OPENING.from, duration: OPENING.slide };
-    const soft = (node, frames) => running.list.push(node.animate(frames, { ...time, easing: 'cubic-bezier(.45, .05, .25, 1)', fill: 'both' }));
-    soft(stage, { transform: ['translateX(-25%)', 'none'] });
-    // The tabs look out from under the cover, then they slide back to the pages.
-    soft(document.querySelector('.tabs'), { transform: ['translateX(2.95rem)', 'none'] });
-  }
   running.list.forEach((a) => a.pause());
   return running;
 }
@@ -773,7 +787,7 @@ const opening = opensItself && prepareOpening();
 setTheme(root.dataset.theme);
 
 // All that the first look needs, or two seconds: then it shows at once, and nothing pops in later.
-const firstLook = [document.fonts.ready, ...[...picturesOf(spreadOf(here)), ...deskPictures].map(setPicture), ...backgroundsOf(isNight() ? 'night' : 'day').map(warm), ...[...document.querySelectorAll('.flyleaf img, .sketch')].map((img) => img.decode().catch(() => {}))];
+const firstLook = [document.fonts.ready, ...[...picturesOf(spreadOf(here)), ...deskPictures].map(setPicture), ...backgroundsOf(isNight() ? 'night' : 'day').map(warm), ...[...document.querySelectorAll('.sketch')].map((img) => img.decode().catch(() => {}))];
 Promise.race([Promise.all(firstLook), new Promise((r) => setTimeout(r, 2000))]).then(() => {
   delete root.dataset.loading;
   if (opening) requestAnimationFrame(() => playOpening(opening));

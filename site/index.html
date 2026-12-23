@@ -26,33 +26,24 @@
   <body>
     <div class="sunlight" aria-hidden="true"></div>
     <div class="stage">
-      <i class="ribbon" aria-hidden="true"></i>
       <div class="boards" aria-hidden="true"><b class="fall left"></b><b class="fall right"></b><i class="closed left"><b class="spine-foot"></b></i><i class="closed right"><b class="spine-foot"></b></i><i class="board left"></i><i class="board right"></i></div>
       <div class="stack left" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="stack right" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <nav class="tabs" aria-label="Pages">
-        <a class="hello" data-leaf="3" href="#hello"><span>Hello</span></a>
-        <a class="earth" data-leaf="4" href="#postcard-earth"><span class="long">Postcard Earth</span><span class="short">Earth</span></a>
-        <a class="chorelog" data-leaf="6" href="#chorelog"><span>ChoreLog</span></a>
-        <a class="lever" data-leaf="8" href="#lever"><span class="long">Pull the Lever</span><span class="short">Lever</span></a>
-        <a class="about" data-leaf="10" href="#about"><span class="long">About me</span><span class="short">About</span></a>
+        <a class="hello" data-leaf="2" href="#hello"><span>Hello</span></a>
+        <a class="earth" data-leaf="3" href="#postcard-earth"><span class="long">Postcard Earth</span><span class="short">Earth</span></a>
+        <a class="chorelog" data-leaf="5" href="#chorelog"><span>ChoreLog</span></a>
+        <a class="lever" data-leaf="7" href="#lever"><span class="long">Pull the Lever</span><span class="short">Lever</span></a>
+        <a class="about" data-leaf="9" href="#about"><span class="long">About me</span><span class="short">About</span></a>
       </nav>
       <main class="spreads">
         <section class="spread is-cover" id="cover" data-title="Alp Işık, full-stack web developer" tabindex="-1" aria-label="Alp Işık, full-stack web developer">
-          <div class="page left" data-empty>
-            <div class="card-note"><p>Hi, I’m Alp.</p><p class="links"><a class="slip" href="#hello">Open the album</a></p></div>
-          </div>
-          <div class="page right">
-            <div class="cover front"><p class="hidden">Alp Işık</p></div>
-          </div>
+          <div class="page left" data-empty></div>
+          <div class="page right"><button class="cover front" type="button" data-turn="1" aria-label="Open the album"></button></div>
         </section>
         <section class="spread hello" id="hi" data-title="Alp Işık, full-stack web developer" tabindex="-1" aria-label="Alp Işık, full-stack web developer">
           <div class="page left" data-empty></div>
           <div class="page right flyleaf"><p>Hi, I’m Alp.</p></div>
-        </section>
-        <section class="spread hello" id="drawings" data-title="Alp Işık, full-stack web developer" tabindex="-1" aria-label="Two pencil drawings" data-merge>
-          <div class="page left flyleaf"><img src="img/sketches/globe.webp" alt="A globe, drawn in pencil" width="218" height="327" decoding="sync" /></div>
-          <div class="page right flyleaf"><img src="img/sketches/tram.webp" alt="An old tram, drawn in pencil" width="324" height="228" decoding="sync" /></div>
         </section>
         <section class="spread hello" id="hello" data-title="Alp Işık, full-stack web developer" tabindex="-1" aria-label="Alp Işık, full-stack web developer">
           <div class="page left">
@@ -84,7 +75,7 @@
         <section class="spread earth" id="postcard-earth" data-title="Postcard Earth - Alp Işık" tabindex="-1" aria-label="Postcard Earth - Alp Işık" data-merge>
           <div class="page left"><span class="flap left hello" aria-hidden="true"></span>
             <h2>Postcard Earth</h2>
-            <p class="what">The world as it is right now, in painted pixel art: the real time, light, weather and season of any place.</p>
+            <p class="what">The world as it is right now, in painted views of real cities, with their real time, light, weather and season.</p>
             <p class="text">It is also a clock: the light shows you what time it is there.</p>
             <p class="text">It started in February 2026 as a <span class="whole-word">12-line</span> <a class="quiet" href="https://github.com/alp-isik/cellverse/blob/121cc67/script.js">digital clock</a> that I wrote by hand.</p>
             <p class="links"><a class="slip first" data-live="earth">Open it live</a> <a class="slip" href="https://github.com/alp-isik/cellverse">Read the code</a></p>
@@ -193,12 +184,11 @@
           </div>
         </section>
         <section class="spread is-cover" id="end" data-title="The end of the album - Alp Işık" tabindex="-1" aria-label="The end of the album - Alp Işık">
-          <div class="page left" data-wide-only>
-            <div class="cover back"></div>
-          </div>
-          <div class="page right">
+          <div class="page left">
+            <button class="cover back" type="button" data-turn="-1" aria-label="Open the album"></button>
             <div class="card-note"><p>That was the album.<br />Say hi!</p><p class="links"><a class="slip" href="mailto:alp@isik.no">alp@isik.no</a> <a class="slip" href="https://github.com/alp-isik">GitHub</a> <a class="slip" href="https://www.linkedin.com/in/alp-isik">LinkedIn</a></p><p class="links"><a class="slip" href="#hello">Back to the first page</a></p></div>
           </div>
+          <div class="page right" data-empty></div>
         </section>
       </main>
       <button class="corner prev" type="button" data-turn="-1" aria-label="Page back"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M44 13C32 9 18 9 6 13M15 4 5 13l11 7" /></svg></button>
@@ -210,8 +200,8 @@
       <button class="tram thing" type="button" aria-label="Push the toy tram" style="--iw: 10.941; --ih: 6.824; --p: 1.676"><img data-day="img/desk/tram.webp" data-night="img/desk/tram-night.webp" alt="" /></button>
       <img class="controller thing" data-day="img/desk/controller.webp" data-night="img/desk/controller-night.webp" alt="" style="--iw: 15.176; --ih: 11.441; --p: 2.382" />
       <img class="plant thing" data-day="img/desk/plant.webp" data-night="img/desk/plant-night.webp" alt="" style="--iw: 19.412; --ih: 19.176; --p: 4.0" />
-      <img class="pencil thing" data-day="img/desk/pencil.webp" data-night="img/desk/pencil-night.webp" alt="" style="--iw: 11.618; --ih: 3.353; --p: 1.265" />
-      <img class="eraser thing" data-day="img/desk/eraser.webp" data-night="img/desk/eraser-night.webp" alt="" style="--iw: 6.735; --ih: 4.294; --p: 1.412" />
+      <img class="pencil thing" data-day="img/desk/pencil.webp" data-night="img/desk/pencil-night.webp" alt="" style="--iw: 3.353; --ih: 11.471; --p: 1.265" />
+      <img class="eraser thing" data-day="img/desk/eraser.webp" data-night="img/desk/eraser-night.webp" alt="" style="--iw: 4.294; --ih: 6.735; --p: 1.412" />
       <img class="cube thing" data-day="img/desk/cube.webp" data-night="img/desk/cube-night.webp" alt="" style="--iw: 9.471; --ih: 9.794; --p: 2.853" />
       <button class="latte thing" type="button" aria-label="Warm the latte up" style="--iw: 13.912; --ih: 14.118; --p: 2.059"><img data-day="img/desk/latte.webp" data-night="img/desk/latte-night.webp" alt="" /><i></i><i></i><i data-last></i></button>
     </div>
