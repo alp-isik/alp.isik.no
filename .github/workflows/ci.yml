@@ -1,0 +1,37 @@
+# Lint, format check and the tests in Chrome, on each push to main and each pull request. A push that changes only docs
+# does not run it. The Actions tab has a button to run it by hand.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'devlog/**'
+  pull_request:
+  workflow_dispatch:
+
+# A newer push stops the run of the one before.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# The token of a run can only read the repo: no job writes to it.
+permissions:
+  contents: read
+
+jobs:
+  album:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test

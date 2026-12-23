@@ -33,8 +33,15 @@ function brush(at, { length, tones, levels, narrow = 0.8 }) {
   const filter = audio.createBiquadFilter();
   filter.type = 'bandpass';
   filter.Q.value = narrow;
-  tones.forEach((tone, i) => filter.frequency[i ? 'linearRampToValueAtTime' : 'setValueAtTime'](tone, at + (length * i) / (tones.length - 1)));
-  source.connect(filter).connect(shape(levels.map((level, i) => [(length * (i + 1)) / levels.length, level]), at));
+  tones.forEach((tone, i) =>
+    filter.frequency[i ? 'linearRampToValueAtTime' : 'setValueAtTime'](tone, at + (length * i) / (tones.length - 1)),
+  );
+  source.connect(filter).connect(
+    shape(
+      levels.map((level, i) => [(length * (i + 1)) / levels.length, level]),
+      at,
+    ),
+  );
   source.start(at, Math.random());
   source.stop(at + length + 0.05);
 }
@@ -43,13 +50,25 @@ function tone(at, { pitch, length, level, type = 'sine' }) {
   const source = audio.createOscillator();
   Object.assign(source, { type });
   source.frequency.value = pitch;
-  source.connect(shape([[0.004, level], [length, 0]], at));
+  source.connect(
+    shape(
+      [
+        [0.004, level],
+        [length, 0],
+      ],
+      at,
+    ),
+  );
   source.start(at);
   source.stop(at + length + 0.05);
 }
 
 const leaf = (at, level = 1) => {
-  brush(at, { length: 0.34, tones: [1400, 4200, 2600], levels: [0.1, 0.32, 0.14, 0.22, 0.05, 0].map((v) => v * level) });
+  brush(at, {
+    length: 0.34,
+    tones: [1400, 4200, 2600],
+    levels: [0.1, 0.32, 0.14, 0.22, 0.05, 0].map((v) => v * level),
+  });
   brush(at + 0.33, { length: 0.1, tones: [420, 160], levels: [0.5, 0.15, 0].map((v) => v * level), narrow: 0.6 });
 };
 const click = (at, level = 0.3) => {
@@ -60,11 +79,20 @@ const click = (at, level = 0.3) => {
 const SOUNDS = {
   page: (t) => leaf(t),
   riffle: (t) => [0, 0.09, 0.17, 0.25, 0.34].forEach((d, i) => leaf(t + d, i === 4 ? 1 : 0.45)),
-  switch: (t) => { click(t); click(t + 0.07, 0.16); },
-  cup: (t) => [1860, 2790, 4210].forEach((pitch, i) => tone(t + i * 0.004, { pitch, length: 0.5 - i * 0.12, level: 0.12 - i * 0.03 })),
-  hello: (t) => [523, 659, 784].forEach((pitch, i) => tone(t + i * 0.13, { pitch, length: 0.5, level: 0.16, type: 'triangle' })),
+  switch: (t) => {
+    click(t);
+    click(t + 0.07, 0.16);
+  },
+  cup: (t) =>
+    [1860, 2790, 4210].forEach((pitch, i) =>
+      tone(t + i * 0.004, { pitch, length: 0.5 - i * 0.12, level: 0.12 - i * 0.03 }),
+    ),
+  hello: (t) =>
+    [523, 659, 784].forEach((pitch, i) => tone(t + i * 0.13, { pitch, length: 0.5, level: 0.16, type: 'triangle' })),
   tram: (t) => {
-    [0, 0.24].forEach((d) => [1318, 2637, 3530].forEach((pitch, i) => tone(t + d, { pitch, length: 0.7 - i * 0.2, level: 0.14 / (i + 1) })));
+    [0, 0.24].forEach((d) =>
+      [1318, 2637, 3530].forEach((pitch, i) => tone(t + d, { pitch, length: 0.7 - i * 0.2, level: 0.14 / (i + 1) })),
+    );
     brush(t + 0.1, { length: 1.3, tones: [140, 240, 140], levels: [0.3, 0.4, 0.3, 0], narrow: 0.9 });
   },
 };

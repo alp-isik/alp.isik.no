@@ -8,6 +8,20 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "node scripts/serve.js"
+    "dev": "node scripts/serve.js",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "playwright test",
+    "film:earth": "node --env-file=.env scripts/films/postcard-earth.js",
+    "film:apps": "node --env-file=.env scripts/films/apps.js",
+    "gold": "node scripts/pictures/gold.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3"
   }
 }

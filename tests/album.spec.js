@@ -1,0 +1,143 @@
+// Goes through the album as a visitor: it opens by itself, every page comes forward and back, and nothing is missing.
+import { expect, test } from '@playwright/test';
+
+const WIDE = { width: 1440, height: 900 };
+const PHONE = { width: 390, height: 844 };
+
+// What stands in the address after each turn. On a phone a part with two pages shows up twice.
+const WIDE_PAGES = [
+  ...['cover', 'hi', 'hello', 'postcard-earth', 'postcard-earth-2', 'chorelog', 'chorelog-2'],
+  ...['lever', 'lever-2', 'about', 'next', 'end'],
+];
+const PHONE_PAGES = WIDE_PAGES.flatMap((page) => (['hello', 'about', 'next'].includes(page) ? [page, page] : page));
+
+const openPage = (page) => page.evaluate(() => document.documentElement.dataset.open);
+const isStill = (page) =>
+  page.waitForFunction(
+    () => !('turning' in document.documentElement.dataset || 'loading' in document.documentElement.dataset),
+  );
+
+// Every answer must be fine, and the console must stay empty.
+function watch(page) {
+  const problems = [];
+  page.on('response', (r) => r.status() >= 400 && problems.push(`${r.status()} ${r.url()}`));
+  page.on('console', (m) => ['error', 'warning'].includes(m.type()) && problems.push(m.text()));
+  page.on('pageerror', (e) => problems.push(e.message));
+  return problems;
+}
+
+async function start(page, address = '/') {
+  await page.goto(address);
+  await isStill(page);
+}
+
+async function press(page, key) {
+  const before = await page.evaluate(() => history.length + location.hash);
+  await page.keyboard.press(key);
+  await page.waitForFunction((old) => history.length + location.hash !== old, before);
+  await page.waitForTimeout(150); // the pictures of the next page come first, then it turns
+  await isStill(page);
+}
+
+for (const [name, viewport, pages] of [
+  ['wide', WIDE, WIDE_PAGES],
+  ['phone', PHONE, PHONE_PAGES],
+]) {
+  test(`${name}: every page, forward and back`, async ({ page }) => {
+    test.setTimeout(90_000);
+    const problems = watch(page);
+    await page.setViewportSize(viewport);
+    await start(page, '/#cover');
+
+    const forward = [await openPage(page)];
+    while (forward.length < pages.length) {
+      await press(page, 'ArrowRight');
+      forward.push(await openPage(page));
+    }
+    expect(forward).toEqual(pages);
+
+    const back = [await openPage(page)];
+    while (back.length < pages.length) {
+      await press(page, 'ArrowLeft');
+      back.push(await openPage(page));
+    }
+    expect(back).toEqual([...pages].reverse());
+
+    const broken = await page.$$eval('img', (list) => list.filter((img) => !img.naturalWidth).map((img) => img.src));
+    expect(broken).toEqual([]);
+    expect(problems).toEqual([]);
+  });
+}
+
+test('the album opens by itself on Hello, and Back goes one page at a time to the cover', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  await start(page);
+  expect(await openPage(page)).toBe('hello');
+
+  await press(page, 'ArrowLeft');
+  await expect(page.locator('#hi')).toContainText('Hi, I’m Alp.');
+  expect(await openPage(page)).toBe('hi');
+  await press(page, 'ArrowLeft');
+  expect(await openPage(page)).toBe('cover');
+
+  await page.getByRole('button', { name: 'Open the album' }).click();
+  await expect.poll(() => openPage(page)).toBe('hi');
+});
+
+test('four fast presses turn four pages, also when the pictures are slow', async ({ page }) => {
+  await page.route('**/img/**', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await route.continue().catch(() => {}); // the test may be over
+  });
+  await page.setViewportSize(WIDE);
+  await start(page, '/#lever-2');
+  for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowLeft');
+  await expect.poll(() => openPage(page)).toBe('postcard-earth-2');
+});
+
+test('the browser Back button returns to the page before', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  await start(page);
+  await page.getByRole('link', { name: 'Pull the Lever' }).first().click();
+  await expect.poll(() => openPage(page)).toBe('lever');
+  await page.goBack();
+  await expect.poll(() => openPage(page)).toBe('hello');
+});
+
+for (const [name, viewport] of [
+  ['wide', WIDE],
+  ['phone', PHONE],
+]) {
+  test(`${name}: the shut album lies in the middle of the screen`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    for (const [id, side] of [
+      ['cover', 'right'],
+      ['end', 'left'],
+    ]) {
+      if (name === 'phone' && id === 'end') continue; // a phone shows the last words on a page
+      await start(page, '/');
+      await start(page, `/#${id}`);
+      const middle = await page.evaluate(
+        ([id, side]) => {
+          const parts = [`#${id} .cover`, `.closed.${side}`].map((s) =>
+            document.querySelector(s).getBoundingClientRect(),
+          );
+          const left = Math.min(...parts.map((p) => p.left));
+          return (left + Math.max(...parts.map((p) => p.right))) / 2 - innerWidth / 2;
+        },
+        [id, side],
+      );
+      expect(Math.abs(middle)).toBeLessThan(1);
+    }
+  });
+}
+
+test('the lamp turns the night on, and the choice stays', async ({ page }) => {
+  await start(page, '/#hello');
+  const lamp = page.getByRole('switch', { name: 'Night' });
+  await expect(lamp).not.toBeChecked();
+  await lamp.click();
+  await expect(lamp).toBeChecked();
+  await page.reload();
+  await expect(lamp).toBeChecked();
+});

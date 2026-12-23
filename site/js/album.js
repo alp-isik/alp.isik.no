@@ -10,10 +10,10 @@
 // one before. Only transform and opacity move, so the browser paints nothing on the way.
 import { play, setSound } from './sound.js';
 
-const TURN = 460;        // one page, in ms
-const RIFFLE = 880;      // the whole way through many pages
-const STEPS = 14;        // key frames for a turn
-const MOST_LEAVES = 10;  // more than this at once looks the same
+const TURN = 460; // one page, in ms
+const RIFFLE = 880; // the whole way through many pages
+const STEPS = 14; // key frames for a turn
+const MOST_LEAVES = 10; // more than this at once looks the same
 
 const root = document.documentElement;
 const stage = document.querySelector('.stage');
@@ -21,7 +21,7 @@ const box = document.querySelector('.spreads');
 const spreads = [...document.querySelectorAll('.spread')];
 const tabs = [...document.querySelectorAll('.tabs a')];
 const [stackLeft, stackRight] = ['left', 'right'].map((s) => [...document.querySelectorAll(`.stack.${s} i`)]);
-const HOME = '#hello';   // where an address without a # opens
+const HOME = '#hello'; // where an address without a # opens
 const onePage = matchMedia('(max-width: 1099px), (max-height: 599px)');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const systemNight = matchMedia('(prefers-color-scheme: dark)');
@@ -32,7 +32,11 @@ const LAST = spreads.length - 1;
 const sideOf = (spread, side) => spread.querySelector('.page.' + side);
 const halves = spreads
   .filter((spread) => 'merge' in spread.dataset)
-  .map((spread) => ({ left: sideOf(spread, 'left'), right: sideOf(spread, 'right'), parts: [...sideOf(spread, 'right').children].filter((e) => !e.matches('.flap')) }));
+  .map((spread) => ({
+    left: sideOf(spread, 'left'),
+    right: sideOf(spread, 'right'),
+    parts: [...sideOf(spread, 'right').children].filter((e) => !e.matches('.flap')),
+  }));
 function placeHalves() {
   halves.forEach(({ left, right, parts }) => (onePage.matches ? left : right).append(...parts));
 }
@@ -52,7 +56,13 @@ let running = null;
 
 const spreadOf = (place) => (onePage.matches ? pages[place].s : place);
 const placeOfSpread = (s) => (onePage.matches ? pages.findIndex((p) => p.s === s) : s);
-const placeOf = (hash) => placeOfSpread(Math.max(0, spreads.findIndex((s) => '#' + s.id === (hash || HOME))));
+const placeOf = (hash) =>
+  placeOfSpread(
+    Math.max(
+      0,
+      spreads.findIndex((s) => '#' + s.id === (hash || HOME)),
+    ),
+  );
 const lastPlace = () => (onePage.matches ? pages.length - 1 : LAST);
 
 /* ---- Pictures: a day and a night file each, loaded one after the other ---- */
@@ -75,15 +85,31 @@ async function loadPictures() {
   await Promise.all(picturesOf(s).map(setPicture));
   // The neighbors first, then the rest of the book.
   const order = spreads.map((_, i) => i).sort((a, b) => Math.abs(a - s) - Math.abs(b - s));
-  for (const i of order) for (const img of picturesOf(i)) {
-    while (root.dataset.turning) await new Promise((r) => setTimeout(r, 150)); // a page that moves has the computer for itself
-    if (mine === loading) await setPicture(img);
-  }
+  for (const i of order)
+    for (const img of picturesOf(i)) {
+      while (root.dataset.turning) await new Promise((r) => setTimeout(r, 150)); // a page that moves has the computer for itself
+      if (mine === loading) await setPicture(img);
+    }
   if (mine === loading) await Promise.all(backgroundsOf(isNight() ? 'day' : 'night').map(warm));
 }
 const backgroundsOf = (time) => [
-  ...['desk/oak', ...['page-left', 'page-right', 'board-left', 'board-right', ...(onePage.matches ? ['cover-tall', 'closed-tall', 'spine-foot-tall'] : ['cover', 'closed', 'closed-back', 'back', 'spine-foot', 'spine-foot-back'])].map((name) => `book/${name}`)].map((name) => `img/${name}-${time}.webp`),
-  ...['hello', 'earth', 'chorelog', 'lever', 'about'].flatMap((name) => ['', onePage.matches ? '-up' : '-left'].map((side) => `img/tabs/${name}${side}${time === 'night' ? '-night' : ''}.webp`)),
+  ...[
+    'desk/oak',
+    ...[
+      'page-left',
+      'page-right',
+      'board-left',
+      'board-right',
+      ...(onePage.matches
+        ? ['cover-tall', 'closed-tall', 'spine-foot-tall']
+        : ['cover', 'closed', 'closed-back', 'back', 'spine-foot', 'spine-foot-back']),
+    ].map((name) => `book/${name}`),
+  ].map((name) => `img/${name}-${time}.webp`),
+  ...['hello', 'earth', 'chorelog', 'lever', 'about'].flatMap((name) =>
+    ['', onePage.matches ? '-up' : '-left'].map(
+      (side) => `img/tabs/${name}${side}${time === 'night' ? '-night' : ''}.webp`,
+    ),
+  ),
 ];
 
 /* ---- Films: a print comes alive while its page is open ---- */
@@ -110,7 +136,13 @@ function stopFilm() {
 // The film lies over its first picture and shows when it runs, so there is never an empty hole.
 function startFilm(box) {
   stopFilm();
-  const video = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, ariaHidden: 'true', tabIndex: -1 });
+  const video = Object.assign(document.createElement('video'), {
+    muted: true,
+    loop: true,
+    playsInline: true,
+    ariaHidden: 'true',
+    tabIndex: -1,
+  });
   video.src = `films/${box.dataset.film}-${isNight() ? 'night' : 'day'}.mp4`;
   video.addEventListener('playing', () => video.classList.add('is-on'), { once: true });
   box.querySelector('img').after(video);
@@ -156,7 +188,11 @@ document.addEventListener('visibilitychange', () => {
 const lamp = document.querySelector('.lamp');
 const deskPictures = [...document.querySelectorAll('.desk img[data-day]')];
 const readChoice = () => {
-  try { return localStorage.getItem('album-theme'); } catch { return null; }
+  try {
+    return localStorage.getItem('album-theme');
+  } catch {
+    return null;
+  }
 };
 
 function setTheme(theme) {
@@ -178,13 +214,20 @@ async function changeTheme(theme) {
   document.startViewTransition(async () => {
     const list = picturesOf(spreadOf(here));
     setTheme(theme);
-    await Promise.race([Promise.all(list.map((img) => img.decode().catch(() => {}))), new Promise((r) => setTimeout(r, 200))]);
+    await Promise.race([
+      Promise.all(list.map((img) => img.decode().catch(() => {}))),
+      new Promise((r) => setTimeout(r, 200)),
+    ]);
   });
 }
 
 function pickTheme() {
   const theme = isNight() ? 'day' : 'night';
-  try { localStorage.setItem('album-theme', theme); } catch { /* not saved: it still works for this visit */ }
+  try {
+    localStorage.setItem('album-theme', theme);
+  } catch {
+    /* not saved: it still works for this visit */
+  }
   playSound('switch');
   changeTheme(theme);
 }
@@ -196,7 +239,7 @@ lamp.addEventListener('click', pickTheme);
 function setSunlight() {
   const now = new Date();
   const hour = Math.min(20, Math.max(6, now.getHours() + now.getMinutes() / 60));
-  const side = (hour - 13) / 7;       // -1 in the morning, 0 at one o'clock, 1 in the evening
+  const side = (hour - 13) / 7; // -1 in the morning, 0 at one o'clock, 1 in the evening
   const low = side * side;
   const style = root.style;
   style.setProperty('--sun-x', `${(-side * 16).toFixed(1)}vw`);
@@ -276,10 +319,16 @@ function copyOf(node) {
   const video = node.querySelector?.('video.is-on');
   const still = copy.querySelector('video');
   if (video && still) {
-    const canvas = Object.assign(document.createElement('canvas'), { width: video.clientWidth, height: video.clientHeight, className: 'is-on' });
+    const canvas = Object.assign(document.createElement('canvas'), {
+      width: video.clientWidth,
+      height: video.clientHeight,
+      className: 'is-on',
+    });
     const { videoWidth: vw, videoHeight: vh } = video;
     const scale = Math.max(canvas.width / vw, canvas.height / vh);
-    canvas.getContext('2d').drawImage(video, (canvas.width - vw * scale) / 2, (canvas.height - vh * scale) / 2, vw * scale, vh * scale);
+    canvas
+      .getContext('2d')
+      .drawImage(video, (canvas.width - vw * scale) / 2, (canvas.height - vh * scale) / 2, vw * scale, vh * scale);
     still.replaceWith(canvas);
   } else still?.remove();
   copy.inert = true;
@@ -295,7 +344,9 @@ function anglesOf(count, end, back) {
     const p = i / STEPS;
     const outer = end * swing(p / 0.8);
     const fold = end * swing((p - 0.2) / 0.8);
-    const row = Array.from({ length: count }, (_, k) => (count === 1 ? end * swing(p) : fold + ((outer - fold) * k) / (count - 1)));
+    const row = Array.from({ length: count }, (_, k) =>
+      count === 1 ? end * swing(p) : fold + ((outer - fold) * k) / (count - 1),
+    );
     return back ? row.map((a) => end - a) : row;
   });
 }
@@ -309,7 +360,10 @@ function buildLeaf({ width, height, left, count, front, back }) {
   for (let k = 0; k < count; k++) {
     const strip = el('strip', parent);
     Object.assign(strip.style, { width: w + 'px', left: k ? w + 'px' : 0 });
-    const sides = [[front, 'front', k * w], [back, 'back', width - (k + 1) * w]].map(([fill, name, shift]) => {
+    const sides = [
+      [front, 'front', k * w],
+      [back, 'back', width - (k + 1) * w],
+    ].map(([fill, name, shift]) => {
       if (!fill) return null;
       const face = el('face ' + name, strip);
       // Two pixels more, so nothing shines through between two strips.
@@ -327,9 +381,22 @@ const rad = (a) => (Math.min(180, a) * Math.PI) / 180;
 
 function moveLeaf({ parts, angles, time, play, lift }) {
   parts.forEach(({ strip, sides }, k) => {
-    const height = (i) => (k || !lift ? '' : `translateZ(${(lift[0] + ((lift[1] - lift[0]) * i) / STEPS).toFixed(2)}px) `);
-    play(strip, angles.map((a, i) => ({ transform: `${height(i)}rotateY(${-(k ? a[k] - a[k - 1] : a[0])}deg)` })), time);
-    sides.forEach((shade, side) => shade && play(shade, angles.map((a) => ({ opacity: (side ? 0.26 : 0.34) * Math.sin(rad(a[k])) })), time));
+    const height = (i) =>
+      k || !lift ? '' : `translateZ(${(lift[0] + ((lift[1] - lift[0]) * i) / STEPS).toFixed(2)}px) `;
+    play(
+      strip,
+      angles.map((a, i) => ({ transform: `${height(i)}rotateY(${-(k ? a[k] - a[k - 1] : a[0])}deg)` })),
+      time,
+    );
+    sides.forEach(
+      (shade, side) =>
+        shade &&
+        play(
+          shade,
+          angles.map((a) => ({ opacity: (side ? 0.26 : 0.34) * Math.sin(rad(a[k])) })),
+          time,
+        ),
+    );
   });
 }
 
@@ -338,7 +405,10 @@ function plan(n) {
   if (n === 1) return [{ delay: 0, duration: TURN }];
   const total = Math.min(RIFFLE, TURN + 90 + n * 55);
   const last = TURN + 40;
-  return Array.from({ length: n }, (_, i) => ({ delay: ((total - last) * i) / (n - 1), duration: i === n - 1 ? last : TURN - 30 }));
+  return Array.from({ length: n }, (_, i) => ({
+    delay: ((total - last) * i) / (n - 1),
+    duration: i === n - 1 ? last : TURN - 30,
+  }));
 }
 
 // Which leaves fly by: all of them, or an even pick with the first and the last one.
@@ -349,7 +419,8 @@ function pick(from, to) {
 }
 
 function player(list) {
-  return (node, frames, { delay, duration }) => list.push(node.animate(frames, { delay, duration, easing: 'linear', fill: 'both' }));
+  return (node, frames, { delay, duration }) =>
+    list.push(node.animate(frames, { delay, duration, easing: 'linear', fill: 'both' }));
 }
 
 /* ---- Turning on a wide screen ---- */
@@ -359,16 +430,31 @@ function moveCover(name, angles, time, play) {
   const side = name === 'right' ? 1 : -1;
   // The pages and the lower board come out from under the cover as it comes down, and go back as it lifts.
   const down = angles.map((v) => Math.max(0, side * Math.cos(rad(v))));
-  document.querySelectorAll(`:is(.closed, .fall).${name}`).forEach((e) => play(e, down.map((d) => ({ visibility: 'visible', translate: `${side * d * SHUT.x}% ${d * SHUT.y}%` })), time));
+  document.querySelectorAll(`:is(.closed, .fall).${name}`).forEach((e) =>
+    play(
+      e,
+      down.map((d) => ({ visibility: 'visible', translate: `${side * d * SHUT.x}% ${d * SHUT.y}%` })),
+      time,
+    ),
+  );
   play(document.querySelector(`.closed.${name} .spine-foot`), down.map(spineFoot), time);
   // The whole book slides with the angle of the cover, so it is one movement. The two covers have a property each, as in album.css.
   const shut = angles.map((v) => (1 + side * Math.cos(rad(v))) / 2);
   const move = (x) => (side > 0 ? { translate: `${x} 0` } : { transform: `translateX(${x})` });
-  play(stage, shut.map((k) => move(`${-side * k * SLIDE}%`)), time);
-  play(document.querySelector('.stage > .tabs'), shut.map((k) => move(`${side * k * TABS_OUT[name]}rem`)), time);
+  play(
+    stage,
+    shut.map((k) => move(`${-side * k * SLIDE}%`)),
+    time,
+  );
+  play(
+    document.querySelector('.stage > .tabs'),
+    shut.map((k) => move(`${side * k * TABS_OUT[name]}rem`)),
+    time,
+  );
 }
 
-function turnSpreads(from, to, opening) { // opening: the times of the leaves when the album opens by itself
+function turnSpreads(from, to, opening) {
+  // opening: the times of the leaves when the album opens by itself
   const on = from < to;
   const W = box.clientWidth / 2;
   const H = box.clientHeight;
@@ -383,7 +469,11 @@ function turnSpreads(from, to, opening) { // opening: the times of the leaves wh
     const holder = spreads[s].cloneNode(false);
     holder.removeAttribute('id');
     holder.classList.add('is-open');
-    Object.assign(wrap.style, { width: W * 2 + 'px', height: H + 'px', left: -(name === 'right' ? W + shift : shift) + 'px' });
+    Object.assign(wrap.style, {
+      width: W * 2 + 'px',
+      height: H + 'px',
+      left: -(name === 'right' ? W + shift : shift) + 'px',
+    });
     if (isBoard && s > 0 && s < LAST) el('board ' + name, wrap);
     holder.append(copyOf(page));
     wrap.append(holder);
@@ -436,8 +526,16 @@ function turnSpreads(from, to, opening) { // opening: the times of the leaves wh
   const middle = anglesOf(1, 180, !on).map((r) => r[0]);
   const rightLeaf = on ? times.at(-1) : times[0];
   const leftLeaf = on ? times[0] : times.at(-1);
-  play(castRight, middle.map((v) => ({ opacity: v < 90 ? 0.85 * Math.cos(rad(v)) : 0 })), rightLeaf);
-  play(castLeft, middle.map((v) => ({ opacity: v > 90 ? 0.85 * Math.sin(rad(v)) : 0 })), leftLeaf);
+  play(
+    castRight,
+    middle.map((v) => ({ opacity: v < 90 ? 0.85 * Math.cos(rad(v)) : 0 })),
+    rightLeaf,
+  );
+  play(
+    castLeft,
+    middle.map((v) => ({ opacity: v > 90 ? 0.85 * Math.sin(rad(v)) : 0 })),
+    leftLeaf,
+  );
   if (a === 0) moveCover('right', middle, on ? times[0] : times.at(-1), play);
   if (b === LAST) moveCover('left', middle, on ? times.at(-1) : times[0], play);
   return { list, nodes: [...made, castLeft, castRight] };
@@ -475,9 +573,22 @@ function turnPages(from, to, opening) {
   if (Math.min(from, to) === 0) {
     const down = anglesOf(1, 112, !on).map((r) => Math.max(0, Math.cos(rad(r[0]))));
     const time = on ? times[0] : times.at(-1);
-    play(document.querySelector('.closed.right'), down.map((d) => ({ visibility: 'visible', opacity: Math.min(1, 2 * d), translate: `${d * SHUT.x}% ${d * SHUT.y}%` })), time);
+    play(
+      document.querySelector('.closed.right'),
+      down.map((d) => ({
+        visibility: 'visible',
+        opacity: Math.min(1, 2 * d),
+        translate: `${d * SHUT.x}% ${d * SHUT.y}%`,
+      })),
+      time,
+    );
     play(document.querySelector('.closed.right .spine-foot'), down.map(spineFoot), time);
-    for (const part of [box, document.querySelector('.boards')]) play(part, down.map((d) => ({ translate: `calc(var(--shut) * ${d}) 0` })), time);
+    for (const part of [box, document.querySelector('.boards')])
+      play(
+        part,
+        down.map((d) => ({ translate: `calc(var(--shut) * ${d}) 0` })),
+        time,
+      );
   }
   if (on) show(to);
   box.append(...made);
@@ -542,7 +653,8 @@ addEventListener('popstate', (e) => {
 
 // The link may be on a page that is closed now: the keyboard goes on from the new page.
 function keepFocus(click) {
-  if (click.detail === 0 && document.activeElement === document.body) spreads[spreadOf(here)].focus({ preventScroll: true });
+  if (click.detail === 0 && document.activeElement === document.body)
+    spreads[spreadOf(here)].focus({ preventScroll: true });
 }
 
 document.addEventListener('click', (e) => {
@@ -568,7 +680,9 @@ addEventListener('keydown', (e) => {
     e.preventDefault();
     return cover.click();
   }
-  const to = { ArrowRight: aim + 1, PageDown: aim + 1, ArrowLeft: aim - 1, PageUp: aim - 1, Home: 0, End: lastPlace() }[e.key];
+  const to = { ArrowRight: aim + 1, PageDown: aim + 1, ArrowLeft: aim - 1, PageUp: aim - 1, Home: 0, End: lastPlace() }[
+    e.key
+  ];
   if (to === undefined) return;
   e.preventDefault();
   visit(to);
@@ -577,7 +691,7 @@ addEventListener('keydown', (e) => {
 /* ---- Turning by hand: the page follows the finger, or the mouse at the outer edge ---- */
 
 const HAND = 0.8; // a turn is in the hand up to here, the rest falls by itself
-let grip = null;  // { id, x, y, turn, isMouse, lastX, lastTime, speed }
+let grip = null; // { id, x, y, turn, isMouse, lastX, lastTime, speed }
 let justDragged = false;
 
 const isEdge = (e) => {
@@ -590,13 +704,17 @@ const isEdge = (e) => {
 function progressAt(e) {
   const { from, to } = grip.turn;
   const on = to > from;
-  if (onePage.matches) return Math.min(HAND, Math.max(0, ((on ? grip.x - e.clientX : e.clientX - grip.x) / box.clientWidth) * 0.95));
+  if (onePage.matches)
+    return Math.min(HAND, Math.max(0, ((on ? grip.x - e.clientX : e.clientX - grip.x) / box.clientWidth) * 0.95));
   // The book lies in the middle of the screen. With a cover it slides, so the edge moves less than the page is wide.
   const slide = (stage.clientWidth * SLIDE) / 200;
   const cover = Math.min(from, to) === 0 ? 1 : Math.max(from, to) === LAST ? -1 : 0;
-  const reach = Math.min(1, Math.max(-1, (e.clientX - innerWidth / 2 + cover * slide) / (box.clientWidth / 2 - Math.abs(cover) * slide)));
-  const way = Math.acos(on ? reach : -reach) / Math.PI;                  // 0 to 1, as an angle
-  return Math.min(HAND, (0.8 * Math.acos(1 - 2 * way)) / Math.PI);       // the outer edge swings in the first 0.8 of a turn
+  const reach = Math.min(
+    1,
+    Math.max(-1, (e.clientX - innerWidth / 2 + cover * slide) / (box.clientWidth / 2 - Math.abs(cover) * slide)),
+  );
+  const way = Math.acos(on ? reach : -reach) / Math.PI; // 0 to 1, as an angle
+  return Math.min(HAND, (0.8 * Math.acos(1 - 2 * way)) / Math.PI); // the outer edge swings in the first 0.8 of a turn
 }
 
 function letGo(goesOn) {
@@ -604,16 +722,30 @@ function letGo(goesOn) {
   grip = null;
   if (running !== turn) return;
   if (goesOn) remember(turn.to);
-  turn.list.forEach((a) => { a.playbackRate = goesOn ? 1 : -1.4; a.play(); });
+  turn.list.forEach((a) => {
+    a.playbackRate = goesOn ? 1 : -1.4;
+    a.play();
+  });
   if (goesOn) playSound('page');
-  Promise.all(turn.list.map((a) => a.finished)).catch(() => {}).then(() => running === turn && finish(!goesOn));
+  Promise.all(turn.list.map((a) => a.finished))
+    .catch(() => {})
+    .then(() => running === turn && finish(!goesOn));
 }
 
 stage.addEventListener('pointerdown', (e) => {
   justDragged = false;
   const isMouse = e.pointerType === 'mouse';
   if (!e.isPrimary || e.button > 0 || grip || calm.matches || (isMouse && (onePage.matches || !isEdge(e)))) return;
-  grip = { id: e.pointerId, x: e.clientX, y: e.clientY, turn: null, isMouse, lastX: e.clientX, lastTime: e.timeStamp, speed: 0 };
+  grip = {
+    id: e.pointerId,
+    x: e.clientX,
+    y: e.clientY,
+    turn: null,
+    isMouse,
+    lastX: e.clientX,
+    lastTime: e.timeStamp,
+    speed: 0,
+  };
 });
 addEventListener('pointermove', (e) => {
   if (!grip || e.pointerId !== grip.id) return;
@@ -647,12 +779,16 @@ addEventListener('pointercancel', () => {
 });
 stage.addEventListener('dragstart', (e) => e.preventDefault());
 // The click that comes after a drag is not a click.
-document.addEventListener('click', (e) => {
-  if (!justDragged) return;
-  justDragged = false;
-  e.stopImmediatePropagation();
-  e.preventDefault();
-}, true);
+document.addEventListener(
+  'click',
+  (e) => {
+    if (!justDragged) return;
+    justDragged = false;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+  },
+  true,
+);
 
 // The other layout counts pages instead of spreads: stay at the same spot of the book.
 onePage.addEventListener('change', () => {
@@ -706,7 +842,10 @@ function touch(selector, className, sound) {
     if (!calm.matches) thing.classList.add(className);
     playSound(sound);
   });
-  thing.addEventListener('animationend', (e) => (e.target.tagName !== 'I' || !e.target.nextElementSibling) && thing.classList.remove(className));
+  thing.addEventListener(
+    'animationend',
+    (e) => (e.target.tagName !== 'I' || !e.target.nextElementSibling) && thing.classList.remove(className),
+  );
 }
 touch('.tram', 'rolls', 'tram');
 touch('.latte', 'steams', 'cup');
@@ -722,7 +861,10 @@ function playSound(name) {
   play(name);
   if (!calm.matches) speaker.classList.add('beats');
 }
-speaker.addEventListener('animationend', (e) => e.target.matches('.notes svg:last-child') && speaker.classList.remove('beats'));
+speaker.addEventListener(
+  'animationend',
+  (e) => e.target.matches('.notes svg:last-child') && speaker.classList.remove('beats'),
+);
 speaker.addEventListener('click', () => {
   const isOn = !isLoud();
   speaker.setAttribute('aria-checked', String(isOn));
@@ -736,15 +878,23 @@ speaker.addEventListener('click', () => {
 
 // Milliseconds: a calm moment, then the cover, a moment for the greeting, then its page.
 const OPENING = onePage.matches
-  ? [{ delay: 750, duration: 1000 }, { delay: 2150, duration: 850 }]
-  : [{ delay: 750, duration: 1300 }, { delay: 2300, duration: 950 }];
+  ? [
+      { delay: 750, duration: 1000 },
+      { delay: 2150, duration: 850 },
+    ]
+  : [
+      { delay: 750, duration: 1300 },
+      { delay: 2300, duration: 950 },
+    ];
 
 function wasOpened() {
   try {
     const seen = sessionStorage.getItem('album-opened');
     sessionStorage.setItem('album-opened', 'yes');
     return seen !== null;
-  } catch { return true; }
+  } catch {
+    return true;
+  }
 }
 
 function prepareOpening() {
@@ -773,12 +923,18 @@ function endOpening(e) {
     e.stopImmediatePropagation();
   }
 }
-['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach((type) => addEventListener(type, endOpening, { capture: true, passive: type !== 'keydown' }));
-addEventListener('click', (e) => {
-  const isEnd = endedBy === 'pointerdown';
-  endedBy = null;
-  if (isEnd && !e.target.closest('a, button')) e.stopImmediatePropagation();
-}, true);
+['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach((type) =>
+  addEventListener(type, endOpening, { capture: true, passive: type !== 'keydown' }),
+);
+addEventListener(
+  'click',
+  (e) => {
+    const isEnd = endedBy === 'pointerdown';
+    endedBy = null;
+    if (isEnd && !e.target.closest('a, button')) e.stopImmediatePropagation();
+  },
+  true,
+);
 
 const opensItself = !location.hash && !calm.matches && !wasOpened();
 show(placeOf(location.hash));
@@ -787,7 +943,12 @@ const opening = opensItself && prepareOpening();
 setTheme(root.dataset.theme);
 
 // All that the first look needs, or two seconds: then it shows at once, and nothing pops in later.
-const firstLook = [document.fonts.ready, ...[...picturesOf(spreadOf(here)), ...deskPictures].map(setPicture), ...backgroundsOf(isNight() ? 'night' : 'day').map(warm), ...[...document.querySelectorAll('.sketch')].map((img) => img.decode().catch(() => {}))];
+const firstLook = [
+  document.fonts.ready,
+  ...[...picturesOf(spreadOf(here)), ...deskPictures].map(setPicture),
+  ...backgroundsOf(isNight() ? 'night' : 'day').map(warm),
+  ...[...document.querySelectorAll('.sketch')].map((img) => img.decode().catch(() => {})),
+];
 Promise.race([Promise.all(firstLook), new Promise((r) => setTimeout(r, 2000))]).then(() => {
   delete root.dataset.loading;
   if (opening) requestAnimationFrame(() => playOpening(opening));
