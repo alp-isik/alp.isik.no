@@ -34,7 +34,7 @@ What the album does on purpose, and why.
 - **Plain and short.** A line that needs a second read goes.
 - **One code link for each app: "Read the code".** No links to single files, tests or docs.
 - **"What I work with" is four plain lists.**
-- **Handwriting only on the pictures.** The text on the pages is Fraunces: easy to read.
+- **Handwriting only on the pictures.** The text on the pages is Fraunces in its roundest cut (SOFT 100): easy to read.
 
 ## The code
 
