@@ -22,17 +22,17 @@ Hello, Postcard Earth, ChoreLog, Pull the Lever, About me. On a phone: Hello, Ea
 
 ## Hello
 
-| Words                                                                                          | Where it comes from |
-| ---------------------------------------------------------------------------------------------- | ------------------- |
-| Alp Işık                                                                                       |                     |
-| Under the photo: Ekeberg, Oslo                                                                 | the photo           |
-| I build full-stack web apps.                                                                   | profile             |
-| I'm in year 2 of back-end development at Noroff in Oslo, and I'm looking for a full-stack job. |                     |
-| Card: Write me a line! alp@isik.no, GitHub, LinkedIn                                           |                     |
-| Above the three prints: My projects                                                            |                     |
-| Postcard Earth: The world right now, painted. Live, Code                                       | README              |
-| ChoreLog: Chores at home, in one tap. Code                                                     | README              |
-| Pull the Lever: A game of hard choices. Code                                                   | README              |
+| Words                                                                                                              | Where it comes from |
+| ------------------------------------------------------------------------------------------------------------------ | ------------------- |
+| Alp Işık                                                                                                           |                     |
+| Under the photo: Ekeberg, Oslo                                                                                     | the photo           |
+| I build full-stack web apps.                                                                                       | profile             |
+| I'm in year 2 of back-end development at Noroff in Oslo, and I'm looking for a position as a full-stack developer. |                     |
+| Card: Write me a line! alp@isik.no, GitHub, LinkedIn                                                               |                     |
+| Above the three prints: My projects                                                                                |                     |
+| Postcard Earth: The world right now, painted. Live, Code                                                           | README              |
+| ChoreLog: Chores at home, in one tap. Code                                                                         | README              |
+| Pull the Lever: A game of hard choices. Code                                                                       | README              |
 
 ## Postcard Earth
 
