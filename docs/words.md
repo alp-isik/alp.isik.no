@@ -2,6 +2,14 @@
 
 Every text in the album, and where its facts can be checked: the README of that app, or my GitHub profile. The rest is about me. When a fact changes there, change it here and in `site/index.html`.
 
+## The browser tab and the search results
+
+| Words                                                                                                                    | Where it comes from |
+| ------------------------------------------------------------------------------------------------------------------------ | ------------------- |
+| Alp Işık, full-stack web developer                                                                                       | profile             |
+| Description: Alp Işık builds full-stack web apps: Postcard Earth, ChoreLog and Pull the Lever.                           | profile             |
+| Each page has its own title: its name - Alp Işık. The last pages: About Alp Işık, What I work with, The end of the album |                     |
+
 ## The cover
 
 | Words                           | Where it comes from |
@@ -36,18 +44,18 @@ Hello, Postcard Earth, ChoreLog, Pull the Lever, About me. On a phone: Hello, Ea
 
 ## Postcard Earth
 
-| Words                                                                                                    | Where it comes from             |
-| -------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| Painted views of real cities as they are right now, with the true time, light, weather and season.       | README                          |
-| It's also a clock. The light tells you what time it is there.                                            | README                          |
-| Buttons: Open it live, Read the code                                                                     |                                 |
-| Oslo, the same view as in my photo                                                                       |                                 |
-| Names of the places under the big picture                                                                | the app                         |
-| **Painted in summer, shown all year**                                                                    | README                          |
-| Each place is painted as a summer noon. The snow, the rain, the wind and the night are code.             | README, `docs/painted-views.md` |
-| The graphics card works out the light of every pixel, in about 1 ms a frame.                             | README                          |
-| Label: Made with plain JavaScript, WebGL 2, Vite, Vitest and Playwright. No framework.                   | README                          |
-| Under the small prints: an autumn morning, a summer afternoon, rain at six, snow at noon, three at night | the pictures                    |
+| Words                                                                                                                        | Where it comes from             |
+| ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| Painted views of real cities as they are right now, with the true time, light, weather and season.                           | README                          |
+| It's also a clock. The light tells you what time it is there.                                                                | README                          |
+| Buttons: Open it live, Read the code                                                                                         |                                 |
+| Oslo, the same view as in my photo                                                                                           |                                 |
+| Under the big picture: a painted fjord, the Thames in London, the Akerselva in Oslo, Aker Brygge in Oslo, Damstredet in Oslo | the app                         |
+| **Painted in summer, shown all year**                                                                                        | README                          |
+| Each place is painted as a summer noon. The snow, the rain, the wind and the night are code.                                 | README, `docs/painted-views.md` |
+| The graphics card works out the light of every pixel, in about 1 ms a frame.                                                 | README                          |
+| Label: Made with plain JavaScript, WebGL 2, Vite, Vitest and Playwright. No framework.                                       | README                          |
+| Under the big print: an autumn morning, a summer afternoon, rain at seven, snow at noon, eleven at night                     | the pictures                    |
 
 ## ChoreLog
 
@@ -102,3 +110,18 @@ Hello, Postcard Earth, ChoreLog, Pull the Lever, About me. On a phone: Hello, Ea
 | -------------------------------------------------------------- | ------------------- |
 | That was the album. Say hi!                                    |                     |
 | Buttons: alp@isik.no, GitHub, LinkedIn, Back to the first page |                     |
+
+## The puzzle cube
+
+| Words                                                                                               | Where it comes from |
+| --------------------------------------------------------------------------------------------------- | ------------------- |
+| With the mouse or a finger: Drag a tile to turn a layer. Drag beside the cube to look around it.    | the cube            |
+| With the keyboard: Arrows look around. The letters of the layers turn a layer, Shift the other way. | the cube            |
+| When it is solved: You solved it.                                                                   |                     |
+| Without a graphics card: This browser cannot draw the cube.                                         |                     |
+| Buttons: Mix, Reset                                                                                 |                     |
+| Only for a screen reader: The cube is mixed. Each side has one color.                               |                     |
+
+## Names for a screen reader
+
+The things on the desk: Night, Sound, Push the toy tram, Pick up the puzzle cube, Warm the latte up. The book: Page back, Next page, Stop the film, Play the film. The cube: Puzzle cube, The cube, Close.
