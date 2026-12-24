@@ -93,7 +93,7 @@ Hello, Postcard Earth, ChoreLog, Pull the Lever, About me. On a phone: Hello, Ea
 | Journalism, 2017 - 2021. A bachelor's degree in Kastamonu, Turkey.                                                      |                     |
 | Cabin crew, 2022. More than 100 flights. I still know where the exits are.                                              |                     |
 | Oslo. A new country, and a new language to learn.                                                                       |                     |
-| Starbucks, since 2024. Barista. I built their monthly staffing plan with a Node.js script.                              |                     |
+| Starbucks, since 2024. Barista. I also tried a staffing plan for my store for one month, made with a Node.js script.    |                     |
 | Noroff, since 2025. Back-end development. Year 1: an A on average.                                                      |                     |
 | **What I work with**                                                                                                    | profile             |
 | Back end: Node.js, Express, REST APIs, Sequelize, MySQL, SQLite, JWT                                                    | profile             |
