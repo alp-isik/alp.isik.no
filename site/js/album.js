@@ -189,6 +189,10 @@ document.addEventListener('visibilitychange', () => {
 
 const lamp = document.querySelector('.lamp');
 const deskPictures = [...document.querySelectorAll('.desk img[data-day]')];
+// Only the things that this layout shows: a phone has no desk.
+const loadDesk = () =>
+  Promise.all(deskPictures.filter((img) => img.getClientRects().length > 0).map((img) => setPicture(img)));
+addEventListener('resize', loadDesk);
 const readChoice = () => {
   try {
     return localStorage.getItem('album-theme');
@@ -200,7 +204,7 @@ const readChoice = () => {
 function setTheme(theme) {
   root.dataset.theme = theme;
   lamp.setAttribute('aria-checked', String(theme === 'night'));
-  deskPictures.forEach(setPicture);
+  loadDesk();
   setSunlight();
   loadPictures();
   wakeFilm();
@@ -562,7 +566,6 @@ function turnPages(from, to, opening) {
   const times = opening ?? plan(leaves.length);
   const list = [];
   const play = player(list);
-  const oldScroll = pages[from].node.scrollTop;
   const made = leaves.map((k, i) => {
     const front = (face, shift) => {
       const wrap = el('copy', face);
@@ -603,7 +606,11 @@ function turnPages(from, to, opening) {
   }
   if (on) show(to);
   box.append(...made);
-  if (on && oldScroll) made[0].querySelectorAll('.page').forEach((p) => (p.scrollTop = oldScroll));
+  // Each copy is scrolled as far as its page.
+  made.forEach((leaf, i) => {
+    const { scrollTop } = pages[leaves[i]].node;
+    if (scrollTop) leaf.querySelectorAll('.page').forEach((page) => (page.scrollTop = scrollTop));
+  });
   return { list, nodes: made };
 }
 
@@ -760,6 +767,7 @@ function letGo(goesOn) {
     aim = turn.end = turn.to;
     remember(turn.to);
   }
+  if (!goesOn && !turn.list[0].currentTime) return finish(); // back at its start: there is nothing left to play
   turn.list.forEach((a) => {
     a.playbackRate = goesOn ? 1 : -1.4;
     a.play();
@@ -770,10 +778,15 @@ function letGo(goesOn) {
     .then(() => running === turn && finish());
 }
 
+// Zoomed in, a finger moves over the page instead of turning it (data-zoomed in album.css).
+const isZoomed = () => visualViewport.scale > 1.01;
+visualViewport.addEventListener('resize', () => root.toggleAttribute('data-zoomed', isZoomed()));
+
 addEventListener('pointerdown', () => (justDragged = false), true);
 stage.addEventListener('pointerdown', (e) => {
   const isMouse = e.pointerType === 'mouse';
-  if (!e.isPrimary || e.button > 0 || grip || calm.matches || (isMouse && (onePage.matches || !isEdge(e)))) return;
+  if (!e.isPrimary || e.button > 0 || grip || calm.matches || isZoomed()) return;
+  if (isMouse && (onePage.matches || !isEdge(e))) return;
   grip = {
     id: e.pointerId,
     x: e.clientX,
@@ -797,6 +810,7 @@ addEventListener('pointermove', (e) => {
     running = grip.turn = begin(here, to, here);
     grip.turn.list.forEach((a) => a.pause());
     justDragged = true;
+    endingPress = null;
     getSelection()?.removeAllRanges();
   }
   if (running !== grip.turn) return void (grip = null); // a key or the lamp ended this turn
@@ -915,9 +929,7 @@ speaker.addEventListener(
   (e) => e.target.matches('.notes svg:last-child') && speaker.classList.remove('beats'),
 );
 speaker.addEventListener('click', () => {
-  const isOn = !isLoud();
-  speaker.setAttribute('aria-checked', String(isOn));
-  setSound(isOn);
+  speaker.setAttribute('aria-checked', String(setSound(!isLoud())));
   playSound('hello');
 });
 
@@ -962,14 +974,13 @@ async function playOpening(mine) {
 }
 
 // The first click, key or scroll only ends the opening, but a link still does its work, and Tab still moves on.
-// The book jumps to its place then, so the click lands beside a link that was pressed: `pressed` still gets it.
-let endedBy = null;
-let pressed = null;
+// The book jumps to its place then, so the click lands beside a link that was pressed: that link still gets it.
+let endingPress = null; // { link }: the press that ended the opening, until its click
 function endOpening(e) {
+  if (['pointerdown', 'keydown'].includes(e.type)) endingPress = null;
   if (!root.dataset.opening) return;
   finish();
-  endedBy = e.type;
-  pressed = e.target.closest('a, button');
+  if (e.type === 'pointerdown' && e.button === 0) endingPress = { link: e.target.closest('a, button') };
   if (e.type === 'keydown' && e.key !== 'Tab') {
     e.preventDefault();
     e.stopImmediatePropagation();
@@ -978,20 +989,22 @@ function endOpening(e) {
 ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach((type) =>
   addEventListener(type, endOpening, { capture: true, passive: type !== 'keydown' }),
 );
+addEventListener('pointercancel', () => (endingPress = null));
 addEventListener(
   'click',
   (e) => {
-    const isEnd = endedBy === 'pointerdown';
-    endedBy = null;
-    if (!isEnd || pressed?.contains(e.target)) return;
+    if (!endingPress) return;
+    const { link } = endingPress;
+    endingPress = null;
+    if (link?.contains(e.target)) return;
     e.stopImmediatePropagation();
-    pressed?.click();
+    link?.click();
   },
   true,
 );
 
-const opensItself = !location.hash && !calm.matches && !wasOpened();
-delete root.dataset.noScript;
+// Without data-loading this script came too late: Hello shows already (index.html).
+const opensItself = 'loading' in root.dataset && !location.hash && !calm.matches && !wasOpened();
 show(placeOf(location.hash));
 history.replaceState({ place: here, one: onePage.matches }, '');
 const opening = opensItself && prepareOpening();
@@ -1005,7 +1018,8 @@ const covers = [...(opening || spread === 0 ? frontCover() : []), ...(spread ===
 const sides = tabSides().filter((side) => side !== '-left' || document.querySelector('.tabs .is-left'));
 const firstLook = [
   document.fonts.ready,
-  ...[...picturesOf(spread), ...deskPictures].map(setPicture),
+  loadDesk(),
+  ...picturesOf(spread).map(setPicture),
   ...backgroundsOf(isNight(), covers, sides).map(warm),
   ...[...spreads[spread].querySelectorAll('img:not([data-day])')].map((img) => img.decode().catch(() => {})),
 ];
@@ -1018,3 +1032,4 @@ Promise.race([
   if (opening && isReady) requestAnimationFrame(() => playOpening(opening));
   wakeFilm();
 });
+delete root.dataset.noScript; // the last line: until here index.html takes an error as a page without its script

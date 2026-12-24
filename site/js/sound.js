@@ -5,10 +5,21 @@ let out = null;
 let noise = null;
 let isOn = false;
 
+// Says if the sound is on now: a browser without Web Audio stays quiet.
 export function setSound(on) {
+  if (on && !audio) {
+    try {
+      audio = new AudioContext();
+    } catch {
+      return false;
+    }
+    setUp();
+  } else audio?.[on ? 'resume' : 'suspend']();
   isOn = on;
-  if (!on || audio) return audio?.[on ? 'resume' : 'suspend']();
-  audio = new AudioContext();
+  return isOn;
+}
+
+function setUp() {
   out = audio.createGain();
   out.gain.value = 0.35; // quiet: a sound is a detail here
   out.connect(audio.destination);

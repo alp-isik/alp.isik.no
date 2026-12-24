@@ -742,8 +742,11 @@ p {
   background-image: none;
 }
 /* Without album.js only Hello shows, with its links. What needs the script stays away */
-[data-no-script]:not([data-loading]) :is(.tabs, .flap, .corner, .desk, .pause, a:not([href])) {
+[data-no-script]:not([data-loading]) :is(.tabs, .flap, .corner, .pause, a:not([href])) {
   display: none;
+}
+[data-no-script]:not([data-loading]) .desk {
+  visibility: hidden; /* album.js still sees which things this layout shows */
 }
 
 /* The outer corners turn the page */
@@ -2096,6 +2099,9 @@ button.thing:active > img:first-child {
 .corner {
   touch-action: none;
 }
+[data-zoomed] :is(.page, .corner) {
+  touch-action: auto;
+}
 
 /* The change of the light */
 ::view-transition-old(root),
@@ -2487,6 +2493,7 @@ button.thing:active > img:first-child {
     margin-top: 1.1rem;
   }
   .row button {
+    min-width: 0; /* all five fit on a narrow phone. The picture is cropped, not stretched */
     min-height: 2.75rem;
   }
   .sketch {

@@ -1038,12 +1038,22 @@
         if (address) a.href = address;
       }
 
-      // album.js or a part of it did not come: Hello shows, with its pictures and links.
+      // album.js did not come, broke or takes too long: Hello shows as it stands here, with its pictures and links.
+      // When album.js still comes, it takes over.
+      const { dataset } = document.documentElement;
+      const asItIs = document.querySelector('.stage').outerHTML;
+      const isWithoutScript = () => 'noScript' in dataset;
       function showAsItIs() {
-        const { dataset } = document.documentElement;
+        document.querySelector('.stage').outerHTML = asItIs;
         for (const img of document.querySelectorAll('#hello img[data-day]')) img.src = img.dataset[dataset.theme];
-        delete dataset.loading;
+        Object.assign(dataset, { noScript: '', open: 'hello', boards: 'left right' });
+        for (const name of ['loading', 'turning', 'opening']) delete dataset[name];
       }
+      addEventListener('error', () => isWithoutScript() && showAsItIs());
+      setTimeout(() => 'loading' in dataset && showAsItIs(), 6000 - performance.now());
+      // The part of a broken album.js that still listens must not turn the page.
+      for (const type of ['click', 'keydown', 'pointerdown'])
+        addEventListener(type, (e) => isWithoutScript() && e.stopImmediatePropagation(), true);
     </script>
     <script type="module" src="js/album.js" onerror="showAsItIs()"></script>
   </body>

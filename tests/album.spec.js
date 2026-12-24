@@ -63,7 +63,10 @@ for (const [name, viewport, pages] of [
     }
     expect(back).toEqual([...pages].reverse());
 
-    const broken = await page.$$eval('img', (list) => list.filter((img) => !img.naturalWidth).map((img) => img.src));
+    // Every picture that has a place in this layout: a phone has no desk.
+    const broken = await page.$$eval('img', (list) =>
+      list.filter((img) => img.getClientRects().length && !img.naturalWidth).map((img) => img.dataset.day ?? img.src),
+    );
     expect(broken).toEqual([]);
     expect(problems).toEqual([]);
   });
@@ -292,24 +295,87 @@ test('a key while a page is in the hand leaves the book in the middle', async ({
   expect(await place()).toBeCloseTo(middle, 1);
 });
 
-test('the first tap after a swipe works', async ({ browser }) => {
-  const context = await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true });
-  const page = await context.newPage();
-  await start(page, '/#hello');
-  // The swipe as the page gets it. The tap after it is a real one.
+// A swipe to the left, as the page gets it from a finger.
+async function swipe(page, on) {
   const finger = (type, x) =>
     page
-      .locator('#hello .page.left')
+      .locator(on)
       .dispatchEvent(type, { pointerId: 9, isPrimary: true, pointerType: 'touch', clientX: x, clientY: 400 });
   await finger('pointerdown', 330);
   for (const x of [300, 200, 60]) await finger('pointermove', x);
   await finger('pointerup', 60);
+}
+
+test('the first tap after a swipe works', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await start(page, '/#hello');
+  await swipe(page, '#hello .page.left');
   await expect.poll(() => page.evaluate(() => history.state.place)).toBe(3);
   await isStill(page);
   await page.locator('.speaker .switch').tap();
   await expect(page.locator('.speaker')).toBeChecked();
   await context.close();
 });
+
+test('a page that is dragged back to its start lies down at once', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  await start(page, '/#postcard-earth');
+  const at = await grabPage(page);
+  await page.mouse.move(at.x + 60, at.y, { steps: 4 });
+  await page.mouse.up();
+  expect(await inTurn(page)).toBe(false);
+  expect(await seen(page)).toEqual(['postcard-earth', '#postcard-earth']);
+});
+
+test('phone: back to a page that was scrolled, its copy stands where the page stands', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await start(page, '/#postcard-earth');
+  const scrolled = await page.locator('#postcard-earth .page.left').evaluate((e) => {
+    e.scrollTop = 300;
+    return e.scrollTop;
+  });
+  expect(scrolled).toBeGreaterThan(100);
+  await press(page, 'ArrowRight');
+  await page.keyboard.press('ArrowLeft');
+  const copy = await page.waitForFunction(() => document.querySelector('.leaf .page.left'));
+  expect(await copy.evaluate((e) => e.scrollTop)).toBe(scrolled);
+});
+
+test('phone: zoomed in, a finger does not turn the page', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await start(page, '/#hello');
+  const chrome = await context.newCDPSession(page);
+  const paper = page.locator('#hello .page.left');
+  await expect(paper).toHaveCSS('touch-action', 'pan-y pinch-zoom');
+  await chrome.send('Emulation.setPageScaleFactor', { pageScaleFactor: 2 });
+  await expect(paper).toHaveCSS('touch-action', 'auto');
+  await swipe(page, '#hello .page.left');
+  expect(await inTurn(page)).toBe(false);
+  await chrome.send('Emulation.setPageScaleFactor', { pageScaleFactor: 1 });
+  await expect(paper).toHaveCSS('touch-action', 'pan-y pinch-zoom');
+  await context.close();
+});
+
+for (const width of [320, 360, 390]) {
+  test(`phone, ${width} px wide: the five small prints of a row are in sight`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    for (const id of ['postcard-earth', 'lever-2']) {
+      await start(page, '/#cover');
+      await start(page, `/#${id}`);
+      const { edge, boxes } = await page.locator(`#${id} .page.left > .row`).evaluate((row) => ({
+        edge: row.closest('.page').getBoundingClientRect().right,
+        boxes: [...row.children].map((e) => e.getBoundingClientRect()).map(({ width, right }) => ({ width, right })),
+      }));
+      expect(boxes).toHaveLength(5);
+      for (const box of boxes) {
+        expect(box.width).toBeGreaterThanOrEqual(24);
+        expect(box.right).toBeLessThanOrEqual(edge);
+      }
+    }
+  });
+}
 
 test('a click on a picture or its words stays on the page, and one on empty paper turns it', async ({ page }) => {
   await page.setViewportSize(WIDE);
@@ -350,6 +416,39 @@ test('a click on a tab in the opening goes to its page', async ({ page }) => {
   await isOpening(page);
   await page.mouse.click(...(await middleOf(page.locator('.stage > .tabs .lever > .long'))));
   await expect.poll(() => openPage(page)).toBe('lever');
+});
+
+test('a swipe or a right click that ends the opening leaves the next tap alone', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: PHONE, hasTouch: true });
+  const page = await context.newPage();
+  await page.goto('/');
+  await isOpening(page);
+  await swipe(page, '.stage > .tabs .lever');
+  await isStill(page);
+  expect(await openPage(page)).not.toBe('lever');
+  await page.locator('.speaker .switch').tap();
+  await expect(page.locator('.speaker')).toBeChecked();
+  expect(await openPage(page)).not.toBe('lever');
+  await context.close();
+
+  const other = await browser.newPage({ viewport: WIDE });
+  await other.goto('/');
+  await isOpening(other);
+  await other.mouse.click(...(await middleOf(other.locator('.stage > .tabs .lever > .long'))), { button: 'right' });
+  await other.locator('.speaker').click();
+  await expect(other.locator('.speaker')).toBeChecked();
+  expect(await openPage(other)).toBe('hello');
+  await other.close();
+});
+
+test('a phone loads no picture of the desk, and a window that gets wide does', async ({ page }) => {
+  const loaded = () =>
+    page.locator('.desk img').evaluateAll((list) => list.filter((img) => img.naturalWidth > 0).length);
+  await page.setViewportSize(PHONE);
+  await start(page, '/#hello');
+  expect(await loaded()).toBe(0);
+  await page.setViewportSize(WIDE);
+  await expect.poll(loaded).toBe(9);
 });
 
 test('the opening waits for its cover, and an unknown address opens Hello', async ({ page }) => {
@@ -404,7 +503,13 @@ test.describe('Hello shows, with its mail and links,', () => {
     await expect(page.locator('.stage')).toHaveCSS('opacity', '1');
     await expect(page.locator('#hello .claim')).toBeVisible();
     for (const name of ['alp@isik.no', 'GitHub', 'LinkedIn', 'CV']) {
-      await page.locator('#hello').getByRole('link', { name, exact: true }).click({ trial: true });
+      // Not a trial click: the page without its script stops the listener that holds such a click back.
+      const link = page.locator('#hello').getByRole('link', { name, exact: true });
+      const isOnTop = (a) => {
+        const { x, y, width, height } = a.getBoundingClientRect();
+        return a.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+      };
+      expect(await link.evaluate(isOnTop), name).toBe(true);
     }
     await expect(page.locator('.tabs')).toBeHidden();
   };
@@ -418,6 +523,31 @@ test.describe('Hello shows, with its mail and links,', () => {
     });
   }
 
+  test('when album.js breaks while it starts, and its keys do nothing then', async ({ page }) => {
+    await page.addInitScript(() => delete Array.prototype.findLastIndex); // as in an old browser
+    await page.goto('/#lever');
+    await showsHello(page);
+    await page.keyboard.press('ArrowRight');
+    await showsHello(page);
+  });
+
+  test('when album.js takes too long, and it takes over when it comes', async ({ page }) => {
+    let give;
+    const wait = new Promise((resolve) => (give = resolve));
+    await page.route('**/js/album.js', async (route) => {
+      await wait;
+      await route.continue();
+    });
+    await page.goto('/', { waitUntil: 'commit' });
+    await expect(page.locator('.stage')).toHaveCSS('opacity', '1', { timeout: 10_000 });
+    await showsHello(page);
+    give();
+    await expect(page.locator('.tabs').first()).toBeVisible();
+    await expect(page.locator('html')).not.toHaveAttribute('data-opening');
+    await press(page, 'ArrowRight');
+    expect(await openPage(page)).toBe('postcard-earth');
+  });
+
   test('when scripts are off', async ({ browser }) => {
     const page = await browser.newPage({ javaScriptEnabled: false });
     await page.goto('/');
@@ -425,6 +555,41 @@ test.describe('Hello shows, with its mail and links,', () => {
     await page.close();
   });
 });
+
+test('an error after the start leaves the album as it is', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  await start(page, '/#lever');
+  await page.evaluate(() => dispatchEvent(new ErrorEvent('error', { message: 'something else' })));
+  await expect(page.locator('.tabs').first()).toBeVisible();
+  expect(await openPage(page)).toBe('lever');
+});
+
+for (const [name, audio] of [
+  ['is missing', undefined],
+  ['is refused', 'throws'],
+]) {
+  test(`the album works when Web Audio ${name}`, async ({ page }) => {
+    await page.addInitScript((audio) => {
+      window.AudioContext =
+        audio &&
+        class {
+          constructor() {
+            throw new Error('No sound here');
+          }
+        };
+    }, audio);
+    const problems = watch(page);
+    await page.setViewportSize(WIDE);
+    await start(page, '/#hello');
+    await page.locator('.speaker').click();
+    await expect(page.locator('.speaker')).not.toBeChecked();
+    await press(page, 'ArrowRight');
+    expect(await openPage(page)).toBe('postcard-earth');
+    await page.locator('.lamp').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'night');
+    expect(problems).toEqual([]);
+  });
+}
 
 test('the cube looks busy while its code loads, and rests again when it does not come', async ({ page }) => {
   let fail;
