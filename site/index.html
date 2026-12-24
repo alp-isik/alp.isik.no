@@ -24,6 +24,20 @@
         const isNight = saved ? saved === 'night' : matchMedia('(prefers-color-scheme: dark)').matches;
         document.documentElement.dataset.theme = isNight ? 'night' : 'day';
         document.documentElement.dataset.loading = 'yes';
+        // The open pages first, before the 30 small pictures that lie on them.
+        const light = isNight ? 'night' : 'day';
+        const isOnePage = matchMedia('(max-width: 1099px), (max-height: 599px)').matches;
+        const sides = isOnePage ? ['right'] : ['left', 'right'];
+        for (const name of sides.flatMap((side) => [`board-${side}`, `page-${side}`])) {
+          const link = document.createElement('link');
+          Object.assign(link, {
+            rel: 'preload',
+            as: 'image',
+            fetchPriority: 'high',
+            href: `img/book/${name}-${light}.webp`,
+          });
+          document.head.append(link);
+        }
       }
     </script>
     <link rel="stylesheet" href="css/album.css" />
@@ -88,13 +102,14 @@
                 <i></i><i></i><i></i><i></i
                 ><img
                   src="img/about/alp-portrait.webp"
+                  fetchpriority="high"
                   alt="Alp Işık at Ekeberg, with Oslo behind him"
                   width="520"
                   height="650"
                 />
                 <figcaption>Ekeberg, Oslo</figcaption>
               </figure>
-              <h1><img src="img/about/name.webp" alt="Alp Işık" width="578" height="594" /></h1>
+              <h1><img src="img/about/name.webp" fetchpriority="high" alt="Alp Işık" width="578" height="594" /></h1>
             </div>
             <p class="claim">I&nbsp;build full&#8209;stack web&nbsp;apps.</p>
             <p class="who">
