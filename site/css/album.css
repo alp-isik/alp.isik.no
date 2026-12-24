@@ -66,20 +66,15 @@
   --closed: url(../img/book/closed-day.webp);
   --closed-back: url(../img/book/closed-back-day.webp);
   --card: #2a2623;
-  --card-back: #1d1a18;
   --ink: #f6efe4;
-  --soft: #cabfb0;
-  --line: #5b534b;
   --white: #f8f4ec;
   --caption: #35302b;
-  --on-table: #26150a;
   --fall: rgb(48 26 8 / 0.55);
   --sky: #a3cff0;
   --ginger: #f5b865;
   --tram: #f59a8a;
   --plain: #ece2d2;
   --moss: #b9d6a2;
-  --on-tab: #1f1a17;
   --focus: #ffe08a;
   --bright: 1;
   --pencil: 0.95;
@@ -98,13 +93,9 @@
   --closed: url(../img/book/closed-night.webp);
   --closed-back: url(../img/book/closed-back-night.webp);
   --card: #1f1a16;
-  --card-back: #15110e;
   --ink: #f2e4cd;
-  --soft: #bdac94;
-  --line: #4c4238;
   --white: #dccfb8;
   --caption: #2c2621;
-  --on-table: #f6e2c2;
   --fall: rgb(0 0 0 / 0.7);
   --sky: #8db6d4;
   --ginger: #dba252;
@@ -134,8 +125,6 @@ h1,
 h2,
 h3,
 p,
-dl,
-dd,
 figure {
   margin: 0;
 }
@@ -747,14 +736,23 @@ p {
 [data-loading] :is(.stage, .desk, .glow) {
   opacity: 0;
 }
+/* Nobody sees the back cover and the tabs on the other pages at first, so they load after the rest */
+[data-loading]:not([data-open='end']) :is(.cover.back, .closed.left),
+[data-loading] .spread:not(.is-open) .flap {
+  background-image: none;
+}
+/* Without album.js only Hello shows, with its links. What needs the script stays away */
+[data-no-script]:not([data-loading]) :is(.tabs, .flap, .corner, .desk, .pause, a:not([href])) {
+  display: none;
+}
 
 /* The outer corners turn the page */
 .corner {
   position: absolute;
   z-index: 6;
   bottom: 1.9%;
-  width: 4.6rem;
-  height: 4.6rem;
+  width: 3.6rem;
+  height: 2.6rem;
 }
 .corner.next {
   right: 4.2%;
@@ -790,8 +788,7 @@ p {
 .at-start .prev,
 .at-end .next,
 [data-open='cover'] .corner,
-[data-open='end'] .corner,
-[data-turning] .corner {
+[data-open='end'] .corner {
   visibility: hidden;
 }
 
@@ -980,6 +977,10 @@ h3 {
 [data-theme='night'] .way img {
   filter: brightness(var(--bright));
 }
+/* The words of a picture that did not load */
+.print img {
+  color: var(--caption);
+}
 .print figcaption {
   position: absolute;
   inset: auto 0.6rem 0.5rem;
@@ -992,7 +993,7 @@ h3 {
 .print:not(:has(figcaption)) {
   padding-bottom: 0.75rem;
 }
-.print > i {
+:is(.print, .postcard) > i {
   position: absolute;
   width: 1.9rem;
   height: 1.9rem;
@@ -1000,21 +1001,21 @@ h3 {
   background: linear-gradient(135deg, #4a433c, #2d2824);
   clip-path: polygon(0 0, 100% 0, 0 100%);
 }
-.print > i:nth-child(1) {
+:is(.print, .postcard) > i:nth-child(1) {
   left: -0.32rem;
   top: -0.32rem;
 }
-.print > i:nth-child(2) {
+:is(.print, .postcard) > i:nth-child(2) {
   right: -0.32rem;
   top: -0.32rem;
   transform: rotate(90deg);
 }
-.print > i:nth-child(3) {
+:is(.print, .postcard) > i:nth-child(3) {
   right: -0.32rem;
   bottom: -0.32rem;
   transform: rotate(180deg);
 }
-.print > i:nth-child(4) {
+:is(.print, .postcard) > i:nth-child(4) {
   left: -0.32rem;
   bottom: -0.32rem;
   transform: rotate(270deg);
@@ -1107,9 +1108,6 @@ h3 {
 .tilt-b {
   rotate: 0.6deg;
 }
-.tilt-c {
-  rotate: -0.35deg;
-}
 .full {
   flex: 1;
   min-height: 0;
@@ -1165,21 +1163,6 @@ h3 {
   height: auto;
   aspect-ratio: 900 / 1146;
 }
-.wide:not(.view) {
-  align-self: stretch;
-  flex: 0 1 auto;
-  min-height: 0;
-  aspect-ratio: 1.42;
-}
-.wide + .wide {
-  margin-top: 2.1rem;
-}
-.wide.low {
-  aspect-ratio: 1.6;
-}
-.low {
-  margin-top: auto;
-}
 .group > img {
   height: auto;
 }
@@ -1208,13 +1191,6 @@ h3 {
 .last > .sketch {
   width: 9rem;
   margin: -0.8rem 0 0.8rem;
-}
-.strip-print {
-  align-self: stretch;
-  margin-top: auto;
-}
-.strip-print > img {
-  height: auto;
 }
 .two {
   display: flex;
@@ -1524,32 +1500,6 @@ h1 > img {
 [data-theme='night'] .tags li::before {
   filter: brightness(var(--bright));
 }
-.postcard > i {
-  position: absolute;
-  width: 1.9rem;
-  height: 1.9rem;
-  background: linear-gradient(135deg, #4a433c, #2d2824);
-  clip-path: polygon(0 0, 100% 0, 0 100%);
-}
-.postcard > i:nth-child(1) {
-  left: -0.3rem;
-  top: -0.3rem;
-}
-.postcard > i:nth-child(2) {
-  right: -0.3rem;
-  top: -0.3rem;
-  transform: rotate(90deg);
-}
-.postcard > i:nth-child(3) {
-  right: -0.3rem;
-  bottom: -0.3rem;
-  transform: rotate(180deg);
-}
-.postcard > i:nth-child(4) {
-  left: -0.3rem;
-  bottom: -0.3rem;
-  transform: rotate(270deg);
-}
 .note {
   grid-row: 1 / -1;
   align-self: center;
@@ -1652,7 +1602,7 @@ h1 > img {
 .way {
   list-style: none;
   margin: 1.2rem 0 0;
-  padding: 0;
+  padding: 0.9rem 0 0;
   align-self: stretch;
   flex: 1;
   min-height: 0;
@@ -1682,6 +1632,7 @@ h1 > img {
   max-height: 7.6rem;
   width: auto;
   height: auto;
+  margin-block: -1rem; /* the texts set the rows, so the room between them is even */
 }
 .way li:nth-child(2) img {
   max-width: 8.4rem;
@@ -1727,6 +1678,7 @@ h1 > img {
 .kit h4 {
   font-size: 1.28rem;
   line-height: 1.25;
+  color: var(--tab);
 }
 .kit ul {
   list-style: none;
@@ -1970,6 +1922,15 @@ button.thing:active > img:first-child {
 }
 [data-theme='night'] .switch {
   filter: brightness(0.88) sepia(0.15);
+}
+
+/* The cube is on its way over a slow network */
+.cube[aria-busy='true'] {
+  cursor: progress;
+}
+.cube[aria-busy='true'] > img:first-child {
+  opacity: 0.55;
+  transition: opacity 0.3s 0.15s;
 }
 
 /* What the things do */
@@ -2324,8 +2285,7 @@ button.thing:active > img:first-child {
     stroke: #d9b98a;
   }
   [data-open='cover'] .corner.next,
-  [data-open='end'] .corner.prev,
-  [data-turning] .corner {
+  [data-open='end'] .corner.prev {
     visibility: visible;
   }
   [data-open='end'] .corner.next,
@@ -2622,6 +2582,7 @@ button.thing:active > img:first-child {
   }
   .way {
     margin-top: 0.8rem;
+    padding-top: 0;
   }
   .way li {
     grid-template-columns: 5.2rem 1fr;
@@ -2634,6 +2595,7 @@ button.thing:active > img:first-child {
   .way li:nth-child(2) img {
     max-width: 5rem;
     max-height: 5rem;
+    margin-block: 0;
   }
   .way h4 {
     font-size: 1.2rem;
@@ -2698,10 +2660,21 @@ button.thing:active > img:first-child {
   }
 }
 @media (forced-colors: active) {
+  .page.left,
+  .page.right {
+    background-image: none;
+  }
   .tabs a[aria-current],
   button[aria-pressed='true'] {
     outline: 3px solid Highlight;
     outline-offset: -3px;
+  }
+}
+/* The white pencil needs a dark page */
+@media (forced-colors: active) and (prefers-color-scheme: light) {
+  h1 > img,
+  .sketch {
+    filter: invert(1);
   }
 }
 @media (prefers-reduced-motion: reduce) {

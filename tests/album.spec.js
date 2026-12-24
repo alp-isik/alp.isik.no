@@ -235,3 +235,269 @@ test('the lamp turns the night on, and the choice stays', async ({ page }) => {
   await page.reload();
   await expect(lamp).toBeChecked();
 });
+
+/* ---- Turning by hand ---- */
+
+const inTurn = (page) => page.evaluate(() => 'turning' in document.documentElement.dataset);
+const seen = (page) => page.evaluate(() => [document.documentElement.dataset.open, location.hash]);
+const middleOf = async (target) => {
+  const { x, y, width, height } = await target.boundingBox();
+  return [x + width / 2, y + height / 2];
+};
+
+// Takes the right page at its outer edge and moves it a little. The button stays down.
+async function grabPage(page) {
+  const { x, y, width, height } = await page.locator('.spreads').boundingBox();
+  const at = { x: x + width - 12, y: y + height / 2 };
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.down();
+  await page.mouse.move(at.x - 120, at.y, { steps: 6 });
+  expect(await inTurn(page)).toBe(true);
+  return at;
+}
+
+test('a page that is dragged over turns, and one that falls back leaves the place as it was', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  await start(page, '/#postcard-earth');
+  const at = await grabPage(page);
+  await page.mouse.move(at.x - 700, at.y, { steps: 6 });
+  await page.mouse.up();
+  await isStill(page);
+  expect(await seen(page)).toEqual(['postcard-earth-2', '#postcard-earth-2']);
+
+  await grabPage(page);
+  await page.mouse.move(at.x - 100, at.y, { steps: 3 });
+  await page.mouse.up();
+  await page.keyboard.press('ArrowRight'); // while it falls: one page, not two
+  await expect.poll(() => seen(page)).toEqual(['chorelog', '#chorelog']);
+  await isStill(page);
+  expect(await seen(page)).toEqual(['chorelog', '#chorelog']);
+});
+
+test('a key while a page is in the hand leaves the book in the middle', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  await start(page, '/#hi');
+  const place = () => page.locator('.stage').evaluate((e) => e.getBoundingClientRect().left);
+  const middle = await place();
+  const { x, y, height } = await page.locator('.spreads').boundingBox();
+  await page.mouse.move(x + 12, y + height / 2);
+  await page.mouse.down();
+  await page.mouse.move(x + 200, y + height / 2, { steps: 6 }); // back to the cover, which slides the book
+  expect(await inTurn(page)).toBe(true);
+  await page.keyboard.press('ArrowRight');
+  await page.mouse.move(x + 260, y + height / 2, { steps: 4 });
+  await page.mouse.up();
+  await expect.poll(() => seen(page)).toEqual(['hello', '#hello']);
+  await isStill(page);
+  expect(await place()).toBeCloseTo(middle, 1);
+});
+
+test('the first tap after a swipe works', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await start(page, '/#hello');
+  // The swipe as the page gets it. The tap after it is a real one.
+  const finger = (type, x) =>
+    page
+      .locator('#hello .page.left')
+      .dispatchEvent(type, { pointerId: 9, isPrimary: true, pointerType: 'touch', clientX: x, clientY: 400 });
+  await finger('pointerdown', 330);
+  for (const x of [300, 200, 60]) await finger('pointermove', x);
+  await finger('pointerup', 60);
+  await expect.poll(() => page.evaluate(() => history.state.place)).toBe(3);
+  await isStill(page);
+  await page.locator('.speaker .switch').tap();
+  await expect(page.locator('.speaker')).toBeChecked();
+  await context.close();
+});
+
+test('a click on a picture or its words stays on the page, and one on empty paper turns it', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  await start(page, '/#hello');
+  for (const thing of ['.photo img', '.photo figcaption', '.who', '.note', 'h1 img']) {
+    await page.locator(`#hello ${thing}`).click();
+    expect(await inTurn(page), thing).toBe(false);
+    expect((await seen(page))[0], thing).toBe('hello');
+  }
+  const { x, y, width } = await page.locator('#hello .page.right').boundingBox();
+  await page.mouse.click(x + width / 2, y + 12);
+  await expect.poll(() => seen(page)).toEqual(['postcard-earth', '#postcard-earth']);
+});
+
+/* ---- The opening, the layouts and the light ---- */
+
+const isOpening = (page) =>
+  page.waitForFunction(
+    () => 'opening' in document.documentElement.dataset && !('loading' in document.documentElement.dataset),
+  );
+
+test('a window that gets narrow in the opening still works', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  await page.goto('/');
+  await isOpening(page);
+  await page.setViewportSize({ width: 1000, height: 900 });
+  await expect(page.locator('#postcard-earth .page.left > .row')).toBeAttached(); // a narrow page holds its pictures too
+  expect(await page.evaluate(() => 'opening' in document.documentElement.dataset)).toBe(false);
+  await page.setViewportSize(WIDE);
+  await expect(page.locator('#postcard-earth .page.right > .row')).toBeAttached();
+  await press(page, 'ArrowRight');
+  expect(await openPage(page)).toBe('postcard-earth');
+});
+
+test('a click on a tab in the opening goes to its page', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  await page.goto('/');
+  await isOpening(page);
+  await page.mouse.click(...(await middleOf(page.locator('.stage > .tabs .lever > .long'))));
+  await expect.poll(() => openPage(page)).toBe('lever');
+});
+
+test('the opening waits for its cover, and an unknown address opens Hello', async ({ page }) => {
+  let giveCover;
+  const cover = new Promise((resolve) => (giveCover = resolve));
+  await page.route('**/book/cover-day.webp', async (route) => {
+    await cover;
+    await route.continue();
+  });
+  await page.setViewportSize(WIDE);
+  await page.goto('/', { waitUntil: 'commit' });
+  await page.waitForFunction(() => 'opening' in document.documentElement.dataset);
+  await page.waitForFunction(() => document.fonts.status === 'loaded' && performance.now() > 2500);
+  expect(await page.evaluate(() => 'loading' in document.documentElement.dataset)).toBe(true);
+  giveCover();
+  await isOpening(page);
+
+  await start(page, '/#hi');
+  await start(page, '/#no-such-page');
+  expect(await openPage(page)).toBe('hello');
+});
+
+test('two fast presses on the lamp give the first light back, and a click while the light changes counts', async ({
+  page,
+}) => {
+  await page.setViewportSize(WIDE);
+  await start(page, '/#hello');
+  const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
+  const lamp = await middleOf(page.locator('.lamp .switch'));
+  const tab = await middleOf(page.locator('.stage > .tabs .lever > .long'));
+  const isChanging = () =>
+    page.waitForFunction(() =>
+      document.getAnimations().some((a) => a.effect.pseudoElement?.startsWith('::view-transition')),
+    );
+
+  await page.mouse.click(...lamp);
+  await page.mouse.click(...lamp);
+  await page.waitForFunction(() => document.getAnimations().length === 0);
+  expect(await theme()).toBe('day');
+
+  await page.mouse.click(...lamp);
+  await isChanging();
+  await page.mouse.click(...tab);
+  await expect.poll(() => openPage(page)).toBe('lever');
+  expect(await theme()).toBe('night');
+});
+
+/* ---- When a file does not come ---- */
+
+test.describe('Hello shows, with its mail and links,', () => {
+  const showsHello = async (page) => {
+    await expect(page.locator('.stage')).toHaveCSS('opacity', '1');
+    await expect(page.locator('#hello .claim')).toBeVisible();
+    for (const name of ['alp@isik.no', 'GitHub', 'LinkedIn']) {
+      await page.locator('#hello').getByRole('link', { name, exact: true }).click({ trial: true });
+    }
+    await expect(page.locator('.tabs')).toBeHidden();
+  };
+
+  for (const file of ['album.js', 'sound.js']) {
+    test(`when ${file} does not load`, async ({ page }) => {
+      await page.route(`**/js/${file}`, (route) => route.abort());
+      await page.goto('/');
+      await showsHello(page);
+      await expect.poll(() => page.locator('#hello .big img').evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
+    });
+  }
+
+  test('when scripts are off', async ({ browser }) => {
+    const page = await browser.newPage({ javaScriptEnabled: false });
+    await page.goto('/');
+    await showsHello(page);
+    await page.close();
+  });
+});
+
+test('the cube looks busy while its code loads, and rests again when it does not come', async ({ page }) => {
+  let fail;
+  const failure = new Promise((resolve) => (fail = resolve));
+  await page.route('**/js/cube.js', async (route) => {
+    await failure;
+    await route.abort();
+  });
+  await page.setViewportSize(WIDE);
+  await start(page, '/#hello');
+  const cube = page.getByRole('button', { name: 'Pick up the puzzle cube' });
+  await cube.click();
+  await expect(cube).toHaveAttribute('aria-busy', 'true');
+  fail();
+  await expect(cube).not.toHaveAttribute('aria-busy');
+});
+
+test('a film that did not load starts with a click, and one that is stopped stays so in the other light', async ({
+  page,
+}) => {
+  let isDown = true;
+  await page.route('**/*.mp4', (route) => (isDown ? route.abort() : route.continue()));
+  await page.setViewportSize(WIDE);
+  await start(page, '/#chorelog');
+  const button = page.locator('#chorelog .pause');
+  const isRunning = () => page.evaluate(() => document.querySelector('#chorelog video')?.paused === false);
+  await expect(button).toHaveAccessibleName('Play the film');
+  isDown = false;
+  await button.click();
+  await expect(button).toHaveAccessibleName('Stop the film');
+  await expect.poll(isRunning).toBe(true);
+  await button.click();
+  await page.locator('.lamp').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'night');
+  await expect(button).toHaveAccessibleName('Play the film');
+  expect(await isRunning()).toBe(false);
+});
+
+/* ---- The keyboard ---- */
+
+for (const reducedMotion of ['no-preference', 'reduce']) {
+  test(`the keyboard focus stays in the book, motion: ${reducedMotion}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion });
+    await page.setViewportSize(WIDE);
+    await start(page, '/#about');
+    const next = page.getByRole('button', { name: 'Next page' });
+    await next.focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => openPage(page)).toBe('next');
+    await isStill(page);
+    await expect(next).toBeFocused();
+    await page.keyboard.press('Enter'); // the last page has no next one
+    await expect(page.locator('#end')).toBeFocused();
+  });
+}
+
+test('phone: Page Down reads a long page to its end before it turns', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await start(page, '/#postcard-earth');
+  const rest = () =>
+    page
+      .locator('#postcard-earth .page.left')
+      .evaluate((e) => Math.round(e.scrollHeight - e.clientHeight - e.scrollTop));
+  let before = await rest();
+  expect(before).toBeGreaterThan(100);
+  while (before > 1) {
+    await page.keyboard.press('PageDown');
+    expect(await openPage(page)).toBe('postcard-earth');
+    const now = await rest();
+    expect(now).toBeLessThan(before);
+    before = now;
+  }
+  await page.keyboard.press('PageDown');
+  await expect.poll(() => openPage(page)).toBe('postcard-earth-2');
+});

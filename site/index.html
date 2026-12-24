@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-no-script data-open="hello" data-boards="left right">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -76,13 +76,13 @@
           <div class="page right flyleaf"><p>Hi, I’m Alp.</p></div>
         </section>
         <section
-          class="spread hello"
+          class="spread hello is-open"
           id="hello"
           data-title="Alp Işık, full-stack web developer"
           tabindex="-1"
           aria-label="Alp Işık, full-stack web developer"
         >
-          <div class="page left">
+          <div class="page left is-here">
             <div class="hi">
               <figure class="print photo tilt-a">
                 <i></i><i></i><i></i><i></i
@@ -202,7 +202,7 @@
               Painted views of real cities as they are right now, with the true time, light, weather and season.
             </p>
             <p class="text">It’s also a clock. The light tells you what time it is there.</p>
-            <figure class="print wide view tilt-b">
+            <figure class="print view tilt-b">
               <i></i><i></i><i></i><i></i
               ><img
                 data-day="img/postcard-earth/ekeberg-day.webp"
@@ -237,14 +237,14 @@
                     <path class="go" d="M8 5l11 7-11 7z" />
                   </svg></button
               ></span>
-              <figcaption data-caption>a fjord in Reine</figcaption>
+              <figcaption data-caption>a painted fjord</figcaption>
             </figure>
             <div class="row" role="group" aria-label="Places">
               <button
                 type="button"
                 aria-pressed="true"
                 aria-label="Fjord"
-                data-name="a fjord in Reine"
+                data-name="a painted fjord"
                 data-day="img/postcard-earth/fjord-day.webp"
                 data-night="img/postcard-earth/fjord-night.webp"
                 data-film="postcard-earth/fjord"
@@ -396,7 +396,7 @@
                 type="button"
                 aria-pressed="false"
                 aria-label="Rain"
-                data-name="rain at six"
+                data-name="rain at seven"
                 data-day="img/postcard-earth/year-rain.webp"
                 data-night="img/postcard-earth/year-rain.webp"
                 data-alt="The same view in the rain, with the lamps on"
@@ -430,7 +430,7 @@
                 type="button"
                 aria-pressed="false"
                 aria-label="Night"
-                data-name="three at night"
+                data-name="eleven at night"
                 data-day="img/postcard-earth/year-night.webp"
                 data-night="img/postcard-earth/year-night.webp"
                 data-alt="The same view at night"
@@ -455,7 +455,14 @@
             <p class="typed">
               <b>Made with</b> plain JavaScript, WebGL&nbsp;2, Vite, Vitest and Playwright. No framework.
             </p>
-            <img class="sketch globe" src="img/sketches/globe.webp" alt="" width="218" height="327" decoding="sync" />
+            <img
+              class="sketch globe"
+              data-day="img/sketches/globe.webp"
+              alt=""
+              width="218"
+              height="327"
+              decoding="sync"
+            />
           </div>
         </section>
         <section
@@ -472,7 +479,7 @@
               A phone app for the chores at home. One tap logs a chore, you earn points, and everyone sees who did what.
             </p>
             <p class="text">I&nbsp;made it for my own household.</p>
-            <figure class="print wide view tilt-b">
+            <figure class="print view tilt-b">
               <i></i><i></i><i></i><i></i
               ><img
                 data-day="img/chorelog/race-day.webp"
@@ -490,8 +497,8 @@
                 <a class="slip first" href="https://github.com/alp-isik/chorelog">Read the code</a>
               </p>
               <img
-                class="sketch washing"
-                src="img/sketches/washing.webp"
+                class="sketch"
+                data-day="img/sketches/washing.webp"
                 alt=""
                 width="336"
                 height="237"
@@ -567,7 +574,7 @@
             <p class="typed">
               <b>Made with</b> React, Tailwind&nbsp;CSS, Node.js, Express, MySQL, Sequelize and Docker
             </p>
-            <img class="sketch dishes" src="img/sketches/dishes.webp" alt="" width="318" height="248" decoding="sync" />
+            <img class="sketch" data-day="img/sketches/dishes.webp" alt="" width="318" height="248" decoding="sync" />
           </div>
         </section>
         <section
@@ -601,7 +608,7 @@
                 <a class="slip first" data-live="lever" hidden>Open it live</a>
                 <a class="slip first" href="https://github.com/alp-isik/pull-the-lever">Read the code</a>
               </p>
-              <img class="sketch" src="img/sketches/tracks.webp" alt="" width="440" height="308" decoding="sync" />
+              <img class="sketch" data-day="img/sketches/tracks.webp" alt="" width="440" height="308" decoding="sync" />
             </div>
           </div>
           <div class="page right">
@@ -747,7 +754,14 @@
             <p class="typed">
               <b>Made with</b> React, Tailwind&nbsp;CSS, Express, Sequelize, SQLite and the Web Animations API
             </p>
-            <img class="sketch lever" src="img/sketches/lever.webp" alt="" width="298" height="291" decoding="sync" />
+            <img
+              class="sketch lever"
+              data-day="img/sketches/lever.webp"
+              alt=""
+              width="298"
+              height="291"
+              decoding="sync"
+            />
           </div>
         </section>
         <section class="spread about" id="about" data-title="About Alp Işık" tabindex="-1" aria-label="About Alp Işık">
@@ -755,7 +769,7 @@
             <figure class="print me tilt-b">
               <i></i><i></i><i></i><i></i
               ><img
-                src="img/about/alp-ekeberg.webp"
+                data-day="img/about/alp-ekeberg.webp"
                 alt="Alp Işık at Ekeberg, with Oslo behind him"
                 width="680"
                 height="650"
@@ -778,7 +792,7 @@
             <h3>How I got here</h3>
             <ol class="way">
               <li>
-                <img src="img/about/press-pass.webp" alt="" width="288" height="420" decoding="sync" />
+                <img data-day="img/about/press-pass.webp" alt="" width="332" height="464" decoding="sync" />
                 <div>
                   <h4>Journalism</h4>
                   <span class="date">2017 - 2021</span>
@@ -786,7 +800,7 @@
                 </div>
               </li>
               <li>
-                <img src="img/about/wings.webp" alt="" width="420" height="107" decoding="sync" />
+                <img data-day="img/about/wings.webp" alt="" width="464" height="151" decoding="sync" />
                 <div>
                   <h4>Cabin crew</h4>
                   <span class="date">2022</span>
@@ -794,14 +808,14 @@
                 </div>
               </li>
               <li>
-                <img src="img/about/mitten.webp" alt="" width="282" height="420" decoding="sync" />
+                <img data-day="img/about/mitten.webp" alt="" width="326" height="464" decoding="sync" />
                 <div>
                   <h4>Oslo</h4>
                   <p>A new country, and a new language to learn.</p>
                 </div>
               </li>
               <li>
-                <img src="img/about/paper-cup.webp" alt="" width="393" height="405" decoding="sync" />
+                <img data-day="img/about/paper-cup.webp" alt="" width="393" height="405" decoding="sync" />
                 <div>
                   <h4>Starbucks</h4>
                   <span class="date">since 2024</span>
@@ -809,7 +823,7 @@
                 </div>
               </li>
               <li>
-                <img src="img/about/student-card.webp" alt="" width="420" height="248" decoding="sync" />
+                <img data-day="img/about/student-card.webp" alt="" width="464" height="292" decoding="sync" />
                 <div>
                   <h4>Noroff</h4>
                   <span class="date">since 2025</span>
@@ -830,7 +844,7 @@
             <span class="flap left about is-pulled" aria-hidden="true"></span>
             <h3>What I work with</h3>
             <div class="kits">
-              <section class="kit chorelog">
+              <section class="kit">
                 <h4>Back end</h4>
                 <ul>
                   <li>Node.js</li>
@@ -842,7 +856,7 @@
                   <li>JWT</li>
                 </ul>
               </section>
-              <section class="kit earth">
+              <section class="kit">
                 <h4>Front end</h4>
                 <ul>
                   <li>React</li>
@@ -851,7 +865,7 @@
                   <li>Vite</li>
                 </ul>
               </section>
-              <section class="kit lever">
+              <section class="kit">
                 <h4>Tests</h4>
                 <ul>
                   <li>Jest</li>
@@ -860,7 +874,7 @@
                   <li>Playwright</li>
                 </ul>
               </section>
-              <section class="kit about">
+              <section class="kit">
                 <h4>Tools</h4>
                 <ul>
                   <li>Docker</li>
@@ -879,7 +893,7 @@
               <p>my first day as a developer</p>
             </figure>
             <p class="links"><a class="slip" href="mailto:alp@isik.no">alp@isik.no</a></p>
-            <img class="sketch laptop" src="img/sketches/laptop.webp" alt="" width="310" height="224" decoding="sync" />
+            <img class="sketch" data-day="img/sketches/laptop.webp" alt="" width="310" height="224" decoding="sync" />
           </div>
         </section>
         <section
@@ -1009,8 +1023,7 @@
         aria-label="Warm the latte up"
         style="--iw: 20.435; --ih: 20.413; --p: 2.717"
       >
-        <img data-day="img/desk/latte.webp" data-night="img/desk/latte-night.webp" alt="" /><i></i><i></i
-        ><i data-last></i>
+        <img data-day="img/desk/latte.webp" data-night="img/desk/latte-night.webp" alt="" /><i></i><i></i><i></i>
       </button>
     </div>
     <div class="glow" aria-hidden="true"></div>
@@ -1022,7 +1035,14 @@
         a.hidden = !address;
         if (address) a.href = address;
       }
+
+      // album.js or a part of it did not come: Hello shows, with its pictures and links.
+      function showAsItIs() {
+        const { dataset } = document.documentElement;
+        for (const img of document.querySelectorAll('#hello img[data-day]')) img.src = img.dataset[dataset.theme];
+        delete dataset.loading;
+      }
     </script>
-    <script type="module" src="js/album.js"></script>
+    <script type="module" src="js/album.js" onerror="showAsItIs()"></script>
   </body>
 </html>

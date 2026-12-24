@@ -6,11 +6,12 @@ What the album does on purpose, and why.
 
 - **The shut album is seen from right above.** Only a little of its thickness looks out at the open side, nothing at the foot.
 - **The shut album lies in the middle of the screen, with nothing next to it.** The book itself is the button. It slides over while its cover turns, so the open book is in the middle too.
-- **It opens by itself once per visit**, on the pages with the photo. A click, a key or a scroll ends the opening. With reduced motion, or an address of a page, it does not play.
+- **It opens by itself once per visit**, on the pages with the photo. A click, a key or a scroll ends the opening. With reduced motion, or an address of a page, it does not play. It also waits for the pictures of the cover: on a very slow line the album is open at once.
 - **"Hi, I'm Alp." is a real page of the book**, not only a part of the opening. Back always goes one page back, and the book shuts only after its first page.
 - **Fast presses count from the page that you go to**, not from the one that still loads. Else four presses move one page.
 - **The last words are a card on the back cover.** On a phone they are a page.
 - **Every page has a small number at its foot, and the number turns the page.** The corners of the paper lie flat. A phone shows no numbers: there a page is not half of a spread.
+- **A click turns the page only on empty paper**, next to the page numbers and the arrow keys. A drag from the outer edge turns it too. A click on a picture, a caption, a label or a text stays on the page: it should not take the visitor away.
 - **The picture comes first, then the buttons**, on every page of an app.
 - **The tabs stand at the side of the book**, and a far tab flips through all the pages on the way.
 
@@ -41,5 +42,6 @@ What the album does on purpose, and why.
 ## The code
 
 - **No framework and no build step.** It is one page, so plain files are the simplest thing that works.
+- **Without its script the page still shows Hello**, with the mail and the links. The rest needs the script, so it stays away.
 - **All pages are in one HTML file**, so a screen reader and a search engine find every word.
 - **The pictures of the book and the desk come from scripts.** Never edit one by hand: change the script or the painting, and run it again.

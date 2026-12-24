@@ -21,7 +21,7 @@ const box = document.querySelector('.spreads');
 const spreads = [...document.querySelectorAll('.spread')];
 const tabs = [...document.querySelectorAll('.tabs a')];
 const [stackLeft, stackRight] = ['left', 'right'].map((s) => [...document.querySelectorAll(`.stack.${s} i`)]);
-const HOME = '#hello'; // where an address without a # opens
+const HOME = spreads.findIndex((s) => s.id === 'hello'); // where an address without a page opens
 const onePage = matchMedia('(max-width: 1099px), (max-height: 599px)');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const systemNight = matchMedia('(prefers-color-scheme: dark)');
@@ -61,22 +61,21 @@ let running = null;
 
 const spreadOf = (place) => (onePage.matches ? pages[place].s : place);
 const placeOfSpread = (s) => (onePage.matches ? pages.findIndex((p) => p.s === s) : s);
-const placeOf = (hash) =>
-  placeOfSpread(
-    Math.max(
-      0,
-      spreads.findIndex((s) => '#' + s.id === (hash || HOME)),
-    ),
-  );
+const placeOf = (hash) => {
+  const s = spreads.findIndex((spread) => '#' + spread.id === hash);
+  return placeOfSpread(s < 0 ? HOME : s);
+};
 const lastPlace = () => (onePage.matches ? pages.length - 1 : LAST);
 
 /* ---- Pictures: a day and a night file each, loaded one after the other ---- */
 
 const isNight = () => root.dataset.theme === 'night';
+const fileOf = (img, atNight = isNight()) => (atNight && img.dataset.night) || img.dataset.day;
+// Done when the picture is ready to show. One that failed loads again.
 function setPicture(img) {
-  const src = (isNight() && img.dataset.night) || img.dataset.day;
-  if (img.getAttribute('src') === src) return Promise.resolve();
-  img.src = src;
+  const src = fileOf(img);
+  const hasFailed = img.complete && !img.naturalWidth;
+  if (img.getAttribute('src') !== src || hasFailed) img.src = src;
   return img.decode().catch(() => {});
 }
 // The other half of the day waits in the cache, so the light changes without a gap.
@@ -92,26 +91,23 @@ async function loadPictures() {
   const order = spreads.map((_, i) => i).sort((a, b) => Math.abs(a - s) - Math.abs(b - s));
   for (const i of order)
     for (const img of picturesOf(i)) {
-      while (root.dataset.turning) await new Promise((r) => setTimeout(r, 150)); // a page that moves has the computer for itself
+      // The first look has the network for itself, and a page that moves the computer.
+      while (root.dataset.loading || root.dataset.turning) await new Promise((r) => setTimeout(r, 150));
       if (mine === loading) await setPicture(img);
     }
-  if (mine === loading) await Promise.all(backgroundsOf(isNight() ? 'day' : 'night').map(warm));
+  if (mine === loading) await Promise.all(backgroundsOf(!isNight()).map(warm));
 }
-const backgroundsOf = (time) => [
-  ...[
-    'desk/oak',
-    ...[
-      'page-left',
-      'page-right',
-      'board-left',
-      'board-right',
-      ...(onePage.matches ? ['cover-tall', 'closed-tall'] : ['cover', 'closed', 'closed-back', 'back']),
-    ].map((name) => `book/${name}`),
-  ].map((name) => `img/${name}-${time}.webp`),
+
+// The backgrounds of album.css: the wood, the book and its tabs.
+const frontCover = () => (onePage.matches ? ['cover-tall', 'closed-tall'] : ['cover', 'closed']);
+const backCover = () => (onePage.matches ? [] : ['back', 'closed-back']);
+const tabSides = () => (onePage.matches ? ['-up'] : ['', '-left']);
+const backgroundsOf = (atNight, covers = [...frontCover(), ...backCover()], sides = tabSides()) => [
+  ...['desk/oak', ...['page-left', 'page-right', 'board-left', 'board-right', ...covers].map((n) => `book/${n}`)].map(
+    (name) => `img/${name}-${atNight ? 'night' : 'day'}.webp`,
+  ),
   ...['hello', 'earth', 'chorelog', 'lever', 'about'].flatMap((name) =>
-    ['', onePage.matches ? '-up' : '-left'].map(
-      (side) => `img/tabs/${name}${side}${time === 'night' ? '-night' : ''}.webp`,
-    ),
+    sides.map((side) => `img/tabs/${name}${side}${atNight ? '-night' : ''}.webp`),
   ),
 ];
 
@@ -150,7 +146,8 @@ function startFilm(box) {
   box.querySelector('img').after(video);
   film = { box, video };
   setPaused(box, false);
-  video.play().catch(() => film?.video === video && setPaused(box, true));
+  // A hidden tab stops it too: it goes on when the tab is back.
+  video.play().catch(() => film?.video === video && !document.hidden && setPaused(box, true));
 }
 
 const openFilmBox = () => {
@@ -158,12 +155,15 @@ const openFilmBox = () => {
   return place.querySelector('.film[data-film]');
 };
 
-// Quiet by itself for people who asked for less motion, and on a connection that saves data.
+// Quiet by itself for people who asked for less motion, and on a connection that saves data. A film that the
+// visitor stopped stays so in the other light.
 function wakeFilm() {
+  if (root.dataset.loading) return;
   const box = openFilmBox();
   if (!box) return stopFilm();
   if (film?.box === box && film.video.src.includes(`/${box.dataset.film}-${isNight() ? 'night' : 'day'}.`)) return;
-  if (calm.matches || navigator.connection?.saveData) {
+  const isStopped = box.classList.contains('is-paused') && !film?.video.error;
+  if (isStopped || calm.matches || navigator.connection?.saveData) {
     stopFilm();
     return setPaused(box, true);
   }
@@ -174,7 +174,7 @@ document.addEventListener('click', (e) => {
   const button = e.target.closest('.pause');
   if (!button) return;
   const box = button.closest('.film');
-  if (film?.box !== box) return startFilm(box);
+  if (film?.box !== box || film.video.error) return startFilm(box);
   if (film.video.paused) film.video.play();
   else film.video.pause();
   setPaused(box, film.video.paused);
@@ -206,14 +206,18 @@ function setTheme(theme) {
   wakeFilm();
 }
 
+let wanted = root.dataset.theme; // the last choice, also while its pictures still load
+let light = null; // the soft change that runs now
+
 async function changeTheme(theme) {
+  wanted = theme;
   finish();
-  const name = theme === 'night' ? 'night' : 'day';
-  const shown = picturesOf(spreadOf(here)).map((img) => warm(img.dataset[name]));
+  const shown = picturesOf(spreadOf(here)).map((img) => warm(fileOf(img, theme === 'night')));
   await Promise.race([Promise.all(shown), new Promise((r) => setTimeout(r, 400))]);
+  if (theme !== wanted) return; // somebody pressed again
   if (calm.matches || !document.startViewTransition || document.hidden) return setTheme(theme);
   // The whole desk goes softly from one light to the other.
-  document.startViewTransition(async () => {
+  light = document.startViewTransition(async () => {
     const list = picturesOf(spreadOf(here));
     setTheme(theme);
     await Promise.race([
@@ -223,8 +227,17 @@ async function changeTheme(theme) {
   });
 }
 
+// While the light changes, the browser gives each click to the root: end the change, and give the click to what lies there.
+document.addEventListener('click', async (e) => {
+  if (e.target !== root || !light) return;
+  light.skipTransition();
+  await light.finished;
+  light = null;
+  document.elementFromPoint(e.clientX, e.clientY)?.dispatchEvent(new MouseEvent('click', e));
+});
+
 function pickTheme() {
-  const theme = isNight() ? 'day' : 'night';
+  const theme = wanted === 'night' ? 'day' : 'night';
   try {
     localStorage.setItem('album-theme', theme);
   } catch {
@@ -596,21 +609,29 @@ function turnPages(from, to, opening) {
 
 /* ---- Going somewhere ---- */
 
-// A drag that is let go too early goes back: isBack.
-function finish(isBack = false) {
-  if (!running) return;
-  const { list, nodes, from, to } = running;
+// Takes the moving pages away, and tells which turn it was.
+function clearTurn() {
+  const turn = running;
+  if (!turn) return null;
   running = null;
-  nodes.forEach((n) => n.remove());
-  list.forEach((a) => a.cancel());
+  turn.nodes.forEach((n) => n.remove());
+  turn.list.forEach((a) => a.cancel());
   delete root.dataset.turning;
   delete root.dataset.opening;
-  show(isBack ? from : to);
+  return turn;
 }
 
-function begin(from, to) {
+function finish() {
+  const turn = clearTurn();
+  if (turn) show(turn.end);
+}
+
+// `end` is where the book lies after the turn. A page in the hand goes back to `from` until it is let go.
+function begin(from, to, end = to) {
   root.dataset.turning = 'yes';
-  return { ...(onePage.matches ? turnPages : turnSpreads)(from, to), from, to };
+  const turn = { ...(onePage.matches ? turnPages : turnSpreads)(from, to), from, to, end };
+  aim = end;
+  return turn;
 }
 
 async function goTo(place) {
@@ -619,7 +640,7 @@ async function goTo(place) {
   if (place === here) return;
   const ready = Promise.all(picturesOf(spreadOf(place)).map(setPicture));
   await Promise.race([ready, new Promise((r) => setTimeout(r, 120))]);
-  if (running || aim !== place) return; // somebody turned on in the meantime
+  if (running || aim !== place || here === place) return; // somebody turned on, or the layout changed, in the meantime
   const from = here;
   if (calm.matches) return show(place);
   playSound(Math.abs(place - from) > 2 ? 'riffle' : 'page');
@@ -651,9 +672,13 @@ addEventListener('popstate', (e) => {
 
 // The link may be on a page that is closed now: the keyboard goes on from the new page.
 function keepFocus(click) {
-  if (click.detail === 0 && document.activeElement === document.body)
-    spreads[spreadOf(here)].focus({ preventScroll: true });
+  const { activeElement } = document;
+  const isLost = activeElement === document.body || !activeElement.checkVisibility({ visibilityProperty: true });
+  if (click.detail === 0 && isLost) spreads[spreadOf(here)].focus({ preventScroll: true });
 }
+
+// Everything that lies on the paper. A click on it does not turn the page.
+const ON_PAPER = 'a, button, img, figure, address, h1, h2, h3, h4, p, .tags li, .kit li, .date, .card-note';
 
 document.addEventListener('click', (e) => {
   const link = e.target.closest('a[href^="#"]');
@@ -665,10 +690,20 @@ document.addEventListener('click', (e) => {
   }
   const turn = e.target.closest('[data-turn]');
   if (turn) return void visit(aim + Number(turn.dataset.turn)).then(() => keepFocus(e));
-  // An empty spot of the book turns the page on that side, as a finger would.
-  if (!e.target.closest('.stage') || onePage.matches || e.target.closest('a, button') || String(getSelection())) return;
+  // Empty paper turns the page on that side, as a finger would.
+  if (!e.target.closest('.stage') || onePage.matches || e.target.closest(ON_PAPER) || String(getSelection())) return;
   visit(aim + (e.clientX > innerWidth / 2 ? 1 : -1));
 });
+
+// On a phone a page can be longer than the screen: Page Down and Page Up go through it before they turn.
+function scrollPage(way) {
+  if (!onePage.matches || running) return false;
+  const { node } = pages[here];
+  const rest = way > 0 ? node.scrollHeight - node.clientHeight - node.scrollTop : node.scrollTop;
+  if (rest < 2) return false;
+  node.scrollBy({ top: way * node.clientHeight * 0.9, behavior: calm.matches ? 'instant' : 'smooth' });
+  return true;
+}
 
 addEventListener('keydown', (e) => {
   if (e.altKey || e.ctrlKey || e.metaKey || document.querySelector('dialog[open]')) return;
@@ -683,6 +718,8 @@ addEventListener('keydown', (e) => {
   ];
   if (to === undefined) return;
   e.preventDefault();
+  const way = { PageDown: 1, PageUp: -1 }[e.key];
+  if (way && scrollPage(way)) return;
   visit(to);
 });
 
@@ -719,7 +756,10 @@ function letGo(goesOn) {
   const { turn } = grip;
   grip = null;
   if (running !== turn) return;
-  if (goesOn) remember(turn.to);
+  if (goesOn) {
+    aim = turn.end = turn.to;
+    remember(turn.to);
+  }
   turn.list.forEach((a) => {
     a.playbackRate = goesOn ? 1 : -1.4;
     a.play();
@@ -727,11 +767,11 @@ function letGo(goesOn) {
   if (goesOn) playSound('page');
   Promise.all(turn.list.map((a) => a.finished))
     .catch(() => {})
-    .then(() => running === turn && finish(!goesOn));
+    .then(() => running === turn && finish());
 }
 
+addEventListener('pointerdown', () => (justDragged = false), true);
 stage.addEventListener('pointerdown', (e) => {
-  justDragged = false;
   const isMouse = e.pointerType === 'mouse';
   if (!e.isPrimary || e.button > 0 || grip || calm.matches || (isMouse && (onePage.matches || !isEdge(e)))) return;
   grip = {
@@ -754,11 +794,12 @@ addEventListener('pointermove', (e) => {
     const to = here + (dx < 0 ? 1 : -1);
     if (to < 0 || to > lastPlace()) return void (grip = null);
     picturesOf(spreadOf(to)).forEach(setPicture);
-    running = grip.turn = begin(here, to);
+    running = grip.turn = begin(here, to, here);
     grip.turn.list.forEach((a) => a.pause());
     justDragged = true;
     getSelection()?.removeAllRanges();
   }
+  if (running !== grip.turn) return void (grip = null); // a key or the lamp ended this turn
   const time = progressAt(e) * TURN;
   grip.turn.list.forEach((a) => (a.currentTime = time));
   grip.speed = (e.clientX - grip.lastX) / Math.max(1, e.timeStamp - grip.lastTime);
@@ -780,7 +821,7 @@ stage.addEventListener('dragstart', (e) => e.preventDefault());
 document.addEventListener(
   'click',
   (e) => {
-    if (!justDragged) return;
+    if (!justDragged || e.detail === 0) return; // 0: from the keyboard
     justDragged = false;
     e.stopImmediatePropagation();
     e.preventDefault();
@@ -788,15 +829,13 @@ document.addEventListener(
   true,
 );
 
-// The other layout counts pages instead of spreads: stay at the same spot of the book.
+// The other layout counts pages instead of spreads: stay at the page of the address.
 onePage.addEventListener('change', () => {
-  running?.nodes.forEach((n) => n.remove());
-  running?.list.forEach((a) => a.cancel());
-  running = grip = null;
-  delete root.dataset.turning;
+  clearTurn();
+  grip = null;
   stopFilm();
   placeHalves();
-  show(placeOf('#' + root.dataset.open));
+  show(placeOf(location.hash));
   loadPictures();
 });
 
@@ -851,8 +890,13 @@ touch('.latte', 'steams');
 // The puzzle cube opens large, and can be solved. Its code and its look come with the first click, not before.
 const cube = document.querySelector('.cube');
 cube.addEventListener('click', async (e) => {
-  const { openCube } = await import('./cube.js');
-  openCube(cube, { withKeys: e.detail === 0 });
+  cube.ariaBusy = 'true';
+  try {
+    const { openCube } = await import('./cube.js');
+    await openCube(cube, { withKeys: e.detail === 0 });
+  } finally {
+    cube.ariaBusy = null;
+  }
 });
 
 /* ---- The speaker is the sound switch. It starts off, and the choice is not saved: a page that makes a sound by itself is rude ---- */
@@ -905,7 +949,7 @@ function wasOpened() {
 function prepareOpening() {
   root.dataset.turning = root.dataset.opening = 'yes';
   const turn = onePage.matches ? turnPages : turnSpreads;
-  running = { ...turn(0, here, OPENING), from: here, to: here };
+  running = { ...turn(0, here, OPENING), end: here };
   running.list.forEach((a) => a.pause());
   return running;
 }
@@ -918,11 +962,14 @@ async function playOpening(mine) {
 }
 
 // The first click, key or scroll only ends the opening, but a link still does its work, and Tab still moves on.
+// The book jumps to its place then, so the click lands beside a link that was pressed: `pressed` still gets it.
 let endedBy = null;
+let pressed = null;
 function endOpening(e) {
   if (!root.dataset.opening) return;
   finish();
   endedBy = e.type;
+  pressed = e.target.closest('a, button');
   if (e.type === 'keydown' && e.key !== 'Tab') {
     e.preventDefault();
     e.stopImmediatePropagation();
@@ -936,25 +983,38 @@ addEventListener(
   (e) => {
     const isEnd = endedBy === 'pointerdown';
     endedBy = null;
-    if (isEnd && !e.target.closest('a, button')) e.stopImmediatePropagation();
+    if (!isEnd || pressed?.contains(e.target)) return;
+    e.stopImmediatePropagation();
+    pressed?.click();
   },
   true,
 );
 
 const opensItself = !location.hash && !calm.matches && !wasOpened();
+delete root.dataset.noScript;
 show(placeOf(location.hash));
 history.replaceState({ place: here, one: onePage.matches }, '');
 const opening = opensItself && prepareOpening();
 setTheme(root.dataset.theme);
 
-// All that the first look needs, or two seconds: then it shows at once, and nothing pops in later.
+// The first look waits for all that it shows, so nothing pops in later. The rest of the book loads after it.
+// On a very slow line it shows what is there, and the album is open at once: a cover without its cloth would look broken.
+const LONGEST_WAIT = 4000; // ms since the visit began
+const spread = spreadOf(here);
+const covers = [...(opening || spread === 0 ? frontCover() : []), ...(spread === LAST ? backCover() : [])];
+const sides = tabSides().filter((side) => side !== '-left' || document.querySelector('.tabs .is-left'));
 const firstLook = [
   document.fonts.ready,
-  ...[...picturesOf(spreadOf(here)), ...deskPictures].map(setPicture),
-  ...backgroundsOf(isNight() ? 'night' : 'day').map(warm),
-  ...[...document.querySelectorAll('.sketch')].map((img) => img.decode().catch(() => {})),
+  ...[...picturesOf(spread), ...deskPictures].map(setPicture),
+  ...backgroundsOf(isNight(), covers, sides).map(warm),
+  ...[...spreads[spread].querySelectorAll('img:not([data-day])')].map((img) => img.decode().catch(() => {})),
 ];
-Promise.race([Promise.all(firstLook), new Promise((r) => setTimeout(r, 2000))]).then(() => {
+Promise.race([
+  Promise.all(firstLook).then(() => true),
+  new Promise((r) => setTimeout(() => r(false), LONGEST_WAIT - performance.now())),
+]).then((isReady) => {
   delete root.dataset.loading;
-  if (opening) requestAnimationFrame(() => playOpening(opening));
+  if (opening && !isReady && running === opening) finish();
+  if (opening && isReady) requestAnimationFrame(() => playOpening(opening));
+  wakeFilm();
 });
