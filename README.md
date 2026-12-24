@@ -36,7 +36,7 @@ Then open http://127.0.0.1:5320/.
 | `scripts/films/`    | Films the real apps for the prints                                                                  |
 | `tests/`            | Goes through the album in Chrome, and solves the cube                                               |
 | `docs/`             | [Decisions](docs/decisions.md) and [the words](docs/words.md)                                       |
-| `devlog/`           | [What happened, session by session](devlog/README.md)                                               |
+| `devlog/`           | [How the site grew](devlog/README.md)                                                               |
 
 ## Check it
 
