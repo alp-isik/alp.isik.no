@@ -666,3 +666,25 @@ test('phone: Page Down reads a long page to its end before it turns', async ({ p
   await page.keyboard.press('PageDown');
   await expect.poll(() => openPage(page)).toBe('postcard-earth-2');
 });
+
+test('on a phone a tap turns the page, on a picture too, and a link stays a link', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await start(page, '/#hello');
+  await expect(page.locator('#hello .hint')).toBeVisible();
+
+  await page.locator('.who').tap();
+  await expect(page.getByRole('heading', { name: 'My projects' })).toBeVisible();
+  await isStill(page);
+  await page.getByRole('link', { name: 'Pull the Lever', exact: true }).last().tap();
+  await expect(page).toHaveURL(/#lever$/);
+  await isStill(page);
+
+  const picture = page.locator('#lever .page.is-here img').first();
+  await picture.tap();
+  await expect(page).toHaveURL(/#lever-2$/);
+  await isStill(page);
+  await page.touchscreen.tap(20, 700);
+  await expect(page).toHaveURL(/#lever$/);
+  await context.close();
+});

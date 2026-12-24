@@ -10,6 +10,8 @@ One short entry for each work session, the newest first.
 - A click on a picture or on text does not turn the page any more. Empty paper, the edges, the page numbers and the arrow keys do.
 - The CV is on the postcard and on the back cover.
 - A phone loads no desk things, and all five small prints of a row fit on a narrow one.
+- A tap turns the page on a phone. The arrow buttons and the wood bar under the page are gone, so the page is taller. A small phone has the same proportions as a large one.
+- The page numbers on a wide screen are brighter.
 
 ![The open album on the desk](../docs/album.webp)
 

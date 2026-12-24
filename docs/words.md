@@ -122,6 +122,10 @@ Hello, Postcard Earth, ChoreLog, Pull the Lever, About me. On a phone: Hello, Ea
 | Buttons: Mix, Reset                                                                                 |                     |
 | Only for a screen reader: The cube is mixed. Each side has one color.                               |                     |
 
+## Only on a phone
+
+Under the postcard on the first page: tap the page to turn it.
+
 ## Names for a screen reader
 
 The things on the desk: Night, Sound, Push the toy tram, Pick up the puzzle cube, Warm the latte up. The book: Page back, Next page, Stop the film, Play the film. The cube: Puzzle cube, The cube, Close.

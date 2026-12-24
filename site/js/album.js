@@ -683,7 +683,7 @@ function keepFocus(click) {
   if (click.detail === 0 && isLost) spreads[spreadOf(here)].focus({ preventScroll: true });
 }
 
-// Everything that lies on the paper. A click on it does not turn the page.
+// Everything that lies on the paper. On a desktop a click on it does not turn the page.
 const ON_PAPER = 'a, button, img, figure, address, h1, h2, h3, h4, p, .tags li, .kit li, .date, .card-note';
 
 document.addEventListener('click', (e) => {
@@ -696,9 +696,15 @@ document.addEventListener('click', (e) => {
   }
   const turn = e.target.closest('[data-turn]');
   if (turn) return void visit(aim + Number(turn.dataset.turn)).then(() => keepFocus(e));
+  if (!e.target.closest('.stage') || String(getSelection())) return;
+  // On a phone a tap turns the page, also on a picture: there is hardly any empty paper. Most of the page goes on, its left side goes back.
+  if (onePage.matches) {
+    const { left, width } = stage.getBoundingClientRect();
+    if (!isZoomed() && !e.target.closest('a, button, .tabs')) visit(aim + (e.clientX > left + width * 0.3 ? 1 : -1));
+    return;
+  }
   // Empty paper turns the page on that side, as a finger would.
-  if (!e.target.closest('.stage') || onePage.matches || e.target.closest(ON_PAPER) || String(getSelection())) return;
-  visit(aim + (e.clientX > innerWidth / 2 ? 1 : -1));
+  if (!e.target.closest(ON_PAPER)) visit(aim + (e.clientX > innerWidth / 2 ? 1 : -1));
 });
 
 // On a phone a page can be longer than the screen: Page Down and Page Up go through it before they turn.
