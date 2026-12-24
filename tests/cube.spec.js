@@ -281,8 +281,7 @@ test('a key right after the click or an arrow does not stop the look halfway', a
   await openCube(page);
   await page.keyboard.press('Escape');
   await expect(box(page)).toBeHidden();
-  await cubeOnDesk(page).click();
-  await expect(box(page)).toHaveClass(/is-up/);
+  await openAgain(page);
   await page.keyboard.press('r');
   await shows(page, play(atFirst(), 'R'));
   for (const key of ['ArrowRight', 'u', 'ArrowLeft']) await page.keyboard.press(key);

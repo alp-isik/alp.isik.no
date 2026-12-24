@@ -190,8 +190,7 @@ document.addEventListener('visibilitychange', () => {
 const lamp = document.querySelector('.lamp');
 const deskPictures = [...document.querySelectorAll('.desk img[data-day]')];
 // Only the things that this layout shows: a phone has no desk.
-const loadDesk = () =>
-  Promise.all(deskPictures.filter((img) => img.getClientRects().length > 0).map((img) => setPicture(img)));
+const loadDesk = () => Promise.all(deskPictures.filter((img) => img.getClientRects().length).map(setPicture));
 addEventListener('resize', loadDesk);
 const readChoice = () => {
   try {
@@ -616,7 +615,7 @@ function turnPages(from, to, opening) {
 
 /* ---- Going somewhere ---- */
 
-// Takes the moving pages away, and tells which turn it was.
+// Takes the moving pages away. Gives the turn that ran.
 function clearTurn() {
   const turn = running;
   if (!turn) return null;
