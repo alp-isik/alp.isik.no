@@ -403,7 +403,7 @@ test.describe('Hello shows, with its mail and links,', () => {
   const showsHello = async (page) => {
     await expect(page.locator('.stage')).toHaveCSS('opacity', '1');
     await expect(page.locator('#hello .claim')).toBeVisible();
-    for (const name of ['alp@isik.no', 'GitHub', 'LinkedIn']) {
+    for (const name of ['alp@isik.no', 'GitHub', 'LinkedIn', 'CV']) {
       await page.locator('#hello').getByRole('link', { name, exact: true }).click({ trial: true });
     }
     await expect(page.locator('.tabs')).toBeHidden();

@@ -1476,7 +1476,7 @@ h1 > img {
   isolation: isolate;
   background: linear-gradient(#dcc296, #dcc296) 50% 50% / 96% 95% no-repeat; /* until the paper is there */
   display: grid;
-  grid-template: 1fr repeat(3, 2.2rem) / 38% 1fr;
+  grid-template: 1fr repeat(4, 1.65rem) / 38% 1fr;
   column-gap: 1.9rem;
   padding: 0.9rem 1.4rem 1rem 1.4rem;
 }
@@ -1526,7 +1526,8 @@ h1 > img {
   display: flex;
   align-items: center;
   border-bottom: 1px solid rgb(60 40 20 / 0.45);
-  font-size: 1.42rem;
+  font-size: 1.36rem;
+  line-height: 1;
   -webkit-text-stroke-width: 0.024em;
   text-decoration: none;
 }
@@ -2551,7 +2552,7 @@ button.thing:active > img:first-child {
     margin: auto 0 0.2rem;
     padding: 0.8rem 1.2rem 0.8rem;
     column-gap: 1.6rem;
-    grid-template-rows: 1fr repeat(3, 2.75rem);
+    grid-template-rows: 1fr repeat(4, 2.75rem);
     aspect-ratio: auto;
     min-height: 12.6rem;
   }
@@ -2704,7 +2705,7 @@ button.thing:active > img:first-child {
   }
   .postcard {
     min-height: 11.2rem !important;
-    grid-template-rows: 1fr repeat(3, 2.75rem) !important;
+    grid-template-rows: 1fr repeat(4, 2.4rem) !important;
   }
   .stamp {
     height: 2.7rem !important;

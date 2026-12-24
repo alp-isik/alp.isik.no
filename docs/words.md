@@ -36,7 +36,7 @@ Hello, Postcard Earth, ChoreLog, Pull the Lever, About me. On a phone: Hello, Ea
 | Under the photo: Ekeberg, Oslo                                                                                     | the photo           |
 | I build full-stack web apps.                                                                                       | profile             |
 | I'm in year 2 of back-end development at Noroff in Oslo, and I'm looking for a position as a full-stack developer. |                     |
-| Card: Write me a line! alp@isik.no, GitHub, LinkedIn                                                               |                     |
+| Card: Write me a line! alp@isik.no, GitHub, LinkedIn, CV                                                           |                     |
 | Above the three prints: My projects                                                                                |                     |
 | Postcard Earth: The world right now, painted. Live, Code                                                           | README              |
 | ChoreLog: Chores at home, in one tap. Code                                                                         | README              |
@@ -106,10 +106,10 @@ Hello, Postcard Earth, ChoreLog, Pull the Lever, About me. On a phone: Hello, Ea
 
 ## The back cover
 
-| Words                                                          | Where it comes from |
-| -------------------------------------------------------------- | ------------------- |
-| That was the album. Say hi!                                    |                     |
-| Buttons: alp@isik.no, GitHub, LinkedIn, Back to the first page |                     |
+| Words                                                              | Where it comes from |
+| ------------------------------------------------------------------ | ------------------- |
+| That was the album. Say hi!                                        |                     |
+| Buttons: alp@isik.no, GitHub, LinkedIn, CV, Back to the first page |                     |
 
 ## The puzzle cube
 
