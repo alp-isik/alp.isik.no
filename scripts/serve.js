@@ -19,16 +19,15 @@ const TYPES = {
 
 // The file of an address, or nothing when it is not a file in `site`.
 function findFile(url) {
-  let path;
   try {
-    path = join(SITE, decodeURIComponent(url.split('?')[0]));
+    let path = join(SITE, decodeURIComponent(url.split('?')[0]));
+    if (path.endsWith(sep)) path = join(path, 'index.html');
+    if (!path.startsWith(SITE + sep)) return null;
+    const info = statSync(path, { throwIfNoEntry: false });
+    return info?.isFile() ? { path, size: info.size } : null;
   } catch {
-    return null; // a broken % code
+    return null; // a broken % code, or a name that no file can have, such as %00
   }
-  if (path.endsWith(sep)) path = join(path, 'index.html');
-  if (!path.startsWith(SITE + sep)) return null;
-  const info = statSync(path, { throwIfNoEntry: false });
-  return info?.isFile() ? { path, size: info.size } : null;
 }
 
 createServer((request, response) => {
@@ -39,7 +38,11 @@ createServer((request, response) => {
     return;
   }
 
-  const head = { 'Content-Type': TYPES[extname(file.path)], 'Cache-Control': 'no-cache', 'Accept-Ranges': 'bytes' };
+  const head = {
+    'Content-Type': TYPES[extname(file.path)] ?? 'application/octet-stream',
+    'Cache-Control': 'no-cache',
+    'Accept-Ranges': 'bytes',
+  };
 
   // Safari plays a film only from a server that can send a part of it.
   const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.range ?? '');
