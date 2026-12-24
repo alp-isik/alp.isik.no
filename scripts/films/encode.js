@@ -1,6 +1,7 @@
 // Turns a raw film into the small one of the page, and saves the first picture of it.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const RAW = fileURLToPath(new URL('../../raw/', import.meta.url));
@@ -9,7 +10,7 @@ const FILMS = fileURLToPath(new URL('../../site/films/', import.meta.url));
 export const ffmpeg = (...args) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...args]);
 
 function save(name, film, filter, { start = 0, crf }) {
-  mkdirSync(`${FILMS}${film}/..`, { recursive: true });
+  mkdirSync(dirname(`${FILMS}${film}.mp4`), { recursive: true });
   const small = ['-an', '-c:v', 'libx264', '-preset', 'slow', '-crf', String(crf), '-movflags', '+faststart'];
   ffmpeg('-i', `${RAW}${name}-raw.mp4`, '-filter_complex', filter, '-map', '[out]', ...small, `${FILMS}${film}.mp4`);
   ffmpeg('-ss', String(start), '-i', `${RAW}${name}-raw.mp4`, '-frames:v', '1', '-update', '1', `${RAW}${name}.png`);
