@@ -340,6 +340,20 @@ test('after Escape, also when it opens and closes fast, one Back goes to the pag
   await expect(box(page)).toBeHidden();
 });
 
+test('after a reload with the cube open, one Back goes to the page before', async ({ page }) => {
+  await page.goto('/#hello');
+  await page.waitForFunction(() => !('loading' in document.documentElement.dataset));
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('html')).toHaveAttribute('data-open', 'postcard-earth');
+  await cubeOnDesk(page).click();
+  await expect(box(page)).toHaveClass(/is-up/);
+  await page.reload();
+  await page.waitForFunction(() => !('loading' in document.documentElement.dataset));
+  await expect(box(page)).toBeHidden();
+  await page.goBack();
+  await expect(page.locator('html')).toHaveAttribute('data-open', 'hello');
+});
+
 test('Mix and Reset do nothing while it goes back to the desk', async ({ page }) => {
   await openCube(page);
   await page.evaluate(() => {

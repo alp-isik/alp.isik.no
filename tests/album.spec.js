@@ -539,7 +539,8 @@ test.describe('Hello shows, with its mail and links,', () => {
       await route.continue();
     });
     await page.goto('/', { waitUntil: 'commit' });
-    await expect(page.locator('.stage')).toHaveCSS('opacity', '1', { timeout: 10_000 });
+    await expect(page.locator('html')).toHaveAttribute('data-loading');
+    await expect(page.locator('html')).not.toHaveAttribute('data-loading', { timeout: 10_000 });
     await showsHello(page);
     give();
     await expect(page.locator('.tabs').first()).toBeVisible();
