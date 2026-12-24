@@ -681,7 +681,7 @@ test('on a phone a tap turns the page, on a picture too, and a link stays a link
   await expect(page).toHaveURL(/#lever$/);
   await isStill(page);
 
-  const picture = page.locator('#lever .page.is-here img').first();
+  const picture = page.locator('#lever .page.is-here .print img').first();
   await picture.tap();
   await expect(page).toHaveURL(/#lever-2$/);
   await isStill(page);

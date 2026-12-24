@@ -13,6 +13,7 @@ One short entry for each work session, the newest first.
 - A tap turns the page on a phone. The arrow buttons and the wood bar under the page are gone, so the page is taller. A small phone has the same proportions as a large one.
 - The page numbers on a wide screen are brighter.
 - Back closes the open puzzle cube and stays on the page.
+- The drawing of the tracks stands above the group picture of Pull the Lever, next to the two short lines.
 
 ![The open album on the desk](../docs/album.webp)
 
