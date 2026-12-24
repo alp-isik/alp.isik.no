@@ -337,6 +337,7 @@ function fly(time, placeAt, done) {
 
 function shut() {
   if (isClosing) return;
+  leaveStep();
   settle();
   flight?.finish();
   isClosing = true;
@@ -358,6 +359,7 @@ box.addEventListener('cancel', (e) => {
   shut();
 });
 box.addEventListener('close', () => {
+  leaveStep(); // Forward was pressed while it flew back
   settle();
   // A second Escape shuts the window at once, also in the middle of the flight.
   flight?.stop();
@@ -366,9 +368,30 @@ box.addEventListener('close', () => {
   canvas.style.transform = canvas.style.opacity = '';
   box.classList.remove('is-up');
   laying.then(() => box.open || button.classList.remove('is-away'));
-  // An upright tablet shows no cube on the desk: the open page gets the focus.
+  focusDesk();
+  leaving?.then(focusDesk); // that step gives the focus to the page of the address
+});
+// An upright tablet shows no cube on the desk: the open page gets the focus.
+function focusDesk() {
+  if (box.open) return;
   const place = button.checkVisibility() ? button : document.querySelector('.spread.is-open');
   place.focus({ preventScroll: true });
+}
+
+/* ---- The open cube is a step in the history of the browser, so Back closes it and Forward opens it again ---- */
+
+let leaving = null; // on the way back to the step of the page
+function leaveStep() {
+  if (!history.state?.cube || leaving) return;
+  leaving = new Promise((done) => {
+    addEventListener('popstate', () => setTimeout(done), { once: true }); // the browser moves the focus right after it
+    setTimeout(done, 500); // when another step came in between
+  }).then(() => (leaving = null));
+  history.back();
+}
+addEventListener('popstate', (e) => {
+  if (e.state?.cube) openCube(button, { withKeys: false });
+  else if (box.open) shut();
 });
 
 let style = null;
@@ -409,10 +432,12 @@ export async function openCube(from, { withKeys }) {
   button = from;
   style ??= loadStyle();
   await style;
+  await leaving;
   if (box.open) return;
   if (!box.isConnected) setUp();
   showHint(withKeys ? 'keys' : 'hand');
   look = ON_DESK;
+  if (!history.state?.cube) history.pushState({ ...history.state, cube: true }, '');
   box.showModal();
   button.classList.add('is-away');
   lookTo(IN_HAND, UP, soft);
