@@ -1,0 +1,76 @@
+<!doctype html>
+<!-- GitHub Pages shows this page for every address that does not exist, also in a folder: so all paths start with "/". -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="darkreader-lock" />
+    <meta name="robots" content="noindex" />
+    <title>Page not found, Alp Işık</title>
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <style>
+      @font-face {
+        font-family: 'Fraunces';
+        src: url(/fonts/fraunces-latin.woff2);
+        font-weight: 400 700;
+        font-display: swap;
+      }
+      :root {
+        color-scheme: light dark;
+        --table: url(/img/desk/oak-day.webp);
+        --wood: #b8833f;
+        --paper: #f8f4ec;
+        --ink: #2a2623;
+        --link: #1d4f7c;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --table: url(/img/desk/oak-night.webp);
+          --wood: #2a1b10;
+          --paper: #1f1a16;
+          --ink: #f2e4cd;
+          --link: #8db6d4;
+        }
+      }
+      body {
+        display: grid;
+        place-items: center;
+        min-height: 100dvh;
+        margin: 0;
+        background: var(--wood) var(--table) center / cover;
+        color: var(--ink);
+        font:
+          440 1.32rem / 1.5 'Fraunces',
+          serif;
+        font-variation-settings: 'SOFT' 100;
+      }
+      main {
+        box-sizing: border-box;
+        max-width: min(30rem, 100vw - 2rem);
+        padding: 2.5rem;
+        background: var(--paper);
+        box-shadow: 0.4rem 0.8rem 1.6rem rgb(0 0 0 / 0.45);
+      }
+      h1 {
+        margin: 0;
+        font-size: 2rem;
+        font-weight: 500;
+        line-height: 1.2;
+      }
+      a {
+        color: var(--link);
+      }
+      a:focus-visible {
+        outline: 3px solid;
+        outline-offset: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>This page is not in the album.</h1>
+      <p>The address may have a typing mistake.</p>
+      <a href="/">Open the album</a>
+    </main>
+  </body>
+</html>

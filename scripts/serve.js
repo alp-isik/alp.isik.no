@@ -13,6 +13,7 @@ const TYPES = {
   '.txt': 'text/plain; charset=utf-8',
   '.webp': 'image/webp',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
   '.mp4': 'video/mp4',
   '.pdf': 'application/pdf',
   '.woff2': 'font/woff2',

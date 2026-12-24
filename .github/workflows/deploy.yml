@@ -1,0 +1,50 @@
+# Puts the folder `site` on GitHub Pages, at https://alp.isik.no.
+# It runs on every push to main that changes the site, and by hand: the Actions tab, "Run workflow".
+# In Settings > Pages the source must be "GitHub Actions", and the custom domain is set there too.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+# Each job gets only the rights it needs.
+permissions:
+  contents: read
+
+# Only one deploy at a time. A new one stops the one before.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  # A separate job, so the upload is listed before the deploy looks for it.
+  deploy:
+    needs: upload
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

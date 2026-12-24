@@ -2,6 +2,11 @@
 
 One short entry for each work session, the newest first.
 
+## 2026-12-24: live at alp.isik.no
+
+- Every push to `main` that changes the site puts it on GitHub Pages.
+- A link to the site shows a picture of the open album, and a wrong address shows a page that leads back to it.
+
 ## 2026-12-24: a review of the whole site
 
 - About 35 bugs fixed, each with a check that showed it first. Most were two things at the same moment: a key during a page drag, a swipe during the opening, two presses on the lamp.

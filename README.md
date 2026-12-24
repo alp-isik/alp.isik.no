@@ -1,5 +1,7 @@
 # alp.isik.no
 
+**Live: [alp.isik.no](https://alp.isik.no)**
+
 My portfolio: a photo album on a desk. The album lies shut in the middle and opens by itself. You turn its pages to see my projects, and each page shows pictures and short films of the real app. The desk follows your system: daylight from a window, or a lamp at night.
 
 ![The open album on a desk, with a photo, a postcard and three projects](docs/album.webp)
@@ -46,6 +48,10 @@ npm test
 ```
 
 The tests use the Chrome on your computer.
+
+## Go live
+
+A push to `main` that changes `site/` puts it on GitHub Pages ([deploy.yml](.github/workflows/deploy.yml)). The picture for link previews, `site/share.jpg`, is the open album at 1200 x 630.
 
 ## Make the pictures again
 

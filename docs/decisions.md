@@ -45,5 +45,6 @@ What the album does on purpose, and why.
 
 - **No framework and no build step.** It is one page, so plain files are the simplest thing that works.
 - **Without its script the page still shows Hello**, with the mail and the links: also when the script breaks at its start or takes longer than 6 seconds. The rest needs the script, so it stays away.
+- **It is live on GitHub Pages.** The site is only files, so it needs no server of its own.
 - **All pages are in one HTML file**, so a screen reader and a search engine find every word.
 - **The pictures of the book and the desk come from scripts.** Never edit one by hand: change the script or the painting, and run it again.
