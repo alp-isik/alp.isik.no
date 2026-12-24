@@ -2,6 +2,17 @@
 
 One short entry for each work session, the newest first.
 
+## 2026-12-24: a review of the whole site
+
+- About 35 bugs fixed, each with a check that showed it first. Most were two things at the same moment: a key during a page drag, a swipe during the opening, two presses on the lamp.
+- When the script does not load, breaks or takes too long, the first page still shows with its links. Before, a visitor saw an empty desk.
+- The open pages and the photo load first. On a slow line the first page is there after 4 to 5 seconds, where the old one still showed a dark book.
+- A click on a picture or on text does not turn the page any more. Empty paper, the edges, the page numbers and the arrow keys do.
+- The CV is on the postcard and on the back cover.
+- A phone loads no desk things, and all five small prints of a row fit on a narrow one.
+
+![The open album on the desk](../docs/album.webp)
+
 ## 2026-12-24: page numbers, and flat paper
 
 - Every page has a small number at its foot, and a click on it turns the page. The lifted corners are gone.
