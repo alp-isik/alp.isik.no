@@ -2,6 +2,8 @@
 
 My portfolio: a photo album on a desk. The album lies shut in the middle and opens by itself. You turn its pages to see my projects, and each page shows pictures and short films of the real app. The desk follows your system: daylight from a window, or a lamp at night.
 
+![The open album on a desk, with a photo, a postcard and three projects](docs/album.webp)
+
 Plain HTML, CSS and JavaScript. There is no framework and no build step: the folder `site/` is the website.
 
 ## Run it
