@@ -169,6 +169,7 @@ export function makePainter(canvas) {
   const gl = canvas.getContext('webgl2', { antialias: true });
   if (!gl) return null;
   const program = compile(gl);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
   gl.useProgram(program);
   const block = buildBlock();
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());

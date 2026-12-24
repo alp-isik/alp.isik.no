@@ -54,6 +54,10 @@
   height: var(--side);
   border-radius: 2rem;
 }
+/* Without a graphics card some browsers paint a white square. Clipped and not hidden, so it keeps the keyboard focus */
+.is-blank canvas {
+  clip-path: circle(0);
+}
 .cube-box canvas:focus-visible {
   outline-offset: -5px;
 }

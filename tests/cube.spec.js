@@ -29,6 +29,11 @@ async function openCube(page, address = '/#hello') {
   await page.waitForTimeout(600); // it is up
 }
 
+async function openAgain(page) {
+  await cubeOnDesk(page).click();
+  await expect(box(page)).toHaveClass(/is-up/);
+}
+
 // The middle of a tile on the screen. side: the direction the tile looks to, place: where its piece is.
 async function spotOf(page, side, place, look = LOOK) {
   const canvas = await page.locator('.cube-box canvas').boundingBox();
@@ -233,44 +238,118 @@ test('it closes with Escape, the button and a click beside it, and stays as it w
   }
 });
 
+// The cube on the desk: the near row of its top, and under it the upper row of the front, as [red, green, blue].
+const tilesOnDesk = (page) =>
+  page.evaluate(async () => {
+    const button = document.querySelector('.cube');
+    const img = button.querySelector('img');
+    await img.decode();
+    const canvas = document.createElement('canvas');
+    [canvas.width, canvas.height] = [img.naturalWidth, img.naturalHeight];
+    const pen = canvas.getContext('2d');
+    pen.drawImage(img, 0, 0);
+    const [whole, cube] = [img, button].map((it) => it.getBoundingClientRect());
+    const scale = canvas.width / whole.width;
+    const pad = (canvas.width - cube.width * scale) / 2;
+    return [0.64, 0.805].map((down) =>
+      [1 / 6, 1 / 2, 5 / 6].map((across) => [
+        ...pen.getImageData(pad + across * cube.width * scale, pad + down * cube.height * scale, 1, 1).data.slice(0, 3),
+      ]),
+    );
+  });
+const isWhite = ([r, g, b]) => g > r * 0.7 && b > r * 0.45;
+const isBlue = ([r, , b]) => b > r * 1.3;
+async function isSolvedOnDesk(page) {
+  const [top, front] = await tilesOnDesk(page);
+  return top.every(isWhite) && front.every(isBlue);
+}
+
 test('on the desk it lies as the visitor left it, by day and by night', async ({ page }) => {
-  // The near row of the top, and under it the upper row of the front, as [red, green, blue].
-  const tiles = () =>
-    page.evaluate(async () => {
-      const button = document.querySelector('.cube');
-      const img = button.querySelector('img');
-      await img.decode();
-      const canvas = document.createElement('canvas');
-      [canvas.width, canvas.height] = [img.naturalWidth, img.naturalHeight];
-      const pen = canvas.getContext('2d');
-      pen.drawImage(img, 0, 0);
-      const [whole, cube] = [img, button].map((it) => it.getBoundingClientRect());
-      const scale = canvas.width / whole.width;
-      const pad = (canvas.width - cube.width * scale) / 2;
-      return [0.64, 0.805].map((down) =>
-        [1 / 6, 1 / 2, 5 / 6].map((across) => [
-          ...pen
-            .getImageData(pad + across * cube.width * scale, pad + down * cube.height * scale, 1, 1)
-            .data.slice(0, 3),
-        ]),
-      );
-    });
-  const isWhite = ([r, g, b]) => g > r * 0.7 && b > r * 0.45;
-  const isBlue = ([r, , b]) => b > r * 1.3;
-  const isSolvedOnDesk = async () => {
-    const [top, front] = await tiles();
-    return top.every(isWhite) && front.every(isBlue);
-  };
   await openCube(page);
-  expect(await isSolvedOnDesk()).toBe(false);
+  expect(await isSolvedOnDesk(page)).toBe(false);
   await page.getByRole('button', { name: 'Reset' }).click();
   await page.keyboard.press('Escape');
   await expect(box(page)).toBeHidden();
-  await expect.poll(isSolvedOnDesk).toBe(true);
-  const [[byDay]] = await tiles();
+  await expect.poll(() => isSolvedOnDesk(page)).toBe(true);
+  const [[byDay]] = await tilesOnDesk(page);
   await page.getByRole('switch', { name: 'Night' }).click();
-  await expect.poll(async () => (await tiles())[0][0][0]).toBeLessThan(byDay[0] * 0.7);
-  expect(await isSolvedOnDesk()).toBe(true);
+  await expect.poll(async () => (await tilesOnDesk(page))[0][0][0]).toBeLessThan(byDay[0] * 0.7);
+  expect(await isSolvedOnDesk(page)).toBe(true);
+});
+
+test('a key right after the click or an arrow does not stop the look halfway', async ({ page }) => {
+  await openCube(page);
+  await page.keyboard.press('Escape');
+  await expect(box(page)).toBeHidden();
+  await cubeOnDesk(page).click();
+  await expect(box(page)).toHaveClass(/is-up/);
+  await page.keyboard.press('r');
+  await shows(page, play(atFirst(), 'R'));
+  for (const key of ['ArrowRight', 'u', 'ArrowLeft']) await page.keyboard.press(key);
+  await shows(page, play(atFirst(), 'R U'));
+});
+
+test('a second Escape shuts it at once, and it stays open the next time', async ({ page }) => {
+  await openCube(page);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await expect(box(page)).toBeHidden();
+  await page.keyboard.press('Enter'); // the focus is on the cube on the desk
+  await expect(box(page)).toHaveClass(/is-up/);
+  await page.waitForFunction(() => !document.querySelector('.cube-box canvas').style.transform); // the flight is over
+  await expect(box(page)).toHaveClass(/is-up/);
+  await expect(box(page)).toBeVisible();
+  await shows(page, atFirst());
+});
+
+test('Mix and Reset do nothing while it goes back to the desk', async ({ page }) => {
+  await openCube(page);
+  await page.evaluate(() => {
+    for (const name of ['close', 'reset', 'mix']) document.querySelector(`[data-do=${name}]`).click();
+  });
+  await expect(box(page)).toBeHidden();
+  await openAgain(page);
+  await shows(page, atFirst());
+});
+
+test('a slow picture does not keep the desk empty, and never covers a newer one', async ({ page }) => {
+  await openCube(page);
+  // The first two pictures, for day and night, wait until the test lets them go.
+  await page.evaluate(() => {
+    const { toBlob } = HTMLCanvasElement.prototype;
+    const waiting = [];
+    HTMLCanvasElement.prototype.toBlob = function (done, ...how) {
+      if (waiting.length === 2) return toBlob.call(this, done, ...how);
+      waiting.push(() => new Promise((ready) => toBlob.call(this, (blob) => ready(done(blob)), ...how)));
+    };
+    window.letGo = () => Promise.all(waiting.map((make) => make()));
+  });
+  await page.keyboard.press('Escape');
+  await expect(box(page)).toBeHidden();
+  await expect(page.locator('.cube > img')).toBeVisible();
+  await openAgain(page);
+  await page.getByRole('button', { name: 'Reset' }).click();
+  await page.keyboard.press('Escape');
+  await expect(box(page)).toBeHidden();
+  await expect.poll(() => isSolvedOnDesk(page)).toBe(true);
+  await page.evaluate(() => window.letGo());
+  expect(await isSolvedOnDesk(page)).toBe(true);
+});
+
+test('a tablet that turns upright has no cube on its desk: it fades, and the page gets the focus', async ({ page }) => {
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await openCube(page);
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await expect(cubeOnDesk(page)).toBeHidden();
+  const onItsWay = await page.evaluate(async () => {
+    document.querySelector('[data-do=close]').click();
+    const { style } = document.querySelector('.cube-box canvas');
+    while (!style.opacity) await new Promise(requestAnimationFrame);
+    return style.transform;
+  });
+  expect(onItsWay).toBe('');
+  await expect(box(page)).toBeHidden();
+  await expect(page.locator('#hello')).toBeFocused();
 });
 
 test('a double click on the desk leaves it open', async ({ page }) => {
@@ -288,6 +367,12 @@ const numbers = () => {
   return () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 };
 
+// The key for a turn, such as R or R'.
+const nameOf = (move) =>
+  [...'UDLRFB']
+    .flatMap((l) => [l, `${l}'`])
+    .find((name) => Object.entries(turnOf(name)).every(([k, v]) => move[k] === v));
+
 test('a mix is solved by hand, turn by turn, and only then it says so', async ({ page }) => {
   await openCube(page);
   await page.evaluate((code) => (Math.random = new Function(`return (${code})()`)()), numbers.toString());
@@ -298,10 +383,6 @@ test('a mix is solved by hand, turn by turn, and only then it says so', async ({
   const moves = newMix(numbers());
   await shows(page, moves.reduce(turn, solved()));
 
-  const nameOf = (move) =>
-    [...'UDLRFB']
-      .flatMap((l) => [l, `${l}'`])
-      .find((name) => Object.entries(turnOf(name)).every(([k, v]) => move[k] === v));
   const hands = Object.fromEntries(DRAGS.map(([face, from, to, name]) => [name, [face, from, to]]));
   let byHand = 0;
   for (const move of moves.toReversed()) {
@@ -327,6 +408,37 @@ test('a mix is solved by hand, turn by turn, and only then it says so', async ({
   await page.keyboard.press('Shift+R');
   await page.waitForTimeout(400);
   await expect(page.getByRole('status')).not.toHaveText('You solved it.');
+});
+
+test('an arrow in the slow turn of a solved cube takes one step from there', async ({ page }) => {
+  // The matrix of the core is the look, and the core is the only thing drawn at this size.
+  await page.addInitScript(() => {
+    const { uniformMatrix3fv, uniform1f } = WebGL2RenderingContext.prototype;
+    let matrix;
+    WebGL2RenderingContext.prototype.uniformMatrix3fv = function (...given) {
+      matrix = given[2];
+      uniformMatrix3fv.apply(this, given);
+    };
+    WebGL2RenderingContext.prototype.uniform1f = function (where, size) {
+      if (size === 1.9)
+        window.seen = { yaw: (Math.atan2(matrix[2], matrix[0]) * 180) / Math.PI, time: performance.now() };
+      uniform1f.call(this, where, size);
+    };
+  });
+  await openCube(page);
+  await page.evaluate((code) => (Math.random = new Function(`return (${code})()`)()), numbers.toString());
+  await page.getByRole('button', { name: 'Reset' }).click();
+  await page.getByRole('button', { name: 'Mix' }).click();
+  for (const move of newMix(numbers()).toReversed()) {
+    const name = nameOf({ ...move, quarters: -move.quarters });
+    await page.keyboard.press(name.endsWith("'") ? `Shift+${name[0]}` : name[0].toLowerCase());
+  }
+  await expect(page.getByRole('status')).toHaveText('You solved it.');
+  await page.waitForFunction(() => window.seen.yaw > 30); // from -32, so it is on its way
+  await page.keyboard.press('ArrowRight');
+  await page.waitForFunction(() => performance.now() - window.seen.time > 300); // it lies still
+  const yaw = await page.evaluate(() => window.seen.yaw);
+  expect(yaw).toBeGreaterThan(55); // the whole turn and one step end at -2
 });
 
 test('with reduced motion it opens, turns and closes at once', async ({ page }) => {
@@ -363,15 +475,31 @@ test('a browser that cannot draw it says so', async ({ page }) => {
   await expect(box(page)).toBeHidden();
 });
 
-test('it comes back when the graphics card lost it', async ({ page }) => {
-  await openCube(page);
-  await page.locator('.cube-box canvas').evaluate(async (canvas) => {
-    const card = canvas.getContext('webgl2').getExtension('WEBGL_lose_context');
-    card.loseContext();
-    await new Promise((done) => setTimeout(done, 200));
-    card.restoreContext();
+test('a graphics card that refuses the drawing gives the same line', async ({ page }) => {
+  await page.addInitScript(() => {
+    const { shaderSource } = WebGL2RenderingContext.prototype;
+    WebGL2RenderingContext.prototype.shaderSource = function (shader, code) {
+      shaderSource.call(this, shader, code.replace('void main', 'void other'));
+    };
   });
+  await openCube(page);
+  await expect(page.getByText('This browser cannot draw the cube.')).toBeVisible();
+});
+
+test('without the graphics card it says so and shows no white square, and it comes back with the card', async ({
+  page,
+}) => {
+  await openCube(page);
+  await page.evaluate(() => {
+    window.card = document.querySelector('.cube-box canvas').getContext('webgl2').getExtension('WEBGL_lose_context');
+    window.card.loseContext();
+  });
+  await expect(page.getByText('This browser cannot draw the cube.')).toBeVisible();
+  const middle = `F ${[0, 0, 1]}`;
+  expect((await readTiles(page))[middle]).not.toBe('white');
+  await page.evaluate(() => window.card.restoreContext());
   await shows(page, atFirst());
+  await expect(page.getByText('This browser cannot draw the cube.')).toBeHidden();
 });
 
 test.describe('with a finger', () => {

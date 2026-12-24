@@ -20,6 +20,7 @@ function tilesOf(pieces) {
 }
 const FIRST_TILES = tilesOf(atFirst());
 
+let newest = 0; // counts the calls of layDown
 let first = null; // the two pictures that came with the page
 async function load(src) {
   const image = Object.assign(new Image(), { src });
@@ -58,15 +59,18 @@ function lay(picture, room, tiles) {
 
 // Puts the cube as it is now in the two pictures on the desk. Ready when it shows.
 export async function layDown(button, pieces) {
+  const mine = ++newest;
   const img = button.querySelector('img');
   first ??= { day: img.dataset.day, night: img.dataset.night };
   const style = getComputedStyle(button);
   const room = style.getPropertyValue('--p') / style.getPropertyValue('--iw');
   const tiles = tilesOf(pieces);
-  const old = [img.dataset.day, img.dataset.night];
   const [day, night] = await Promise.all(
     [first.day, first.night].map(async (src) => lay(await load(src), room, tiles)),
   );
+  // The cube was put down again in the meantime: that picture is the right one.
+  if (mine !== newest) return [day, night].forEach((src) => URL.revokeObjectURL(src));
+  const old = [img.dataset.day, img.dataset.night];
   // The switch for day and night reads the same two names.
   Object.assign(img.dataset, { day, night });
   img.src = img.dataset[document.documentElement.dataset.theme];

@@ -9,6 +9,7 @@ const TURN = 190; // one turn, in ms
 const MIX_TURN = 55;
 const UP = 460; // from the desk to the hand
 const DOWN = 300;
+const LONGEST_LAY = 600; // the desk never waits longer for its new picture
 const SPIN = 2600; // the slow turn of a solved cube
 const DRAG = 6; // fewer pixels than this is a click
 const STEP = 30; // degrees for an arrow key
@@ -115,10 +116,6 @@ function lookTo(goal, time, ease) {
     () => (lookGoal = null),
   );
 }
-function stopLook() {
-  lookMove?.stop();
-  lookGoal = null;
-}
 
 /* ---- Turning a layer ---- */
 
@@ -142,7 +139,8 @@ function settle() {
   if (grip?.layer) letGo(0);
   grip = null;
   while (turning) turnMove.finish();
-  stopLook();
+  if (lookGoal) lookMove.finish();
+  else lookMove?.stop(); // the slow turn of a solved cube stays where the hand caught it
 }
 
 function mix() {
@@ -166,6 +164,7 @@ function celebrate() {
   isMixed = false;
   line.textContent = news.textContent = 'You solved it.';
   lookTo({ yaw: look.yaw + 360, pitch: look.pitch }, SPIN, slow);
+  lookGoal = null; // an arrow goes on from where the cube is now
 }
 
 function showHint(name) {
@@ -267,6 +266,7 @@ box.addEventListener('pointercancel', release);
 
 const ACTIONS = { mix, reset, close: shut };
 box.addEventListener('click', (e) => {
+  if (isClosing) return;
   const pressed = e.target.closest('button');
   if (pressed) {
     if (pressed.dataset.do !== 'close') showHint(e.detail ? 'hand' : 'keys');
@@ -304,8 +304,18 @@ let flight = null;
 
 // Moves the canvas between the desk (0) and its own place (1).
 function fly(time, placeAt, done) {
+  const land = () => {
+    flight = null;
+    canvas.style.transform = '';
+    done?.();
+  };
   canvas.style.transform = '';
   const desk = button.getBoundingClientRect();
+  // An upright tablet shows no cube on the desk: it fades where it is.
+  if (!desk.width) {
+    flight = glide(time, (t) => (canvas.style.opacity = placeAt(t)), land);
+    return;
+  }
   const { left, top, width } = canvas.getBoundingClientRect();
   const edges = edgesOf(width, matrixOf(ON_DESK));
   const small = desk.width / (edges.right - edges.left);
@@ -321,11 +331,7 @@ function fly(time, placeAt, done) {
       button.classList.toggle('is-away', k > 0.08 || !isLaid);
       canvas.style.opacity = Math.min(1, k / 0.08);
     },
-    () => {
-      flight = null;
-      canvas.style.transform = '';
-      done?.();
-    },
+    land,
   );
 }
 
@@ -335,8 +341,8 @@ function shut() {
   flight?.finish();
   isClosing = true;
   isLaid = false;
-  // Without its picture (no network) or a graphics card, the desk keeps the cube it had.
-  laying = layDown(button, pieces)
+  // Without its picture (no network) or a graphics card, the desk keeps the cube it had. On a slow network it shows that one until the new one is there.
+  laying = Promise.race([layDown(button, pieces), new Promise((done) => setTimeout(done, LONGEST_LAY))])
     .catch(() => {})
     .then(() => (isLaid = true));
   box.classList.remove('is-up');
@@ -353,11 +359,16 @@ box.addEventListener('cancel', (e) => {
 });
 box.addEventListener('close', () => {
   settle();
+  // A second Escape shuts the window at once, also in the middle of the flight.
+  flight?.stop();
+  flight = null;
   isClosing = false;
-  canvas.style.opacity = '';
+  canvas.style.transform = canvas.style.opacity = '';
   box.classList.remove('is-up');
   laying.then(() => box.open || button.classList.remove('is-away'));
-  button.focus({ preventScroll: true });
+  // An upright tablet shows no cube on the desk: the open page gets the focus.
+  const place = button.checkVisibility() ? button : document.querySelector('.spread.is-open');
+  place.focus({ preventScroll: true });
 });
 
 let style = null;
@@ -374,15 +385,22 @@ function loadStyle() {
   });
 }
 
+function setPainter(painter) {
+  paint = painter;
+  box.classList.toggle('is-blank', !paint);
+  showHint('hand');
+  draw();
+}
+
 function setUp() {
   document.body.append(box);
-  paint = makePainter(canvas);
+  setPainter(makePainter(canvas));
   // The graphics card can lose everything, for example when a computer sleeps.
-  canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
-  canvas.addEventListener('webglcontextrestored', () => {
-    paint = makePainter(canvas);
-    draw();
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault(); // without this it never comes back
+    setPainter(null);
   });
+  canvas.addEventListener('webglcontextrestored', () => setPainter(makePainter(canvas)));
   new ResizeObserver(draw).observe(canvas);
   new MutationObserver(draw).observe(root, { attributeFilter: ['data-theme'] });
 }
