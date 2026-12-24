@@ -81,14 +81,27 @@ function tilesOf(pieces) {
     ),
   );
 }
-const shows = (page, pieces) => expect.poll(() => readTiles(page)).toEqual(tilesOf(pieces));
+const shows = (page, pieces, options) => expect.poll(() => readTiles(page), options).toEqual(tilesOf(pieces));
 const play = (pieces, names) => names.split(' ').reduce((now, name) => turn(now, turnOf(name)), pieces);
 
+// The speed of the hand counts, so each move carries its own time: 10 ms after the one before, also on a slow computer.
 async function drag(page, from, to, { steps = 6 } = {}) {
-  await page.mouse.move(from.x, from.y);
-  await page.mouse.down();
-  await page.mouse.move(to.x, to.y, { steps });
-  await page.mouse.up();
+  const chrome = await page.context().newCDPSession(page);
+  let timestamp = Date.now() / 1000;
+  const send = (type, k) =>
+    chrome.send('Input.dispatchMouseEvent', {
+      type,
+      x: from.x + (to.x - from.x) * k,
+      y: from.y + (to.y - from.y) * k,
+      timestamp: (timestamp += 0.01),
+      button: 'left',
+      buttons: type === 'mouseReleased' ? 0 : 1,
+      clickCount: type === 'mouseMoved' ? 0 : 1,
+    });
+  await send('mousePressed', 0);
+  for (let i = 1; i <= steps; i++) await send('mouseMoved', i / steps);
+  await send('mouseReleased', 1);
+  await chrome.detach();
 }
 
 test.beforeEach(({ page }) => page.setViewportSize(WIDE));
@@ -111,7 +124,12 @@ test('nothing of the cube loads before the click', async ({ page }) => {
 
 test('it opens as the cube on the desk, and gives no errors, also with the sound on', async ({ page }) => {
   const problems = [];
-  page.on('console', (m) => ['error', 'warning'].includes(m.type()) && problems.push(m.text()));
+  // Chrome without a graphics card notes that reading a picture back is slow: that is about the computer, not the page.
+  const isSlowNote = (text) => text.includes('GPU stall due to ReadPixels');
+  page.on(
+    'console',
+    (m) => ['error', 'warning'].includes(m.type()) && !isSlowNote(m.text()) && problems.push(m.text()),
+  );
   page.on('pageerror', (e) => problems.push(e.message));
   await openCube(page);
   await shows(page, atFirst());
@@ -147,6 +165,7 @@ const DRAGS = [
   ['R', [1, 1, -1], [1, 0, -1], 'B'],
 ];
 test('a drag on a tile turns its layer, on every side in sight and in both directions', async ({ page }) => {
+  test.slow(); // many turns: without a graphics card it takes half a minute
   await openCube(page);
   let pieces = atFirst();
   for (const [face, from, to, name] of DRAGS) {
@@ -426,6 +445,7 @@ const nameOf = (move) =>
     .find((name) => Object.entries(turnOf(name)).every(([k, v]) => move[k] === v));
 
 test('a mix is solved by hand, turn by turn, and only then it says so', async ({ page }) => {
+  test.slow(); // many turns: without a graphics card it takes half a minute
   await openCube(page);
   await page.evaluate((code) => (Math.random = new Function(`return (${code})()`)()), numbers.toString());
   await page.getByRole('button', { name: 'Reset' }).click();
@@ -433,7 +453,7 @@ test('a mix is solved by hand, turn by turn, and only then it says so', async ({
   await expect(page.getByRole('status')).not.toHaveText('You solved it.');
   await page.getByRole('button', { name: 'Mix' }).click();
   const moves = newMix(numbers());
-  await shows(page, moves.reduce(turn, solved()));
+  await shows(page, moves.reduce(turn, solved()), { timeout: 15_000 }); // without a graphics card each turn takes longer
 
   const hands = Object.fromEntries(DRAGS.map(([face, from, to, name]) => [name, [face, from, to]]));
   let byHand = 0;
@@ -567,8 +587,13 @@ test.describe('with a finger', () => {
       await spotOf(page, way, [-1, -1, 1]),
     ];
     const touch = await page.context().newCDPSession(page);
+    let timestamp = Date.now() / 1000;
     const send = (type, ...points) =>
-      touch.send('Input.dispatchTouchEvent', { type, touchPoints: points.map((p, id) => ({ ...p, id })) });
+      touch.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: points.map((p, id) => ({ ...p, id })),
+        timestamp: (timestamp += 0.01),
+      });
     await send('touchStart', a);
     await send('touchMove', { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
     await send('touchStart', { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, other);
