@@ -6,9 +6,9 @@ const STOPS = [
   [
     '2021 - 2022',
     'Cabin crew',
-    'Turkish Airlines. First the call center, then 100+ flights. I still know where the exits are.',
+    'First the call center of Turkish Airlines, then 100+ flights with SunExpress. I still know where the exits are.',
   ],
-  ['2023 - 2024', 'Learning Norwegian', 'A new country and a new language. I am at level B2 now.'],
+  ['2023 - 2024', 'Learning Norwegian', 'A new country and a new language. I speak it at level B2 now.'],
   [
     'since 2024',
     'Starbucks',
