@@ -1,0 +1,192 @@
+/* The colors, the type, the buttons and the foot of the page. The only color on the page is in the apps and the photo. */
+@font-face {
+  font-family: Jost;
+  font-weight: 200 500;
+  font-display: swap;
+  src: url('../fonts/jost-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: Jost;
+  font-weight: 200 500;
+  font-display: swap;
+  src: url('../fonts/jost-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  color-scheme: dark;
+  --paper: #0c0e11;
+  --paper-raised: #14181c;
+  --ink: #eef2f4;
+  --muted: #a3afb7;
+  --faint: #78838a; /* for words out of the light: 4.9:1 on the paper */
+  --line: #cfdae1;
+  --line-soft: rgb(207 218 225 / 30%);
+  --dot: rgb(190 212 225 / 30%);
+  --frame: rgb(190 212 225 / 17%);
+  --margin: clamp(16px, 2.2vw, 40px);
+  --calm: cubic-bezier(0.2, 0, 0, 1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    400 1.0625rem/1.5 Jost,
+    'Century Gothic',
+    sans-serif;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+
+.paper {
+  max-width: 1760px;
+  margin: 0 auto;
+  padding: var(--margin);
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+h2 {
+  font-size: 1.75rem;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.25em;
+  text-decoration-thickness: 1px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* Buttons and links that look like one */
+.button,
+.quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--line-soft);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.button.main {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 500;
+}
+
+.quiet {
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  color: var(--muted);
+}
+
+/* The icon of a button follows from where its link goes. One color, the color of the text. */
+.button:is([href^='mailto:'], [href$='.pdf'], [href*='//github.com/'], [href*='linkedin.com/'])::before {
+  content: '';
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-right: 10px;
+  background: currentcolor;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.button[href^='mailto:'] {
+  --icon: url('../icons/mail.svg');
+}
+
+.button[href$='.pdf'] {
+  --icon: url('../icons/cv.svg');
+}
+
+.button[href*='//github.com/'] {
+  --icon: url('../icons/github.svg');
+}
+
+.button[href*='linkedin.com/'] {
+  --icon: url('../icons/linkedin.svg');
+}
+
+/* A live app shows its own icon */
+.button[href$='/postcard-earth/']::before {
+  content: '';
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0 8px 0 -4px;
+  background: url('../icons/postcard-earth.png') center / contain no-repeat;
+}
+
+@media (hover: hover) {
+  .button:hover {
+    border-color: var(--line);
+  }
+  .button.main:hover {
+    background: #fff;
+  }
+  .quiet:hover {
+    color: var(--ink);
+  }
+}
+
+.button:active {
+  background: var(--paper-raised);
+}
+
+.button.main:active {
+  background: var(--line);
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  margin-top: 72px;
+  padding: 24px 0 16px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 1.75rem;
+}
+
+footer .button {
+  font-size: 1.0625rem;
+}

@@ -1,0 +1,362 @@
+/* The phone, the wires, the server and the table next to each other. On a phone they stand below each other. */
+@property --at {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.detail-paper.double-log {
+  display: grid;
+  grid-template-columns:
+    calc(9.5 * var(--unit)) calc(7.6 * var(--unit)) calc(9.5 * var(--unit)) calc(5.5 * var(--unit))
+    minmax(0, 1fr);
+  padding: calc(1.5 * var(--unit)) calc(var(--edge) * var(--unit)) calc(0.8 * var(--unit));
+}
+
+.station {
+  position: relative;
+  z-index: 2; /* a packet comes out from behind it */
+  display: flex;
+  flex-direction: column;
+  min-height: 300px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: #0e1114;
+}
+
+.station h5 {
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.station.phone {
+  border-radius: 20px;
+}
+
+.phone .chore {
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.phone .told {
+  color: var(--muted);
+}
+
+/* Room for two lines, so the button under them stays in its place */
+.phone .kept {
+  min-height: 3rem;
+  margin: auto 0 12px;
+  align-content: end;
+  color: var(--muted);
+}
+
+.double-log code,
+.double-log table,
+.packet {
+  font:
+    0.875rem/1.5 ui-monospace,
+    'Cascadia Mono',
+    Consolas,
+    monospace;
+}
+
+.phone code {
+  color: var(--ink);
+}
+
+.phone .button {
+  padding: 0 8px;
+}
+
+.phone [aria-disabled='true'] {
+  border-color: var(--line-soft);
+  background: var(--paper-raised);
+  color: var(--ink);
+  cursor: default;
+}
+
+/* The wires: one there and one back, each with an arrow at its end */
+.wires {
+  position: relative;
+}
+
+.wire {
+  position: absolute;
+  inset: 25% 0 auto;
+}
+
+.wire.answer {
+  inset: 62% 0 auto;
+}
+
+.wire-name {
+  position: absolute;
+  bottom: 18px;
+  left: 0;
+  width: 100%;
+  color: var(--muted);
+  text-align: center;
+}
+
+.track {
+  position: relative;
+  height: 1px;
+  background: var(--line);
+}
+
+.track::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  right: 0;
+  width: 9px;
+  height: 9px;
+  background: var(--line);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.answer .track::after {
+  right: auto;
+  left: 0;
+  transform: scaleX(-1);
+}
+
+/* A gap in the middle, with the two loose ends */
+[data-cut] .track {
+  background: linear-gradient(90deg, var(--line) calc(50% - 14px), transparent 0 calc(50% + 14px), var(--line) 0);
+}
+
+.track::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: calc(50% - 14px);
+  width: 28px;
+  height: 15px;
+  border: 1px solid var(--line);
+  border-width: 0 1px;
+  opacity: 0;
+}
+
+[data-cut] .track::before {
+  opacity: 1;
+}
+
+.packet {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: calc(var(--at) * 100%);
+  padding: 2px 8px;
+  background: var(--ink);
+  color: var(--paper);
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity 250ms ease-out;
+}
+
+.answer .packet {
+  left: calc((1 - var(--at)) * 100%);
+}
+
+.packet[data-shown] {
+  opacity: 1;
+  transition: none;
+}
+
+.cut {
+  position: absolute;
+  top: calc(62% + 20px);
+  left: 50%;
+  width: 142px;
+  padding: 0;
+  border-color: var(--line);
+  transform: translateX(-50%);
+}
+
+/* What the server does: the step that it is in lights up */
+.server ul {
+  display: grid;
+  flex: 1;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.server li {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 2px 8px;
+  border: 1px solid var(--line-soft);
+  background: #101418;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.server li.is-on {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 500;
+}
+
+/* From the server to the table */
+.link {
+  align-self: center;
+  height: 1px;
+  background: var(--line);
+}
+
+.double-log table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.double-log :is(th, td) {
+  height: 36px;
+  padding: 0 8px 0 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-weight: 400;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.double-log tr > :first-child {
+  padding-left: 8px;
+}
+
+.double-log th {
+  color: var(--muted);
+}
+
+.double-log tr.is-on {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.count-rows {
+  margin-top: auto;
+  padding-top: 12px;
+  color: var(--muted);
+}
+
+.count-rows b {
+  margin: 0 20px 0 4px;
+  color: var(--ink);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* One line that says what happens, with its room from the start */
+.story {
+  grid-column: 1 / -1;
+  justify-self: start;
+  min-height: 1.75rem;
+  margin-top: calc(0.8 * var(--unit));
+  background: var(--paper);
+  font-size: 1.125rem;
+}
+
+@media (max-width: 1199px) {
+  .double-log table {
+    font-size: 0.8125rem;
+  }
+}
+
+@media (max-width: 999px) {
+  .detail-paper.double-log {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+  .station {
+    min-height: 0;
+  }
+  .station.phone {
+    border-radius: 12px;
+  }
+  .phone .kept {
+    min-height: 1.5rem;
+    margin-top: 12px;
+  }
+  .server ul {
+    grid-template-columns: 1fr 1fr;
+  }
+  .server li:first-child {
+    grid-column: 1 / -1;
+  }
+  /* The wires go down: the log at the left, the answer up at the right */
+  .wires {
+    height: 150px;
+  }
+  .wire,
+  .wire.answer {
+    inset: 0 auto 0 6%;
+  }
+  .wire.answer {
+    left: 36%;
+  }
+  .track {
+    width: 1px;
+    height: 100%;
+  }
+  .wire-name {
+    top: 8px;
+    bottom: auto;
+    left: 10px;
+    width: max-content;
+  }
+  .track::after,
+  .answer .track::after {
+    top: auto;
+    right: auto;
+    bottom: 0;
+    left: -4px;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform: none;
+  }
+  .answer .track::after {
+    top: 0;
+    bottom: auto;
+    transform: scaleY(-1);
+  }
+  [data-cut] .track {
+    background: linear-gradient(var(--line) calc(50% - 14px), transparent 0 calc(50% + 14px), var(--line) 0);
+  }
+  .track::before {
+    top: calc(50% - 14px);
+    left: -7px;
+    width: 15px;
+    height: 28px;
+    border-width: 1px 0;
+  }
+  .packet {
+    top: calc(var(--at) * 100%);
+    left: 0;
+  }
+  .answer .packet {
+    top: calc((1 - var(--at)) * 100%);
+    left: 0;
+  }
+  .cut {
+    top: calc(50% - 22px);
+    left: calc(36% + 20px);
+    transform: none;
+  }
+  .link {
+    justify-self: center;
+    width: 1px;
+    height: 32px;
+  }
+  /* Next to the button: the end of the drawing is out of sight then */
+  .story {
+    order: -1;
+    min-height: 5.25rem;
+    margin-top: 0;
+    font-size: 1.0625rem;
+  }
+}

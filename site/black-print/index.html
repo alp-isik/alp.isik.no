@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="darkreader-lock" />
+    <meta name="theme-color" content="#0c0e11" />
+    <script>
+      // On the first visit the page draws itself (black-print/css/first-visit.css).
+      try {
+        if (!sessionStorage.getItem('seen') && !location.hash) document.documentElement.classList.add('first-visit');
+        sessionStorage.setItem('seen', 'yes');
+      } catch {
+        /* storage is blocked: the page stands there at once */
+      }
+    </script>
+    <meta name="robots" content="noindex" />
+    <title>Alp Işık, full-stack web developer</title>
+    <meta
+      name="description"
+      content="Alp Işık builds full-stack web apps: Postcard Earth, ChoreLog and Pull the Lever."
+    />
+    <link rel="canonical" href="https://alp.isik.no/black-print/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://alp.isik.no/black-print/" />
+    <meta property="og:title" content="Alp Işık, full-stack web developer" />
+    <meta property="og:description" content="My projects, taken apart: from what you see down to the data." />
+    <meta property="og:image" content="https://alp.isik.no/black-print/share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="The name Alp Işık over a drawing of an app that stands apart in its layers"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" sizes="48x48" href="icon.png" />
+    <link rel="icon" type="image/svg+xml" href="icon.svg" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="preload" href="fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/page.css" />
+    <link rel="stylesheet" href="css/title-block.css" />
+    <link rel="stylesheet" href="css/projects.css" />
+    <link rel="stylesheet" href="css/drawing.css" />
+    <link rel="stylesheet" href="css/action.css" />
+    <link rel="stylesheet" href="css/details/frame.css" />
+    <link rel="stylesheet" href="css/details/globe.css" />
+    <link rel="stylesheet" href="css/details/double-log.css" />
+    <link rel="stylesheet" href="css/details/drive.css" />
+    <link rel="stylesheet" href="css/code-box.css" />
+    <link rel="stylesheet" href="css/about.css" />
+    <link rel="stylesheet" href="css/years.css" />
+    <link rel="stylesheet" href="css/first-visit.css" />
+    <link rel="modulepreload" href="js/action.js" />
+    <link rel="modulepreload" href="js/code-box.js" />
+    <link rel="modulepreload" href="js/details/double-log.js" />
+    <link rel="modulepreload" href="js/details/drive.js" />
+    <link rel="modulepreload" href="js/details/frame.js" />
+    <link rel="modulepreload" href="js/details/globe.js" />
+    <link rel="modulepreload" href="js/details/land.js" />
+    <link rel="modulepreload" href="js/details/sun.js" />
+    <link rel="modulepreload" href="js/drawing.js" />
+    <link rel="modulepreload" href="js/films.js" />
+    <link rel="modulepreload" href="js/make.js" />
+    <link rel="modulepreload" href="js/projects.js" />
+    <link rel="modulepreload" href="js/sections.js" />
+    <link rel="modulepreload" href="js/shapes.js" />
+    <script type="module" src="js/main.js"></script>
+    <script type="module" src="js/years.js"></script>
+  </head>
+  <body>
+    <main class="paper">
+      <header class="title-block">
+        <img
+          class="photo"
+          src="../img/about/alp-portrait.webp"
+          width="520"
+          height="650"
+          alt="Alp Işık at Ekeberg, with Oslo behind him"
+        />
+        <div class="who">
+          <h1>Alp Işık</h1>
+          <p>I build full&#8209;stack web apps.</p>
+        </div>
+        <p class="looking">
+          I’m in year&nbsp;2 of back-end development at Noroff in Oslo, and I’m looking for a position as a
+          full&#8209;stack developer.
+        </p>
+        <div class="reach">
+          <address class="contact">
+            <a class="button main" href="mailto:alp@isik.no">alp@isik.no</a>
+            <a class="button" href="../alp-isik-cv.pdf">CV</a>
+            <a class="button" href="https://github.com/alp-isik">GitHub</a>
+            <a class="button" href="https://www.linkedin.com/in/alp-isik">LinkedIn</a>
+          </address>
+          <nav aria-label="Look of this page">
+            <ul class="looks">
+              <li><span aria-current="true">Black print</span></li>
+              <li><a href="../">Photo album</a></li>
+            </ul>
+          </nav>
+        </div>
+      </header>
+
+      <section class="projects" aria-labelledby="projects-title">
+        <div class="projects-head">
+          <h2 id="projects-title">My projects</h2>
+          <nav aria-label="Projects">
+            <ul class="project-names" id="project-names"></ul>
+          </nav>
+          <button class="quiet" id="films" type="button">Stop the films</button>
+        </div>
+        <div class="project-list" id="projects">
+          <p class="without-script">
+            The drawings of my projects need JavaScript. Without it, their code is on
+            <a href="https://github.com/alp-isik">GitHub</a>.
+          </p>
+        </div>
+      </section>
+
+      <section class="way" aria-labelledby="way-title">
+        <div class="way-head">
+          <h2 id="way-title">How I got here</h2>
+          <p id="way-at"></p>
+        </div>
+        <!-- Drawn to scale: --from and --to are months since January 2017 (black-print/css/years.css) -->
+        <div class="year-ruler" id="year-ruler">
+          <span aria-hidden="true">2017</span>
+          <span aria-hidden="true">2018</span>
+          <span aria-hidden="true">2019</span>
+          <span aria-hidden="true">2020</span>
+          <span aria-hidden="true">2021</span>
+          <span aria-hidden="true">2022</span>
+          <span aria-hidden="true">2023</span>
+          <span aria-hidden="true">2024</span>
+          <span aria-hidden="true">2025</span>
+          <span aria-hidden="true">2026</span>
+          <span aria-hidden="true">2027</span>
+        </div>
+        <ol class="years">
+          <li style="--row: 1; --from: 8; --to: 54; --room: 55">
+            <p class="date">2017 - 2021</p>
+            <h3>Journalism</h3>
+            <p>A bachelor’s degree in Kastamonu, Turkey</p>
+          </li>
+          <li style="--row: 2; --from: 25; --to: 30; --room: 30">
+            <p class="date">spring 2019</p>
+            <h3>Poland</h3>
+            <p>An Erasmus exchange</p>
+          </li>
+          <li style="--row: 2; --from: 56; --to: 64; --room: 15">
+            <p class="date">2021 - 2022</p>
+            <h3>Call center</h3>
+            <p>Turkish Airlines</p>
+          </li>
+          <li style="--row: 1; --from: 64; --to: 71; --room: 25">
+            <p class="date">2022</p>
+            <h3>Cabin crew</h3>
+            <p>100+ flights. I still know the exits.</p>
+          </li>
+          <li style="--row: 2; --from: 72; --to: 90; --room: 30">
+            <p class="date">2023 - 2024</p>
+            <h3>Learning Norwegian</h3>
+            <p>New country, new language: B2 now</p>
+          </li>
+          <li style="--row: 1; --from: 90; --to: var(--now); --room: 42">
+            <p class="date">since 2024</p>
+            <h3>Starbucks</h3>
+            <p>Barista, and one month with my own staffing plan</p>
+          </li>
+          <li style="--row: 2; --from: 103; --to: 126; --room: 29">
+            <p class="date">2025 - 2027</p>
+            <h3>Noroff</h3>
+            <p>Back end, an A on average in year 1</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="parts" aria-labelledby="parts-title">
+        <h2 id="parts-title">What I work with</h2>
+        <dl class="tool-groups">
+          <div>
+            <dt>Back end</dt>
+            <dd>Node.js, Express, REST APIs, Sequelize, MySQL, SQLite, JWT</dd>
+          </div>
+          <div>
+            <dt>Front end</dt>
+            <dd>React, React Router, Tailwind CSS, Vite</dd>
+          </div>
+          <div>
+            <dt>Tests</dt>
+            <dd>Jest, Supertest, Vitest, Playwright</dd>
+          </div>
+          <div>
+            <dt>Tools</dt>
+            <dd>Docker, Docker Compose, GitHub Actions, AI tools</dd>
+          </div>
+        </dl>
+      </section>
+
+      <footer>
+        <p>Say hi!</p>
+        <a class="button main" href="mailto:alp@isik.no">alp@isik.no</a>
+      </footer>
+    </main>
+
+    <dialog class="code" id="code" aria-labelledby="code-title"></dialog>
+  </body>
+</html>

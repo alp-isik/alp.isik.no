@@ -1,0 +1,554 @@
+/* The layers of a project on drawing paper. --open says how far they are apart: at 0 the app faces you in the middle and
+   its layers lie behind it, at 1 it stands at the front right and the layers stand apart behind it. In between they come out
+   one after the other. All sizes are parts of
+   the paper (--unit, 48 across), so the drawing is the same in every window. The texts, the bar, the ruler and the hard
+   part stand on the same columns. */
+@property --open {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.drawing {
+  position: relative;
+}
+
+.layers-across {
+  position: relative;
+  isolation: isolate; /* the order of the layers stays in here, under the bar of the action */
+  padding: 0;
+  list-style: none;
+}
+
+/* The lines over and under the layers, and the way of an action */
+.lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.lines .assembly {
+  stroke: var(--line);
+  stroke-opacity: 0.55;
+  stroke-dasharray: 7 5;
+}
+
+.lines .leader {
+  stroke-opacity: 0.75;
+}
+
+.lines .dot {
+  fill: var(--line);
+  stroke: none;
+}
+
+.lines .trace {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.lines .light {
+  fill: #fff;
+  stroke: var(--paper);
+  stroke-width: 1.5;
+}
+
+.lines .light-glow {
+  fill: rgb(255 255 255 / 30%);
+  stroke: none;
+}
+
+.drawing .lines {
+  opacity: min(1, 5 * var(--open));
+}
+
+.drawing .over {
+  z-index: 2;
+}
+
+.pane {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  background: rgb(14 17 20 / 88%);
+}
+
+/* Four empty marks on each layer: js/drawing.js reads from them where its corners are */
+.corner {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.layer-text > *,
+.pane video {
+  transition: opacity 150ms ease-out;
+}
+
+.drawing .pane.screen {
+  padding: 0;
+  background: var(--paper);
+}
+
+.pane.screen > :is(video, img) {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pane .later {
+  opacity: 0;
+  transition: opacity 900ms ease-in-out;
+}
+
+.pane .later[data-shown] {
+  opacity: 1;
+}
+
+.pane .part {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 0 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 2px 10px;
+  border: 1px solid var(--line-soft);
+  background: #101418;
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* A request goes from part to part */
+.pane[data-draw='path'] .part:has(+ .part)::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 1.5px;
+  height: 9px;
+  background: var(--line);
+}
+
+.pane[data-draw='tables'] .part {
+  box-shadow: inset 0 4px var(--line-soft);
+}
+
+.pane .has-code {
+  border-color: var(--line);
+  background: #232a30;
+  cursor: pointer;
+}
+
+.pane .has-code small {
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (hover: hover) {
+  .pane .has-code:hover {
+    background: #39434b;
+  }
+}
+
+.pane .part.is-on {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 500;
+}
+
+.pane .part.is-on small {
+  color: #3b454c;
+  font-weight: 400;
+}
+
+/* What lies closed is out of reach, also for the keyboard. It goes when the layers have arrived. */
+.layers-across li:not([data-out]) .pane .part,
+.layers-across li:not(:first-child, [data-out]) .layer-text {
+  visibility: hidden;
+}
+
+.drawing[data-moving] .pane .part {
+  transition: visibility var(--move-time);
+}
+
+@media (min-width: 1000px) {
+  .drawing {
+    --paper-tall: 20; /* in units, like all numbers here */
+    /* How many layers are out from behind the app */
+    --out: calc(var(--open) * var(--gaps));
+  }
+  .drawing[data-moving] {
+    transition: --open var(--move-time) var(--calm);
+  }
+  .layers-across {
+    /* As tall as the open stack has room for: one unit stays free above and below it */
+    --tall: calc((var(--paper-tall) - 2 - var(--gaps) * var(--drop)) / (1 + var(--ratio) * var(--rise)));
+    --wide: calc(var(--tall) * var(--ratio));
+    --step: calc(var(--span) / var(--gaps));
+    /* The angles of the open stack: turned to the side, and seen a little from above */
+    --turn: 36deg;
+    --tilt: 7deg;
+    --along: cos(var(--turn));
+    --rise: calc(sin(var(--turn)) * sin(var(--tilt)));
+    --drop: calc(var(--step) * cos(var(--turn)) * sin(var(--tilt)) / sin(var(--turn)));
+    /* Closed: how large the app stands, and how far each layer looks out behind the one before it */
+    --closed-tall: 13.5;
+    --peek: 0.35;
+    --grow: calc(var(--closed-tall) / var(--tall));
+    display: grid;
+    grid-template-columns:
+      calc(var(--edge) * var(--unit)) repeat(var(--gaps), calc(var(--step) * var(--unit)))
+      minmax(0, 1fr);
+    grid-template-rows: calc(var(--paper-tall) * var(--unit)) auto;
+  }
+  /* The paper lies behind the layers, not behind their texts */
+  .layers-across::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    grid-row: 1 / 2;
+    /* A dot on each corner of the squares: a tile has its dot in the middle, so it starts half a square earlier */
+    background: radial-gradient(circle, var(--dot) 1px, transparent 1.5px) calc(var(--unit) / -2)
+      calc(var(--unit) / -2) / var(--unit) var(--unit);
+    box-shadow: inset 0 0 0 1px var(--frame);
+  }
+  .layers-across li {
+    z-index: calc(var(--gaps) - var(--index) + 1);
+    grid-area: 2 / calc(var(--gaps) - var(--index) + 2);
+  }
+  .pane {
+    --behind: calc(var(--index) - var(--gaps) / 2);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(var(--wide) * var(--unit));
+    height: calc(var(--tall) * var(--unit));
+    /* The app and all its layers turn together, while the first layer comes out. The others hide behind that one, and
+       slide on until each has its own place. */
+    --turned: min(1, var(--out));
+    --place: min(var(--index), max(1, var(--out)));
+    --hidden: calc(var(--index) - var(--place));
+    --closed-left: calc((48 - var(--wide) * var(--grow)) / 2 - var(--behind) * var(--peek));
+    --closed-top: calc((var(--paper-tall) - var(--closed-tall)) / 2 - var(--behind) * var(--peek));
+    --open-left: calc(var(--edge) + (var(--gaps) - var(--place)) * var(--step) - var(--hidden) * var(--peek));
+    --open-top: calc(var(--paper-tall) - 1 - var(--tall) - var(--place) * var(--drop) - var(--hidden) * var(--peek));
+    --left: calc(var(--closed-left) + (var(--open-left) - var(--closed-left)) * var(--turned));
+    --top: calc(var(--closed-top) + (var(--open-top) - var(--closed-top)) * var(--turned));
+    transform: translate(calc(var(--left) * var(--unit)), calc(var(--top) * var(--unit)))
+      matrix(
+        calc(var(--grow) + (var(--along) - var(--grow)) * var(--turned)),
+        calc(-1 * var(--rise) * var(--turned)),
+        0,
+        calc(var(--grow) + (1 - var(--grow)) * var(--turned)),
+        0,
+        0
+      );
+    transform-origin: 0 0;
+  }
+  /* The parts keep to the side that the layer in front leaves in view */
+  .pane:not(.screen) {
+    gap: calc(0.25 * var(--unit));
+    padding: calc(0.35 * var(--unit));
+    padding-right: calc(max(0, var(--wide) - var(--step) / var(--along)) * var(--unit) + 0.35 * var(--unit));
+  }
+  .pane .part {
+    padding: 0 4px;
+    font-size: clamp(1rem, 0.6 * var(--unit), 1.3rem);
+  }
+  .pane .has-code {
+    flex-flow: column;
+    gap: 0;
+  }
+  .pane[data-draw='path'] .part:has(+ .part)::after {
+    height: calc(0.25 * var(--unit) + 1px);
+  }
+  /* The parts of a layer, its text and the line to it fade in at the end of its way: before that the layer in front cuts
+     the words off. The text of the app comes with the first layer. The room of the texts is always there. */
+  .layers-across li,
+  .lines :is(.leader, .dot) {
+    --shown: clamp(0, 2.5 * (var(--out) - max(0, var(--index) - 1)) - 1.5, 1);
+  }
+  .pane .part {
+    opacity: var(--shown);
+  }
+  .layer-text {
+    padding: 18px calc(1.2 * var(--unit)) 0 0;
+  }
+  .drawing :is(.layer-text, .leader, .dot) {
+    opacity: var(--shown);
+  }
+  .layers-across li:not([data-out]) .layer-text {
+    visibility: hidden;
+  }
+  .drawing[data-moving] .layer-text {
+    transition: visibility var(--move-time);
+  }
+  .toggle {
+    display: none;
+  }
+}
+
+.layer-text h4 {
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.layer-text p {
+  line-height: 1.4;
+}
+
+.layer-text .tools {
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+/* The ruler is the lower edge of the paper. It starts at the second column and ends at the last one, and 1px more on each
+   side for half a tick. The words stand on the edge too, and cut it. */
+.ruler {
+  --small: 12;
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--paper-tall) * var(--unit) - 22px);
+  left: calc(var(--edge) * var(--unit) + 1px); /* 1px: the border of the layers, whose lines come down on the ticks */
+  display: grid;
+  grid-template-columns: calc(var(--span) / 3 * var(--unit)) calc(var(--span) / 1.5 * var(--unit)) auto;
+  height: 44px;
+}
+
+.ruler-end {
+  justify-self: start;
+  margin: 0 12px;
+  padding: 0 8px;
+  border: 0;
+  background: linear-gradient(var(--paper), var(--paper)) center / 100% 4px no-repeat;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.ruler-end:first-child {
+  justify-self: end;
+}
+
+.scale {
+  --handle: 16px;
+  position: relative;
+}
+
+/* A long tick at each dent, and --small steps from one to the next */
+.scale::before {
+  content: '';
+  position: absolute;
+  inset: 12px -0.5px 21px;
+  border-bottom: 1px solid var(--line);
+  background:
+    repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px calc((100% - 1px) / var(--gaps))),
+    repeating-linear-gradient(
+        90deg,
+        var(--line-soft) 0 1px,
+        transparent 1px calc((100% - 1px) / var(--small) / var(--gaps))
+      )
+      bottom / 100% 6px no-repeat;
+}
+
+/* The dents: a ring on the line at each long tick, 9px wide */
+.scale::after {
+  content: '';
+  position: absolute;
+  inset: 18px -4.5px 17px;
+  background: radial-gradient(circle at 4.5px 50%, var(--paper) 2.5px, var(--line) 3px 4px, transparent 4.5px) 0 0 /
+    calc((100% - 9px) / var(--gaps)) 100% repeat-x;
+}
+
+/* The middle of the handle stands on the first tick and on the last one */
+:is(.scale, .year-ruler) input {
+  position: absolute;
+  z-index: 1; /* over the dents */
+  inset: 0 calc(var(--handle) / -2);
+  width: calc(100% + var(--handle));
+  height: 100%;
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+:is(.scale, .year-ruler) input:active {
+  cursor: grabbing;
+}
+
+:is(.scale, .year-ruler) input:focus-visible {
+  outline-offset: -4px;
+}
+
+/* A browser drops a rule with a name that it does not know, so each one has its own */
+:is(.scale, .year-ruler) input::-webkit-slider-thumb {
+  width: var(--handle);
+  height: 24px;
+  border: 1px solid var(--ink);
+  background: linear-gradient(var(--paper), var(--paper)) center / 1px 10px no-repeat var(--ink);
+  appearance: none;
+  cursor: grab;
+}
+
+:is(.scale, .year-ruler) input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--handle);
+  height: 24px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: linear-gradient(var(--paper), var(--paper)) center / 1px 10px no-repeat var(--ink);
+  cursor: grab;
+}
+
+:is(.scale, .year-ruler) input:active::-webkit-slider-thumb {
+  cursor: grabbing;
+}
+
+:is(.scale, .year-ruler) input:active::-moz-range-thumb {
+  cursor: grabbing;
+}
+
+@media (hover: hover) {
+  .ruler-end:hover {
+    color: var(--ink);
+  }
+}
+
+/* One layer in the light. The others only get darker, so the way of the action stays hidden behind their parts. */
+.drawing[data-lit] li:not(.is-lit) {
+  .layer-text > * {
+    opacity: 0.7;
+  }
+  .pane {
+    border-color: var(--line-soft);
+  }
+  .part {
+    border-color: var(--frame);
+    background: #0e1114;
+    color: var(--muted);
+  }
+  :is(video, .later[data-shown]) {
+    opacity: 0.45;
+  }
+}
+
+/* A phone: the layers stand below each other, as tight as the thumb allows. Only a part with code is a button. */
+@media (max-width: 999px) {
+  .pane {
+    scroll-margin: 160px 0 16px;
+  }
+  .layers-across {
+    --tall: min(360px, 100cqw / var(--ratio));
+  }
+  .layers-across li {
+    interpolate-size: allow-keywords;
+    padding-bottom: 20px;
+  }
+  .drawing:not([data-state='open']) li:not(:first-child) {
+    height: 0;
+    padding-bottom: 0;
+    overflow: hidden;
+    opacity: 0;
+  }
+  .drawing[data-moving] li:not(:first-child) {
+    overflow: clip;
+    transition:
+      height 500ms var(--calm),
+      padding-bottom 500ms var(--calm),
+      opacity 500ms ease-out;
+  }
+  .ruler {
+    display: none;
+  }
+  /* Closes and opens the drawing. The minus is the plus without its line down. */
+  .toggle {
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 16px;
+    padding: 0 12px 0 16px;
+  }
+  .toggle svg {
+    width: 18px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.5;
+  }
+  .toggle .plus {
+    transform-origin: center;
+    transition: transform 300ms var(--calm);
+  }
+  .toggle[aria-expanded='true'] .plus {
+    transform: scaleY(0);
+  }
+  .pane .has-code {
+    flex-direction: column;
+    gap: 0;
+  }
+  .drawing .pane.screen {
+    width: calc(var(--tall) * var(--ratio));
+    height: var(--tall);
+    margin: 0 auto;
+  }
+  .pane:not(.screen) {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 8px;
+  }
+  .pane .part {
+    flex: 1 0 auto;
+    min-height: 34px;
+  }
+  .pane .has-code {
+    min-height: 44px;
+  }
+  .pane[data-draw='path'] .part::after {
+    display: none;
+  }
+  /* The tools stand next to the name, and under it when the visitor has large text */
+  .layer-text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 16px;
+    padding-top: 8px;
+  }
+  .layer-text .tools {
+    flex: 1 1 8rem;
+    margin: 0;
+    text-align: right;
+  }
+  .layer-text h4 + p {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawing,
+  .drawing :is(.plus, li, .part, .layer-text, .layer-text > *, .later, video) {
+    transition: none !important; /* over each rule for a drawing that moves */
+  }
+}

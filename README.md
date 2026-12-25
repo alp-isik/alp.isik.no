@@ -31,6 +31,7 @@ Then open http://127.0.0.1:5320/.
 | Folder              | What it holds                                                                                       |
 | ------------------- | --------------------------------------------------------------------------------------------------- |
 | `site/`             | The website: the page, `css/`, `js/`, `fonts/`, `films/` and `img/`, sorted by what a picture shows |
+| `site/black-print/` | A preview of a new look, at [alp.isik.no/black-print](https://alp.isik.no/black-print/)             |
 | `art/`              | The paintings that the pictures of the book and the desk are made from                              |
 | `scripts/pictures/` | Makes those pictures, with their light and shadow                                                   |
 | `scripts/films/`    | Films the real apps for the prints                                                                  |

@@ -1,0 +1,145 @@
+/* How he got here: one line of time, and each part under it as long as it took. Two rows, because some parts ran at the
+   same time. All places are months since January 2017. --at is where the handle stands: the bars are filled up to there.
+   js/years.js moves it. */
+.way {
+  --all-months: 132; /* 2017 to 2027 */
+  --now: 120;
+  --at: var(--now);
+}
+
+.way-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 24px;
+}
+
+.way-head p {
+  color: var(--muted);
+}
+
+.year-ruler {
+  --handle: 16px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  height: 40px;
+  margin-top: 24px;
+  border-bottom: 1px solid var(--line);
+  background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px calc((100% - 1px) / 11)) bottom / 100%
+    9px no-repeat;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The handle stands on the line. The slider is the one of the drawings (drawing.css). */
+.year-ruler input {
+  inset: auto calc(var(--handle) / -2) -23px;
+  height: 44px;
+}
+
+.years {
+  display: grid;
+  grid-template-columns: repeat(var(--all-months), minmax(0, 1fr));
+  gap: 40px 0;
+  padding: 40px 0 0;
+  list-style: none;
+}
+
+/* --room: how many months the text may take, until the next part of the row */
+.years li {
+  grid-row: var(--row);
+  grid-column: calc(var(--from) + 1) / span var(--room);
+}
+
+.years li::before {
+  content: '';
+  display: block;
+  width: calc(100% * (var(--to) - var(--from)) / var(--room));
+  height: 12px;
+  margin-bottom: 12px;
+  background:
+    linear-gradient(var(--ink), var(--ink)) 0 0 / calc(100% * (var(--at) - var(--from)) / (var(--to) - var(--from)))
+      100% no-repeat,
+    var(--line-soft);
+  transition: opacity 250ms ease-out;
+}
+
+.years :is(h3, p) {
+  transition: color 250ms ease-out;
+}
+
+.years h3 {
+  font-size: 1.25rem;
+}
+
+.years p {
+  padding-right: 16px;
+  color: var(--muted);
+}
+
+/* The line says when it was. A screen reader hears the years. */
+@media (min-width: 1200px) {
+  .years .date {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  /* The handle is not at today: only what ran at that time is in the light. The words of the rest still need 4.5:1. */
+  .way[data-moved] li:not([data-on]) {
+    &::before {
+      opacity: 0.4;
+    }
+    :is(h3, p) {
+      color: var(--faint);
+    }
+  }
+}
+
+/* No room for the years next to each other: one line goes down, with a ring where each part begins */
+@media (max-width: 1199px) {
+  .way-head p,
+  .year-ruler {
+    display: none;
+  }
+  .years {
+    --ring: radial-gradient(circle, var(--paper) 2.5px, var(--line) 3px 4px, transparent 4.5px) 0 0 / 9px 9px no-repeat;
+    --time: linear-gradient(var(--line), var(--line)) 50% 0 / 1px 100% no-repeat;
+    display: block;
+    padding-top: 16px;
+  }
+  .years li {
+    position: relative;
+    padding: 0 0 24px 28px;
+  }
+  .years li::before {
+    position: absolute;
+    top: 8px;
+    bottom: -8px;
+    left: 0;
+    width: 9px;
+    height: auto;
+    margin: 0;
+    background: var(--ring), var(--time);
+  }
+  .years li:last-child {
+    padding-bottom: 8px;
+  }
+  .years li:last-child::before {
+    bottom: 0;
+    background:
+      var(--ring),
+      conic-gradient(from 335deg at 50% 100%, var(--line) 50deg, transparent 0) 50% 100% / 9px 9px no-repeat,
+      var(--time);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .years li::before,
+  .years :is(h3, p) {
+    transition: none;
+  }
+}

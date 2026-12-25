@@ -1,0 +1,148 @@
+/* A detail: one hard thing of a project on a sheet of its own, under the layers and on the same columns. */
+.detail {
+  margin-top: 40px;
+}
+
+.detail-head {
+  display: grid;
+  grid-template-columns: calc(var(--second) - var(--edge) * var(--unit) - var(--between)) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--between);
+  padding: 14px calc(var(--edge) * var(--unit)) 14px calc(var(--edge) * var(--unit) - 1px);
+  border: 1px solid var(--frame);
+  border-bottom: 0;
+}
+
+.detail-head h4 {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.detail-head .measured {
+  width: calc((48 - var(--span) - 2 * var(--edge)) * var(--unit)); /* the last column */
+  line-height: 1.4;
+}
+
+.detail-head p:not(.measured) {
+  max-width: 72ch;
+  text-wrap: balance;
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+
+/* The letter in its ring, as on a technical drawing */
+.detail-letter {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+
+.detail-paper {
+  position: relative;
+  border: 1px solid var(--frame);
+  background: radial-gradient(circle, var(--dot) 1px, transparent 1.5px) calc(var(--unit) / -2) calc(var(--unit) / -2) /
+    var(--unit) var(--unit);
+}
+
+.detail .lines {
+  position: static;
+  display: block;
+}
+
+.lines .ring {
+  fill: var(--paper);
+}
+
+.graph {
+  position: relative;
+}
+
+.graph .lines {
+  position: absolute;
+  height: 100%;
+}
+
+.lines .strong {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+
+.lines .faint {
+  stroke-opacity: 0.16;
+}
+
+.graph span {
+  position: absolute;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The line of the ruler is the lower edge of the graph over it */
+.graph + .detail-ruler {
+  margin-top: -22px;
+}
+
+.detail-ruler .scale {
+  height: 44px;
+}
+
+/* The words under the long ticks */
+.scale-words {
+  position: relative;
+  height: 1.5rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.scale-words span {
+  position: absolute;
+  padding: 0 4px;
+  background: var(--paper);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+/* The words at the ends stay on the sheet, also when the visitor has large text */
+.scale-words span:first-child {
+  transform: translateX(max(-50%, -24px));
+}
+
+.scale-words span:last-child {
+  transform: translateX(calc(-100% + min(50%, 24px)));
+}
+
+@media (max-width: 999px) {
+  .detail {
+    margin-top: 24px;
+  }
+  .detail-head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 16px 0;
+    border-width: 1px 0 0;
+  }
+  .detail-head p:not(.measured) {
+    font-size: 1.0625rem;
+  }
+  .detail-head .measured {
+    width: auto;
+  }
+  .detail-paper {
+    padding: 16px;
+    background-position: 0 0;
+    background-size: 20px 20px;
+  }
+}

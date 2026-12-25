@@ -1,0 +1,52 @@
+/* The first visit: a pen draws the lines of the title block and the paper, and then the apps light up. Only the lines
+   move. The words stand from the start. index.html sets the class. */
+@property --pen {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .first-visit .title-block,
+  .first-visit .project-list {
+    animation: pen 1100ms cubic-bezier(0.5, 0, 0.3, 1) both;
+  }
+
+  .first-visit .project-list {
+    animation-delay: 250ms;
+  }
+
+  .first-visit .title-block,
+  .first-visit .title-block > * {
+    border-image: linear-gradient(
+        115deg,
+        var(--line-soft) calc(var(--pen) - 14%),
+        var(--ink) var(--pen),
+        transparent calc(var(--pen) + 0.1%)
+      )
+      1;
+  }
+
+  .first-visit .layers-across::before {
+    mask-image: linear-gradient(90deg, #000 calc(var(--pen) - 10%), transparent var(--pen));
+  }
+
+  .first-visit .project:first-child video {
+    animation: light-up 600ms 900ms ease-out backwards;
+  }
+}
+
+@keyframes pen {
+  from {
+    --pen: 0%;
+  }
+  to {
+    --pen: 115%;
+  }
+}
+
+@keyframes light-up {
+  from {
+    opacity: 0.12;
+  }
+}

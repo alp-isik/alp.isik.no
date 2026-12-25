@@ -1,0 +1,149 @@
+/* The globe at the left, and the way of the sun over the day at its right, from the third column on. */
+.detail-paper.globe {
+  display: grid;
+  grid-template-columns: calc((var(--edge) + var(--span) / 1.5) * var(--unit)) minmax(0, 1fr);
+  padding: calc(1.25 * var(--unit)) calc((var(--edge) + 1) * var(--unit)) 20px 0;
+}
+
+.globe canvas {
+  width: 100%;
+  height: calc(16 * var(--unit));
+  align-self: center;
+  touch-action: pan-y; /* a finger that goes up or down moves the page */
+  cursor: grab;
+}
+
+.globe canvas:active {
+  cursor: grabbing;
+}
+
+.sun-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto minmax(150px, 1fr) auto;
+  gap: 0 16px;
+}
+
+.cities {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+  padding: 0;
+  list-style: none;
+}
+
+/* A ring like the one on the globe, and full for the picked city */
+.cities button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.cities button::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+
+.cities [aria-pressed='true'] {
+  color: var(--ink);
+}
+
+.cities [aria-pressed='true']::before {
+  background: var(--ink);
+}
+
+@media (hover: hover) {
+  .cities button:hover {
+    color: var(--ink);
+  }
+}
+
+.sun-side .clock {
+  font-size: 2.5rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.sun-side .height {
+  grid-column: 1 / -1;
+  font-size: 1.125rem;
+}
+
+/* The words stand on the plain paper, not on its dots */
+.cities li,
+.clock,
+.sun-side .quiet,
+.height {
+  background: var(--paper);
+}
+
+.clock,
+.height {
+  justify-self: start;
+  padding-right: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.globe .graph {
+  grid-column: 1 / -1;
+  min-height: 150px;
+  margin-top: 8px;
+}
+
+/* When the sun crosses the horizon: outside of the day, over the line, where the way of the sun never is */
+.graph .rise,
+.graph .set {
+  bottom: 50%;
+  padding: 0 6px;
+}
+
+.graph .rise {
+  transform: translateX(-100%);
+}
+
+.graph .horizon {
+  top: 50%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.graph .degrees {
+  left: calc(100% + 8px);
+  font-size: 0.8125rem;
+  transform: translateY(-50%);
+}
+
+.sun-side .detail-ruler {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 999px) {
+  .detail-paper.globe {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px 24px;
+  }
+  .globe canvas {
+    height: min(100cqw - 50px, 440px);
+  }
+  .sun-side {
+    grid-template-rows: auto auto auto 190px auto;
+  }
+  .cities button {
+    min-height: 44px;
+  }
+  .graph .degrees {
+    display: none;
+  }
+}

@@ -1,0 +1,159 @@
+/* The tracks over the whole sheet, and under them the lever and the drive over its time. */
+.detail-paper.drive {
+  display: grid;
+  grid-template-columns: calc(var(--span) / 3 * var(--unit)) minmax(0, 1fr);
+  gap: 20px 0;
+  padding: calc(1.25 * var(--unit)) calc(var(--edge) * var(--unit)) 20px;
+}
+
+.drive .scene {
+  grid-column: 1 / -1;
+  height: auto;
+  aspect-ratio: 1890 / 372;
+  overflow: hidden;
+}
+
+.scene * {
+  vector-effect: non-scaling-stroke;
+}
+
+.scene .track-line {
+  stroke-opacity: 0.35;
+}
+
+.scene .track-line[data-taken] {
+  stroke-opacity: 1;
+}
+
+.scene .sleepers {
+  stroke-opacity: 0.22;
+}
+
+/* The steps of the drive: far apart where the tram is fast */
+.scene .steps-ahead {
+  stroke: var(--ink);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.scene .tram path {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.drive .controls {
+  display: grid;
+  align-content: space-between;
+  justify-items: start;
+  gap: 16px;
+  padding-right: 24px;
+}
+
+.lever {
+  gap: 10px;
+  min-width: 200px;
+  min-height: 60px;
+  padding: 0 18px 0 10px;
+}
+
+.lever svg {
+  width: 56px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.5;
+}
+
+.lever circle {
+  fill: currentcolor;
+}
+
+.lever .stick {
+  transform: rotate(-32deg);
+  transform-origin: 32px 40px;
+  transition: transform 400ms var(--calm);
+}
+
+.lever[data-pulled] .stick {
+  transform: rotate(32deg);
+}
+
+.readings {
+  display: grid;
+  gap: 2px;
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.readings div {
+  display: grid;
+  grid-template-columns: 4.5rem auto;
+}
+
+.readings dt {
+  color: var(--muted);
+}
+
+.readings dd {
+  margin: 0;
+}
+
+.drive .graph {
+  height: 170px;
+}
+
+.drive .graph span {
+  padding: 0 6px;
+  transform: translate(-50%, -100%);
+}
+
+.drive .graph span:first-of-type {
+  top: 24px;
+}
+
+.drive .graph span:last-of-type {
+  transform: translate(4px, -90%);
+}
+
+@media (max-width: 999px) {
+  .detail-paper.drive {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px 24px;
+  }
+  .drive .controls {
+    grid-template-columns: auto auto;
+    align-items: center;
+    padding: 0;
+  }
+}
+
+@media (max-width: 799px) {
+  .drive .scene {
+    width: calc(100% + 48px); /* to both edges of the sheet: the tracks go on */
+    margin: 0 -24px;
+    aspect-ratio: 1000 / 372;
+  }
+}
+
+@media (max-width: 599px) {
+  .drive .controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lever {
+    width: 100%;
+  }
+  .readings {
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+  }
+  .readings div {
+    grid-template-columns: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lever .stick {
+    transition: none;
+  }
+}

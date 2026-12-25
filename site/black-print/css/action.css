@@ -1,0 +1,119 @@
+/* The bar of an action over the drawing: start it, read what happens, and step through it. */
+.action {
+  display: grid;
+  grid-template-columns:
+    minmax(max-content, calc(var(--second) - var(--edge) * var(--unit) - var(--between)))
+    minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--between);
+  padding: 10px calc(var(--edge) * var(--unit) - 1px); /* less the border, so it stands on the columns */
+  border: 1px solid var(--frame);
+  border-bottom: 0;
+}
+
+.action .main {
+  display: inline-grid;
+  align-content: center;
+  justify-self: start;
+  max-width: 100%;
+  white-space: normal;
+}
+
+/* The button keeps the width of its longest text, so the line next to it stays in place */
+.action .main::after {
+  content: attr(data-widest);
+  height: 0;
+  visibility: hidden;
+}
+
+/* Two lines of room, so the bar keeps its height */
+.happens {
+  display: block;
+  min-height: 3.25rem;
+  align-content: center;
+  font-size: 1.125rem;
+  line-height: 1.625rem;
+}
+
+.happens b {
+  margin-right: 4px;
+  padding: 1px 8px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 500;
+}
+
+.happens code {
+  color: var(--muted);
+  font:
+    0.9375rem/1.4 ui-monospace,
+    'Cascadia Mono',
+    Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+}
+
+.steps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.count {
+  min-width: 64px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.steps [aria-disabled='true'] {
+  color: var(--muted);
+  opacity: 0.5;
+  cursor: default;
+}
+
+.arrow-button {
+  width: 44px;
+  padding: 0;
+}
+
+.arrow-button svg {
+  width: 20px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+}
+
+/* Where the layers stand below each other, the bar of an action that runs stays in view */
+@media (max-width: 999px) {
+  .action {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 24px;
+    margin-bottom: 16px;
+    padding-inline: 0;
+    border-width: 1px 0;
+  }
+  .action[data-on] {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    box-shadow: -10px 0 var(--paper); /* the way of the action runs left of the layers */
+    background: var(--paper);
+  }
+}
+
+@media (max-width: 799px) {
+  .action {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+  }
+  .happens {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    min-height: 4.5rem;
+    font-size: 1.0625rem;
+    line-height: 1.5rem;
+  }
+  .count {
+    min-width: 0;
+  }
+}

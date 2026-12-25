@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <!-- An A in three parts, pulled sideways. The gaps lie on whole pixels at 16 px. -->
+  <rect width="16" height="16" rx="3" fill="#0c0e11"/>
+  <path fill="#eef2f4" d="M9 2h3l1 3H8zM6 6h2.4L8 8h2l-.4-2H12l1 4H5zM3 11h3l-1 3H2zM9 11h3l1 3h-3z"/>
+</svg>
