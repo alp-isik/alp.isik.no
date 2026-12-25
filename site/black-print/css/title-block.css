@@ -1,0 +1,182 @@
+/* The title block: who he is, what he looks for, how to reach him */
+.title-block {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1.25fr) minmax(0, 1fr) auto;
+  border: 1px solid var(--line-soft);
+}
+
+.title-block > * + * {
+  border-left: 1px solid var(--line-soft);
+}
+
+.photo {
+  display: block;
+  width: 136px;
+  height: 100%;
+  min-height: 160px;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 16px 32px;
+}
+
+.who h1 {
+  font-size: clamp(3rem, 5.6vw, 5.25rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.who p {
+  margin-top: 8px;
+  font-size: 1.375rem;
+  line-height: 1.3;
+}
+
+.looking {
+  align-self: stretch;
+  display: grid;
+  align-content: center;
+  padding: 16px 28px;
+  color: var(--muted);
+}
+
+.reach {
+  display: grid;
+  align-content: center;
+  padding: 16px 24px 8px;
+}
+
+.contact {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  gap: 8px;
+  font-style: normal;
+}
+
+/* The switch of looks */
+.looks {
+  display: flex;
+  min-height: 40px;
+  gap: 24px;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.looks > li > * {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  text-decoration: none;
+}
+
+.looks a {
+  text-decoration: underline;
+  text-decoration-color: var(--line-soft);
+}
+
+.looks [aria-current]::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  background: var(--ink);
+}
+
+@media (hover: hover) {
+  .looks a:hover {
+    color: var(--ink);
+  }
+}
+
+.contact .main {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 1099px) {
+  .title-block {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .title-block > .looking,
+  .title-block > .reach {
+    border-top: 1px solid var(--line-soft);
+  }
+  .title-block > .looking {
+    grid-column: 1 / -1;
+    border-left: 0;
+  }
+  .title-block > .reach {
+    grid-column: 1 / -1;
+    border-left: 0;
+  }
+  .contact {
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+  }
+  .contact .main {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 599px) {
+  .photo {
+    width: 104px;
+    min-height: 130px;
+  }
+  .who {
+    padding: 12px 16px;
+  }
+  .who h1 {
+    font-size: 2.75rem;
+  }
+  .who p {
+    font-size: 1.125rem;
+  }
+  .looking {
+    padding: 14px 16px;
+  }
+  .reach {
+    padding: 14px 16px 6px;
+  }
+  .contact {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .contact .main {
+    grid-column: 1 / -1;
+  }
+  .contact .button {
+    padding: 0 8px;
+  }
+}
+
+/* A low window, such as a small laptop: less air, so the names of the projects are in the first view */
+@media (min-width: 1100px) and (max-height: 759px) {
+  .paper {
+    padding-top: 12px;
+  }
+  .photo {
+    width: 116px;
+    min-height: 0;
+    height: 142px;
+  }
+  .who h1 {
+    font-size: 3.75rem;
+  }
+  .who,
+  .looking {
+    padding-block: 8px;
+  }
+  .reach {
+    padding-block: 8px 0;
+  }
+  .looks,
+  .looks > li > * {
+    min-height: 34px;
+  }
+}

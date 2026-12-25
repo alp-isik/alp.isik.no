@@ -14,7 +14,7 @@ import {
   solved,
   turn,
   turnOf,
-} from '../site/js/cube-state.js';
+} from '../site/album/js/cube-state.js';
 
 const play = (pieces, names) => names.split(' ').reduce((now, name) => turn(now, turnOf(name)), pieces);
 const isSame = (a, b) => a.every((v, i) => v === b[i]);

@@ -2,7 +2,7 @@
 
 From the paintings in art/book (black card, green cloth, the gold print of the covers) come, by day and by night: the
 pages, the inside of the covers (board), the covers, and what looks out next to a cover when the album is shut
-(closed). The pictures go to site/img/book. By day the light comes from a window at the upper left, at night from
+(closed). The pictures go to site/album/img/book. By day the light comes from a window at the upper left, at night from
 the lamp at the upper right. gold.js makes the gold print.
 """
 
@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = pathlib.Path(__file__).parents[2]
 ART = ROOT / "art" / "book"
-OUT = ROOT / "site" / "img" / "book"
+OUT = ROOT / "site" / "album" / "img" / "book"
 
 DAY_CLOTH = np.array([1.12, 1.2, 1.22])  # how much lighter the cloth is than its painting
 

@@ -141,7 +141,7 @@ function startFilm(box) {
     ariaHidden: 'true',
     tabIndex: -1,
   });
-  video.src = `films/${box.dataset.film}-${isNight() ? 'night' : 'day'}.mp4`;
+  video.src = `../films/${box.dataset.film}-${isNight() ? 'night' : 'day'}.mp4`;
   video.addEventListener('playing', () => video.classList.add('is-on'), { once: true });
   box.querySelector('img').after(video);
   film = { box, video };

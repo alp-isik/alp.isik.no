@@ -26,7 +26,7 @@ function watch(page) {
   return problems;
 }
 
-async function start(page, address = '/') {
+async function start(page, address = '/album/') {
   await page.goto(address);
   await isStill(page);
 }
@@ -47,7 +47,7 @@ for (const [name, viewport, pages] of [
     test.setTimeout(90_000);
     const problems = watch(page);
     await page.setViewportSize(viewport);
-    await start(page, '/#cover');
+    await start(page, '/album/#cover');
 
     const forward = [await openPage(page)];
     while (forward.length < pages.length) {
@@ -93,7 +93,7 @@ test('four fast presses turn four pages, also when the pictures are slow', async
     await route.continue().catch(() => {}); // the test may be over
   });
   await page.setViewportSize(WIDE);
-  await start(page, '/#lever-2');
+  await start(page, '/album/#lever-2');
   for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowLeft');
   await expect.poll(() => openPage(page)).toBe('postcard-earth-2');
 });
@@ -110,7 +110,7 @@ test('a page that lies down looks the same as while it turned, and every caption
   // The browser rounds each number to a whole pixel, so the same place can differ by 1.
   const isSamePlace = (a, b) => a?.name === b?.name && a.box.every((n, i) => Math.abs(n - b.box[i]) <= 1);
   await page.setViewportSize(WIDE);
-  await start(page, '/#hello');
+  await start(page, '/album/#hello');
   await page.evaluate((code) => (window.measure = eval(code)), `(${measure})`);
 
   for (const id of WIDE_PAGES.slice(WIDE_PAGES.indexOf('hello') + 1, -1)) {
@@ -156,8 +156,8 @@ for (const [name, viewport] of [
       ['end', 'left'],
     ]) {
       if (name === 'phone' && id === 'end') continue; // a phone shows the last words on a page
-      await start(page, '/');
-      await start(page, `/#${id}`);
+      await start(page, '/album/');
+      await start(page, `/album/#${id}`);
       const middle = await page.evaluate(
         ([id, side]) => {
           const parts = [`#${id} .cover`, `.closed.${side}`].map((s) =>
@@ -176,8 +176,8 @@ for (const [name, viewport] of [
 test('the shut album does not cover the things on the desk', async ({ page }) => {
   await page.setViewportSize(WIDE);
   for (const id of ['cover', 'end']) {
-    await start(page, '/');
-    await start(page, `/#${id}`);
+    await start(page, '/album/');
+    await start(page, `/album/#${id}`);
     for (const name of ['Night', 'Sound']) await page.getByRole('switch', { name }).click({ trial: true });
     for (const name of ['Push the toy tram', 'Warm the latte up', 'Pick up the puzzle cube']) {
       await page.getByRole('button', { name }).click({ trial: true });
@@ -190,8 +190,8 @@ test('the things on the desk have their real size next to the album, and both sw
 }) => {
   for (const viewport of [WIDE, { width: 1280, height: 720 }, { width: 1920, height: 950 }]) {
     await page.setViewportSize(viewport);
-    await start(page, '/');
-    await start(page, '/#cover');
+    await start(page, '/album/');
+    await start(page, '/album/#cover');
     const album = await page.locator('#cover .cover').boundingBox();
     const latte = await page.locator('.latte').boundingBox();
     expect(latte.width / album.height).toBeCloseTo(15 / 36, 2); // 15 cm next to 36 cm
@@ -203,7 +203,7 @@ test('the things on the desk have their real size next to the album, and both sw
 
 test('a click on a thing at the edge of the window does not move the desk', async ({ page }) => {
   await page.setViewportSize(WIDE);
-  await start(page, '/#hello');
+  await start(page, '/album/#hello');
   const placeOfCup = () => page.locator('.latte').evaluate((e) => e.getBoundingClientRect().left);
   const before = await placeOfCup();
   await page.locator('.latte').click();
@@ -213,7 +213,7 @@ test('a click on a thing at the edge of the window does not move the desk', asyn
 
 test('with the sound on, the tram rings and the latte only steams', async ({ page }) => {
   await page.setViewportSize(WIDE);
-  await start(page, '/#hello');
+  await start(page, '/album/#hello');
   const speaker = page.locator('.speaker');
   await speaker.click();
   await expect(speaker).not.toHaveClass(/beats/); // the hello of the speaker is over
@@ -225,12 +225,12 @@ test('with the sound on, the tram rings and the latte only steams', async ({ pag
 });
 
 test('nothing shows a text on hover', async ({ page }) => {
-  await start(page, '/#hello');
+  await start(page, '/album/#hello');
   await expect(page.locator('[title]')).toHaveCount(0);
 });
 
 test('the lamp turns the night on, and the choice stays', async ({ page }) => {
-  await start(page, '/#hello');
+  await start(page, '/album/#hello');
   const lamp = page.getByRole('switch', { name: 'Night' });
   await expect(lamp).not.toBeChecked();
   await lamp.click();
@@ -261,7 +261,7 @@ async function grabPage(page) {
 
 test('a page that is dragged over turns, and one that falls back leaves the place as it was', async ({ page }) => {
   await page.setViewportSize(WIDE);
-  await start(page, '/#postcard-earth');
+  await start(page, '/album/#postcard-earth');
   const at = await grabPage(page);
   await page.mouse.move(at.x - 700, at.y, { steps: 6 });
   await page.mouse.up();
@@ -279,7 +279,7 @@ test('a page that is dragged over turns, and one that falls back leaves the plac
 
 test('a key while a page is in the hand leaves the book in the middle', async ({ page }) => {
   await page.setViewportSize(WIDE);
-  await start(page, '/#hi');
+  await start(page, '/album/#hi');
   const place = () => page.locator('.stage').evaluate((e) => e.getBoundingClientRect().left);
   const middle = await place();
   const { x, y, height } = await page.locator('.spreads').boundingBox();
@@ -309,7 +309,7 @@ async function swipe(page, on) {
 test('the first tap after a swipe works', async ({ browser }) => {
   const context = await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true });
   const page = await context.newPage();
-  await start(page, '/#hello');
+  await start(page, '/album/#hello');
   await swipe(page, '#hello .page.left');
   await expect.poll(() => page.evaluate(() => history.state.place)).toBe(3);
   await isStill(page);
@@ -320,7 +320,7 @@ test('the first tap after a swipe works', async ({ browser }) => {
 
 test('a page that is dragged back to its start lies down at once', async ({ page }) => {
   await page.setViewportSize(WIDE);
-  await start(page, '/#postcard-earth');
+  await start(page, '/album/#postcard-earth');
   const at = await grabPage(page);
   await page.mouse.move(at.x + 60, at.y, { steps: 4 });
   await page.mouse.up();
@@ -330,7 +330,7 @@ test('a page that is dragged back to its start lies down at once', async ({ page
 
 test('phone: back to a page that was scrolled, its copy stands where the page stands', async ({ page }) => {
   await page.setViewportSize(PHONE);
-  await start(page, '/#postcard-earth');
+  await start(page, '/album/#postcard-earth');
   const scrolled = await page.locator('#postcard-earth .page.left').evaluate((e) => {
     e.scrollTop = 300;
     return e.scrollTop;
@@ -345,7 +345,7 @@ test('phone: back to a page that was scrolled, its copy stands where the page st
 test('phone: zoomed in, a finger does not turn the page', async ({ browser }) => {
   const context = await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true });
   const page = await context.newPage();
-  await start(page, '/#hello');
+  await start(page, '/album/#hello');
   const chrome = await context.newCDPSession(page);
   const paper = page.locator('#hello .page.left');
   await expect(paper).toHaveCSS('touch-action', 'pan-y pinch-zoom');
@@ -362,8 +362,8 @@ for (const width of [320, 360, 390]) {
   test(`phone, ${width} px wide: the five small prints of a row are in sight`, async ({ page }) => {
     await page.setViewportSize({ width, height: 740 });
     for (const id of ['postcard-earth', 'lever-2']) {
-      await start(page, '/#cover');
-      await start(page, `/#${id}`);
+      await start(page, '/album/#cover');
+      await start(page, `/album/#${id}`);
       const { edge, boxes } = await page.locator(`#${id} .page.left > .row`).evaluate((row) => ({
         edge: row.closest('.page').getBoundingClientRect().right,
         boxes: [...row.children].map((e) => e.getBoundingClientRect()).map(({ width, right }) => ({ width, right })),
@@ -379,7 +379,7 @@ for (const width of [320, 360, 390]) {
 
 test('a click on a picture or its words stays on the page, and one on empty paper turns it', async ({ page }) => {
   await page.setViewportSize(WIDE);
-  await start(page, '/#hello');
+  await start(page, '/album/#hello');
   for (const thing of ['.photo img', '.photo figcaption', '.who', '.note', 'h1 img']) {
     await page.locator(`#hello ${thing}`).click();
     expect(await inTurn(page), thing).toBe(false);
@@ -399,7 +399,7 @@ const isOpening = (page) =>
 
 test('a window that gets narrow in the opening still works', async ({ page }) => {
   await page.setViewportSize(WIDE);
-  await page.goto('/');
+  await page.goto('/album/');
   await isOpening(page);
   await page.setViewportSize({ width: 1000, height: 900 });
   await expect(page.locator('#postcard-earth .page.left > .row')).toBeAttached(); // a narrow page holds its pictures too
@@ -412,7 +412,7 @@ test('a window that gets narrow in the opening still works', async ({ page }) =>
 
 test('a click on a tab in the opening goes to its page', async ({ page }) => {
   await page.setViewportSize(WIDE);
-  await page.goto('/');
+  await page.goto('/album/');
   await isOpening(page);
   await page.mouse.click(...(await middleOf(page.locator('.stage > .tabs .lever > .long'))));
   await expect.poll(() => openPage(page)).toBe('lever');
@@ -421,7 +421,7 @@ test('a click on a tab in the opening goes to its page', async ({ page }) => {
 test('a swipe or a right click that ends the opening leaves the next tap alone', async ({ browser }) => {
   const context = await browser.newContext({ viewport: PHONE, hasTouch: true });
   const page = await context.newPage();
-  await page.goto('/');
+  await page.goto('/album/');
   await isOpening(page);
   await swipe(page, '.stage > .tabs .lever');
   await isStill(page);
@@ -432,7 +432,7 @@ test('a swipe or a right click that ends the opening leaves the next tap alone',
   await context.close();
 
   const other = await browser.newPage({ viewport: WIDE });
-  await other.goto('/');
+  await other.goto('/album/');
   await isOpening(other);
   await other.mouse.click(...(await middleOf(other.locator('.stage > .tabs .lever > .long'))), { button: 'right' });
   await other.locator('.speaker').click();
@@ -445,7 +445,7 @@ test('a phone loads no picture of the desk, and a window that gets wide does', a
   const loaded = () =>
     page.locator('.desk img').evaluateAll((list) => list.filter((img) => img.naturalWidth > 0).length);
   await page.setViewportSize(PHONE);
-  await start(page, '/#hello');
+  await start(page, '/album/#hello');
   expect(await loaded()).toBe(0);
   await page.setViewportSize(WIDE);
   await expect.poll(loaded).toBe(9);
@@ -459,15 +459,15 @@ test('the opening waits for its cover, and an unknown address opens Hello', asyn
     await route.continue();
   });
   await page.setViewportSize(WIDE);
-  await page.goto('/', { waitUntil: 'commit' });
+  await page.goto('/album/', { waitUntil: 'commit' });
   await page.waitForFunction(() => 'opening' in document.documentElement.dataset);
   await page.waitForFunction(() => document.fonts.status === 'loaded' && performance.now() > 2500);
   expect(await page.evaluate(() => 'loading' in document.documentElement.dataset)).toBe(true);
   giveCover();
   await isOpening(page);
 
-  await start(page, '/#hi');
-  await start(page, '/#no-such-page');
+  await start(page, '/album/#hi');
+  await start(page, '/album/#no-such-page');
   expect(await openPage(page)).toBe('hello');
 });
 
@@ -475,7 +475,7 @@ test('two fast presses on the lamp give the first light back, and a click while 
   page,
 }) => {
   await page.setViewportSize(WIDE);
-  await start(page, '/#hello');
+  await start(page, '/album/#hello');
   const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
   const lamp = await middleOf(page.locator('.lamp .switch'));
   const tab = await middleOf(page.locator('.stage > .tabs .lever > .long'));
@@ -517,7 +517,7 @@ test.describe('Hello shows, with its mail and links,', () => {
   for (const file of ['album.js', 'sound.js']) {
     test(`when ${file} does not load`, async ({ page }) => {
       await page.route(`**/js/${file}`, (route) => route.abort());
-      await page.goto('/');
+      await page.goto('/album/');
       await showsHello(page);
       await expect.poll(() => page.locator('#hello .big img').evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
     });
@@ -525,7 +525,7 @@ test.describe('Hello shows, with its mail and links,', () => {
 
   test('when album.js breaks while it starts, and its keys do nothing then', async ({ page }) => {
     await page.addInitScript(() => delete Array.prototype.findLastIndex); // as in an old browser
-    await page.goto('/#lever');
+    await page.goto('/album/#lever');
     await showsHello(page);
     await page.keyboard.press('ArrowRight');
     await showsHello(page);
@@ -538,7 +538,7 @@ test.describe('Hello shows, with its mail and links,', () => {
       await wait;
       await route.continue();
     });
-    await page.goto('/', { waitUntil: 'commit' });
+    await page.goto('/album/', { waitUntil: 'commit' });
     await expect(page.locator('html')).toHaveAttribute('data-loading');
     await expect(page.locator('html')).not.toHaveAttribute('data-loading', { timeout: 10_000 });
     await showsHello(page);
@@ -551,7 +551,7 @@ test.describe('Hello shows, with its mail and links,', () => {
 
   test('when scripts are off', async ({ browser }) => {
     const page = await browser.newPage({ javaScriptEnabled: false });
-    await page.goto('/');
+    await page.goto('/album/');
     await showsHello(page);
     await page.close();
   });
@@ -559,7 +559,7 @@ test.describe('Hello shows, with its mail and links,', () => {
 
 test('an error after the start leaves the album as it is', async ({ page }) => {
   await page.setViewportSize(WIDE);
-  await start(page, '/#lever');
+  await start(page, '/album/#lever');
   await page.evaluate(() => dispatchEvent(new ErrorEvent('error', { message: 'something else' })));
   await expect(page.locator('.tabs').first()).toBeVisible();
   expect(await openPage(page)).toBe('lever');
@@ -581,7 +581,7 @@ for (const [name, audio] of [
     }, audio);
     const problems = watch(page);
     await page.setViewportSize(WIDE);
-    await start(page, '/#hello');
+    await start(page, '/album/#hello');
     await page.locator('.speaker').click();
     await expect(page.locator('.speaker')).not.toBeChecked();
     await press(page, 'ArrowRight');
@@ -600,7 +600,7 @@ test('the cube looks busy while its code loads, and rests again when it does not
     await route.abort();
   });
   await page.setViewportSize(WIDE);
-  await start(page, '/#hello');
+  await start(page, '/album/#hello');
   const cube = page.getByRole('button', { name: 'Pick up the puzzle cube' });
   await cube.click();
   await expect(cube).toHaveAttribute('aria-busy', 'true');
@@ -614,7 +614,7 @@ test('a film that did not load starts with a click, and one that is stopped stay
   let isDown = true;
   await page.route('**/*.mp4', (route) => (isDown ? route.abort() : route.continue()));
   await page.setViewportSize(WIDE);
-  await start(page, '/#chorelog');
+  await start(page, '/album/#chorelog');
   const button = page.locator('#chorelog .pause');
   const isRunning = () => page.evaluate(() => document.querySelector('#chorelog video')?.paused === false);
   await expect(button).toHaveAccessibleName('Play the film');
@@ -635,7 +635,7 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
   test(`the keyboard focus stays in the book, motion: ${reducedMotion}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion });
     await page.setViewportSize(WIDE);
-    await start(page, '/#about');
+    await start(page, '/album/#about');
     const next = page.getByRole('button', { name: 'Next page' });
     await next.focus();
     await page.keyboard.press('Enter');
@@ -650,7 +650,7 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
 test('phone: Page Down reads a long page to its end before it turns', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await start(page, '/#postcard-earth');
+  await start(page, '/album/#postcard-earth');
   const rest = () =>
     page
       .locator('#postcard-earth .page.left')
@@ -671,7 +671,7 @@ test('phone: Page Down reads a long page to its end before it turns', async ({ p
 test('on a phone a tap turns the page, on a picture too, and a link stays a link', async ({ browser }) => {
   const context = await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true });
   const page = await context.newPage();
-  await start(page, '/#hello');
+  await start(page, '/album/#hello');
   await expect(page.locator('#hello .hint')).toBeVisible();
 
   await page.locator('.who').tap();

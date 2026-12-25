@@ -1,0 +1,14 @@
+// Makes one element: make("p", { class: "line" }, "text", anotherElement). Texts are only ever set as text.
+const SVG = 'http://www.w3.org/2000/svg';
+const SVG_TAGS = new Set(['svg', 'path', 'circle']);
+
+export function make(tag, attributes = {}, ...children) {
+  const element = SVG_TAGS.has(tag) ? document.createElementNS(SVG, tag) : document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes)) {
+    if (value !== undefined && value !== false) element.setAttribute(name, value === true ? '' : value);
+  }
+  element.append(...children);
+  return element;
+}
+
+export const prefersCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;

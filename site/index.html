@@ -1,9 +1,24 @@
 <!doctype html>
-<html lang="en" data-no-script data-open="hello" data-boards="left right">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="darkreader-lock" />
+    <meta name="theme-color" content="#0c0e11" />
+    <script>
+      // The photo album stood at this address first: a link to one of its pages still opens that page.
+      const albumPages =
+        /^#(cover|hi|hello|postcard-earth|postcard-earth-2|chorelog|chorelog-2|lever|lever-2|about|next|end)$/;
+      if (albumPages.test(location.hash)) location.replace(`album/${location.hash}`);
+
+      // On the first visit the page draws itself (black-print/css/first-visit.css).
+      try {
+        if (!sessionStorage.getItem('seen') && !location.hash) document.documentElement.classList.add('first-visit');
+        sessionStorage.setItem('seen', 'yes');
+      } catch {
+        /* storage is blocked: the page stands there at once */
+      }
+    </script>
     <title>Alp Işık, full-stack web developer</title>
     <meta
       name="description"
@@ -13,1075 +28,167 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://alp.isik.no/" />
     <meta property="og:title" content="Alp Işık, full-stack web developer" />
-    <meta property="og:description" content="A photo album on a desk, with my projects in it. Turn the pages." />
+    <meta property="og:description" content="My projects, taken apart: from what you see down to the data." />
     <meta property="og:image" content="https://alp.isik.no/share.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="An open photo album on a desk, with a photo of Alp and three projects" />
+    <meta
+      property="og:image:alt"
+      content="The name Alp Işık over a drawing of an app that stands apart in its layers"
+    />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/png" href="icon.png" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-    <link rel="preload" href="fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="fonts/besley-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <script>
-      // Before the first paint, so nothing flashes: the saved choice, or else the system setting.
-      {
-        let saved = null;
-        try {
-          saved = localStorage.getItem('album-theme');
-        } catch {
-          /* storage is blocked: the system decides */
-        }
-        const isNight = saved ? saved === 'night' : matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.dataset.theme = isNight ? 'night' : 'day';
-        document.documentElement.dataset.loading = 'yes';
-        // The open pages first, before the 30 small pictures that lie on them.
-        const light = isNight ? 'night' : 'day';
-        const isOnePage = matchMedia('(max-width: 1099px), (max-height: 599px)').matches;
-        const sides = isOnePage ? ['right'] : ['left', 'right'];
-        for (const name of sides.flatMap((side) => [`board-${side}`, `page-${side}`])) {
-          const link = document.createElement('link');
-          Object.assign(link, {
-            rel: 'preload',
-            as: 'image',
-            fetchPriority: 'high',
-            href: `img/book/${name}-${light}.webp`,
-          });
-          document.head.append(link);
-        }
-      }
-    </script>
-    <link rel="stylesheet" href="css/album.css" />
-    <link rel="modulepreload" href="js/album.js" />
-    <link rel="modulepreload" href="js/sound.js" />
+    <link rel="preload" href="black-print/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="black-print/css/page.css" />
+    <link rel="stylesheet" href="black-print/css/title-block.css" />
+    <link rel="stylesheet" href="black-print/css/projects.css" />
+    <link rel="stylesheet" href="black-print/css/drawing.css" />
+    <link rel="stylesheet" href="black-print/css/action.css" />
+    <link rel="stylesheet" href="black-print/css/code-box.css" />
+    <link rel="stylesheet" href="black-print/css/about.css" />
+    <link rel="stylesheet" href="black-print/css/first-visit.css" />
+    <link rel="modulepreload" href="black-print/js/action.js" />
+    <link rel="modulepreload" href="black-print/js/code-box.js" />
+    <link rel="modulepreload" href="black-print/js/drawing.js" />
+    <link rel="modulepreload" href="black-print/js/films.js" />
+    <link rel="modulepreload" href="black-print/js/make.js" />
+    <link rel="modulepreload" href="black-print/js/projects.js" />
+    <link rel="modulepreload" href="black-print/js/sections.js" />
+    <link rel="modulepreload" href="black-print/js/shapes.js" />
+    <script type="module" src="black-print/js/main.js"></script>
   </head>
   <body>
-    <div class="sunlight" aria-hidden="true"></div>
-    <div class="stage">
-      <div class="boards" aria-hidden="true">
-        <b class="fall left"></b><b class="fall right"></b><i class="closed left"></i><i class="closed right"></i
-        ><i class="board left"></i><i class="board right"></i>
-      </div>
-      <div class="stack left" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="stack right" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <nav class="tabs" aria-label="Pages">
-        <a class="hello" data-leaf="2" href="#hello"><span>Hello</span></a>
-        <a class="earth" data-leaf="3" href="#postcard-earth"
-          ><span class="long">Postcard Earth</span><span class="short">Earth</span></a
-        >
-        <a class="chorelog" data-leaf="5" href="#chorelog"><span>ChoreLog</span></a>
-        <a class="lever" data-leaf="7" href="#lever"
-          ><span class="long">Pull the Lever</span><span class="short">Lever</span></a
-        >
-        <a class="about" data-leaf="9" href="#about"
-          ><span class="long">About me</span><span class="short">About</span></a
-        >
-      </nav>
-      <main class="spreads">
-        <section
-          class="spread is-cover"
-          id="cover"
-          data-title="Alp Işık, full-stack web developer"
-          tabindex="-1"
-          aria-label="Alp Işık, full-stack web developer"
-        >
-          <div class="page left" data-empty></div>
-          <div class="page right">
-            <button class="cover front" type="button" data-turn="1" aria-label="Open the album"></button>
-          </div>
-        </section>
-        <section
-          class="spread hello"
-          id="hi"
-          data-title="Alp Işık, full-stack web developer"
-          tabindex="-1"
-          aria-label="Alp Işık, full-stack web developer"
-        >
-          <div class="page left" data-empty></div>
-          <div class="page right flyleaf"><p>Hi, I’m Alp.</p></div>
-        </section>
-        <section
-          class="spread hello is-open"
-          id="hello"
-          data-title="Alp Işık, full-stack web developer"
-          tabindex="-1"
-          aria-label="Alp Işık, full-stack web developer"
-        >
-          <div class="page left is-here">
-            <div class="hi">
-              <figure class="print photo tilt-a">
-                <i></i><i></i><i></i><i></i
-                ><img
-                  src="img/about/alp-portrait.webp"
-                  fetchpriority="high"
-                  alt="Alp Işık at Ekeberg, with Oslo behind him"
-                  width="520"
-                  height="650"
-                />
-                <figcaption>Ekeberg, Oslo</figcaption>
-              </figure>
-              <h1><img src="img/about/name.webp" fetchpriority="high" alt="Alp Işık" width="578" height="594" /></h1>
-            </div>
-            <p class="claim">I&nbsp;build full&#8209;stack web&nbsp;apps.</p>
-            <p class="who">
-              I’m in year&nbsp;2 of back-end development at Noroff in Oslo, and I’m looking for a position as a
-              full&#8209;stack developer.
-            </p>
-            <address class="postcard tilt-a">
-              <i></i><i></i><i></i><i></i>
-              <p class="note">Write me a line!</p>
-              <span class="stamp"
-                ><img src="img/paper/stamp.webp" alt="" width="240" height="200" decoding="sync"
-              /></span>
-              <a href="mailto:alp@isik.no">alp@isik.no</a>
-              <a href="https://github.com/alp-isik">GitHub</a>
-              <a href="https://www.linkedin.com/in/alp-isik">LinkedIn</a>
-              <a href="alp-isik-cv.pdf">CV</a>
-            </address>
-            <p class="hint">tap the page to turn it</p>
-          </div>
-          <div class="page right">
-            <span class="flap right hello" aria-hidden="true"></span>
-            <h2 class="own">My projects</h2>
-            <div class="three">
-              <article class="open big earth">
-                <figure class="print">
-                  <i></i><i></i><i></i><i></i
-                  ><span class="film" data-film="postcard-earth/big-ben"
-                    ><img
-                      data-day="img/postcard-earth/big-ben-day.webp"
-                      data-night="img/postcard-earth/big-ben-night.webp"
-                      alt="Big Ben and the Thames in London, painted"
-                      width="1080"
-                      height="748"
-                      decoding="async" /><button class="pause" type="button" aria-label="Stop the film">
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path class="bars" d="M8.5 5v14M15.5 5v14" />
-                        <path class="go" d="M8 5l11 7-11 7z" />
-                      </svg></button
-                  ></span>
-                  <figcaption>
-                    <h3><a class="whole" href="#postcard-earth">Postcard Earth</a></h3>
-                    <p class="quick">
-                      <a data-live="earth" aria-label="Live of Postcard Earth">Live</a
-                      ><a href="https://github.com/alp-isik/postcard-earth" aria-label="Code of Postcard Earth">Code</a>
-                    </p>
-                    <p>The world right now, painted</p>
-                  </figcaption>
-                </figure>
-              </article>
-              <article class="open chorelog">
-                <figure class="print">
-                  <i></i><i></i><i></i><i></i
-                  ><img
-                    data-day="img/chorelog/points-day.webp"
-                    data-night="img/chorelog/points-night.webp"
-                    alt="The points of the month in ChoreLog"
-                    width="780"
-                    height="1688"
-                    decoding="async"
-                  />
-                  <figcaption>
-                    <h3><a class="whole" href="#chorelog">ChoreLog</a></h3>
-                    <p class="quick">
-                      <a data-live="chorelog" aria-label="Live of ChoreLog" hidden>Live</a
-                      ><a href="https://github.com/alp-isik/chorelog" aria-label="Code of ChoreLog">Code</a>
-                    </p>
-                    <p>Chores at home, in one tap</p>
-                  </figcaption>
-                </figure>
-              </article>
-              <article class="open lever">
-                <figure class="print">
-                  <i></i><i></i><i></i><i></i
-                  ><img
-                    data-day="img/pull-the-lever/tram-oslo-day.webp"
-                    data-night="img/pull-the-lever/tram-oslo-night.webp"
-                    alt="A blue toy tram drives toward five people on the track"
-                    width="1000"
-                    height="641"
-                    decoding="async"
-                  />
-                  <figcaption>
-                    <h3><a class="whole" href="#lever">Pull the Lever</a></h3>
-                    <p class="quick">
-                      <a data-live="lever" aria-label="Live of Pull the Lever" hidden>Live</a
-                      ><a href="https://github.com/alp-isik/pull-the-lever" aria-label="Code of Pull the Lever">Code</a>
-                    </p>
-                    <p>A game of hard choices</p>
-                  </figcaption>
-                </figure>
-              </article>
-            </div>
-          </div>
-        </section>
-        <section
-          class="spread earth"
-          id="postcard-earth"
-          data-title="Postcard Earth - Alp Işık"
-          tabindex="-1"
-          aria-label="Postcard Earth - Alp Işık"
-          data-merge
-        >
-          <div class="page left">
-            <span class="flap left hello" aria-hidden="true"></span>
-            <h2>Postcard Earth</h2>
-            <p class="what">
-              Painted views of real cities as they are right now, with the true time, light, weather and season.
-            </p>
-            <p class="text">It’s also a clock. The light tells you what time it is there.</p>
-            <figure class="print view tilt-b">
-              <i></i><i></i><i></i><i></i
-              ><img
-                data-day="img/postcard-earth/ekeberg-day.webp"
-                data-night="img/postcard-earth/ekeberg-night.webp"
-                alt="Oslo from the hill of Ekeberg, painted: the opera, the fjord and the new city"
-                width="1200"
-                height="675"
-                decoding="async"
-              />
-              <figcaption>Oslo, the same view as in my photo</figcaption>
-            </figure>
-            <p class="links">
-              <a class="slip first" data-live="earth">Open it live</a>
-              <a class="slip" href="https://github.com/alp-isik/postcard-earth">Read the code</a>
-            </p>
-          </div>
-          <div class="page right">
-            <span class="flap right earth" aria-hidden="true"></span>
-            <figure class="print full tilt-a">
-              <i></i><i></i><i></i><i></i
-              ><span class="film" data-film="postcard-earth/fjord"
-                ><img
-                  data-day="img/postcard-earth/fjord-day.webp"
-                  data-night="img/postcard-earth/fjord-night.webp"
-                  alt="A fjord with a lighthouse and red cabins, painted"
-                  width="900"
-                  height="1080"
-                  decoding="async"
-                  data-main /><button class="pause" type="button" aria-label="Stop the film">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path class="bars" d="M8.5 5v14M15.5 5v14" />
-                    <path class="go" d="M8 5l11 7-11 7z" />
-                  </svg></button
-              ></span>
-              <figcaption data-caption>a painted fjord</figcaption>
-            </figure>
-            <div class="row" role="group" aria-label="Places">
-              <button
-                type="button"
-                aria-pressed="true"
-                aria-label="Fjord"
-                data-name="a painted fjord"
-                data-day="img/postcard-earth/fjord-day.webp"
-                data-night="img/postcard-earth/fjord-night.webp"
-                data-film="postcard-earth/fjord"
-                data-alt="A fjord with a lighthouse and red cabins, painted"
-              >
-                <img
-                  data-day="img/postcard-earth/fjord-day-s.webp"
-                  data-night="img/postcard-earth/fjord-night-s.webp"
-                  alt=""
-                  width="300"
-                  height="214"
-                  decoding="async"
-                /></button
-              ><button
-                type="button"
-                aria-pressed="false"
-                aria-label="London"
-                data-name="the Thames in London"
-                data-day="img/postcard-earth/london-day.webp"
-                data-night="img/postcard-earth/london-night.webp"
-                data-film="postcard-earth/london"
-                data-alt="Big Ben and the Thames, painted"
-              >
-                <img
-                  data-day="img/postcard-earth/london-day-s.webp"
-                  data-night="img/postcard-earth/london-night-s.webp"
-                  alt=""
-                  width="300"
-                  height="214"
-                  decoding="async"
-                /></button
-              ><button
-                type="button"
-                aria-pressed="false"
-                aria-label="Waterfall"
-                data-name="the Akerselva in Oslo"
-                data-day="img/postcard-earth/akerselva-day.webp"
-                data-night="img/postcard-earth/akerselva-night.webp"
-                data-film="postcard-earth/akerselva"
-                data-alt="A waterfall between mossy rocks, with a wooden bridge and brick houses, painted"
-              >
-                <img
-                  data-day="img/postcard-earth/akerselva-day-s.webp"
-                  data-night="img/postcard-earth/akerselva-night-s.webp"
-                  alt=""
-                  width="300"
-                  height="214"
-                  decoding="async"
-                /></button
-              ><button
-                type="button"
-                aria-pressed="false"
-                aria-label="Aker Brygge"
-                data-name="Aker Brygge in Oslo"
-                data-day="img/postcard-earth/akerbrygge-day.webp"
-                data-night="img/postcard-earth/akerbrygge-night.webp"
-                data-film="postcard-earth/akerbrygge"
-                data-alt="The quay of Aker Brygge with its lighthouse and old halls, painted"
-              >
-                <img
-                  data-day="img/postcard-earth/akerbrygge-day-s.webp"
-                  data-night="img/postcard-earth/akerbrygge-night-s.webp"
-                  alt=""
-                  width="300"
-                  height="214"
-                  decoding="async"
-                /></button
-              ><button
-                type="button"
-                aria-pressed="false"
-                aria-label="Damstredet"
-                data-name="Damstredet in Oslo"
-                data-day="img/postcard-earth/damstredet-day.webp"
-                data-night="img/postcard-earth/damstredet-night.webp"
-                data-film="postcard-earth/damstredet"
-                data-alt="A narrow street with old wooden houses in Oslo, painted"
-              >
-                <img
-                  data-day="img/postcard-earth/damstredet-day-s.webp"
-                  data-night="img/postcard-earth/damstredet-night-s.webp"
-                  alt=""
-                  width="300"
-                  height="214"
-                  decoding="async"
-                />
-              </button>
-            </div>
-          </div>
-        </section>
-        <section
-          class="spread earth"
-          id="postcard-earth-2"
-          data-title="Postcard Earth: painted in summer, shown all year - Alp Işık"
-          tabindex="-1"
-          aria-label="Postcard Earth: painted in summer, shown all year - Alp Işık"
-          data-merge
-        >
-          <div class="page left">
-            <span class="flap left earth is-pulled" aria-hidden="true"></span>
-            <figure class="print full tilt-b">
-              <i></i><i></i><i></i><i></i
-              ><img
-                data-day="img/postcard-earth/year-autumn.webp"
-                data-night="img/postcard-earth/year-autumn.webp"
-                alt="The Thames on an autumn morning, painted"
-                width="900"
-                height="1080"
-                decoding="async"
-                data-main
-              />
-              <figcaption data-caption>an autumn morning</figcaption>
-            </figure>
-            <div class="row" role="group" aria-label="Seasons">
-              <button
-                type="button"
-                aria-pressed="true"
-                aria-label="Autumn"
-                data-name="an autumn morning"
-                data-day="img/postcard-earth/year-autumn.webp"
-                data-night="img/postcard-earth/year-autumn.webp"
-                data-alt="The Thames on an autumn morning, painted"
-              >
-                <img
-                  data-day="img/postcard-earth/year-autumn-s.webp"
-                  data-night="img/postcard-earth/year-autumn-s.webp"
-                  alt=""
-                  width="300"
-                  height="214"
-                  decoding="async"
-                /></button
-              ><button
-                type="button"
-                aria-pressed="false"
-                aria-label="Summer"
-                data-name="a summer afternoon"
-                data-day="img/postcard-earth/year-summer.webp"
-                data-night="img/postcard-earth/year-summer.webp"
-                data-alt="The same view on a summer afternoon"
-              >
-                <img
-                  data-day="img/postcard-earth/year-summer-s.webp"
-                  data-night="img/postcard-earth/year-summer-s.webp"
-                  alt=""
-                  width="300"
-                  height="214"
-                  decoding="async"
-                /></button
-              ><button
-                type="button"
-                aria-pressed="false"
-                aria-label="Rain"
-                data-name="rain at seven"
-                data-day="img/postcard-earth/year-rain.webp"
-                data-night="img/postcard-earth/year-rain.webp"
-                data-alt="The same view in the rain, with the lamps on"
-              >
-                <img
-                  data-day="img/postcard-earth/year-rain-s.webp"
-                  data-night="img/postcard-earth/year-rain-s.webp"
-                  alt=""
-                  width="300"
-                  height="214"
-                  decoding="async"
-                /></button
-              ><button
-                type="button"
-                aria-pressed="false"
-                aria-label="Winter"
-                data-name="snow at noon"
-                data-day="img/postcard-earth/year-winter.webp"
-                data-night="img/postcard-earth/year-winter.webp"
-                data-alt="The same view in the snow"
-              >
-                <img
-                  data-day="img/postcard-earth/year-winter-s.webp"
-                  data-night="img/postcard-earth/year-winter-s.webp"
-                  alt=""
-                  width="300"
-                  height="214"
-                  decoding="async"
-                /></button
-              ><button
-                type="button"
-                aria-pressed="false"
-                aria-label="Night"
-                data-name="eleven at night"
-                data-day="img/postcard-earth/year-night.webp"
-                data-night="img/postcard-earth/year-night.webp"
-                data-alt="The same view at night"
-              >
-                <img
-                  data-day="img/postcard-earth/year-night-s.webp"
-                  data-night="img/postcard-earth/year-night-s.webp"
-                  alt=""
-                  width="300"
-                  height="214"
-                  decoding="async"
-                />
-              </button>
-            </div>
-          </div>
-          <div class="page right">
-            <h3>Painted in summer,<br />shown all year</h3>
-            <p class="text">
-              Each place is painted as a summer noon. The snow, the rain, the wind and the night are code.
-            </p>
-            <p class="text">The graphics card works out the light of every pixel, in about 1&nbsp;ms a frame.</p>
-            <p class="typed">
-              <b>Made with</b> plain JavaScript, WebGL&nbsp;2, Vite, Vitest and Playwright. No framework.
-            </p>
-            <img
-              class="sketch globe"
-              data-day="img/sketches/globe.webp"
-              alt=""
-              width="218"
-              height="327"
-              decoding="sync"
-            />
-          </div>
-        </section>
-        <section
-          class="spread chorelog"
-          id="chorelog"
-          data-title="ChoreLog - Alp Işık"
-          tabindex="-1"
-          aria-label="ChoreLog - Alp Işık"
-          data-merge
-        >
-          <div class="page left">
-            <h2>ChoreLog</h2>
-            <p class="what">
-              A phone app for the chores at home. One tap logs a chore, you earn points, and everyone sees who did what.
-            </p>
-            <p class="text">I&nbsp;made it for my own household.</p>
-            <figure class="print view tilt-b">
-              <i></i><i></i><i></i><i></i
-              ><img
-                data-day="img/chorelog/race-day.webp"
-                data-night="img/chorelog/race-night.webp"
-                alt="The points of this month, with a streak for each person"
-                width="736"
-                height="702"
-                decoding="async"
-              />
-              <figcaption>who has the most points</figcaption>
-            </figure>
-            <div class="last">
-              <p class="links">
-                <a class="slip first" data-live="chorelog" hidden>Open it live</a>
-                <a class="slip first" href="https://github.com/alp-isik/chorelog">Read the code</a>
-              </p>
-              <img
-                class="sketch"
-                data-day="img/sketches/washing.webp"
-                alt=""
-                width="336"
-                height="237"
-                decoding="sync"
-              />
-            </div>
-          </div>
-          <div class="page right">
-            <span class="flap right chorelog" aria-hidden="true"></span>
-            <figure class="print phone main tilt-a">
-              <i></i><i></i><i></i><i></i
-              ><span class="film" data-film="chorelog/list"
-                ><img
-                  data-day="img/chorelog/list-day.webp"
-                  data-night="img/chorelog/list-night.webp"
-                  alt="The list of chores: a tap on the check logs one, and the points go up"
-                  width="780"
-                  height="1484"
-                  decoding="async" /><button class="pause" type="button" aria-label="Stop the film">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path class="bars" d="M8.5 5v14M15.5 5v14" />
-                    <path class="go" d="M8 5l11 7-11 7z" />
-                  </svg></button
-              ></span>
-              <figcaption>one tap, three points</figcaption>
-            </figure>
-          </div>
-        </section>
-        <section
-          class="spread chorelog"
-          id="chorelog-2"
-          data-title="ChoreLog: when the signal drops - Alp Işık"
-          tabindex="-1"
-          aria-label="ChoreLog: when the signal drops - Alp Işık"
-          data-merge
-        >
-          <div class="page left">
-            <span class="flap left chorelog is-pulled" aria-hidden="true"></span>
-            <div class="two even">
-              <figure class="print phone tilt-b">
-                <i></i><i></i><i></i><i></i
-                ><img
-                  data-day="img/chorelog/stats-day.webp"
-                  data-night="img/chorelog/stats-night.webp"
-                  alt="The log of today and yesterday: who did what, and when"
-                  width="780"
-                  height="1688"
-                  decoding="async"
-                />
-                <figcaption>who did what</figcaption>
-              </figure>
-              <figure class="print phone tilt-a">
-                <i></i><i></i><i></i><i></i
-                ><img
-                  data-day="img/chorelog/often-day.webp"
-                  data-night="img/chorelog/often-night.webp"
-                  alt="How often each chore was done, with a bar in the color of each person"
-                  width="780"
-                  height="1688"
-                  decoding="async"
-                />
-                <figcaption>how often</figcaption>
-              </figure>
-            </div>
-          </div>
-          <div class="page right">
-            <h3>When the signal drops</h3>
-            <p class="text">
-              A phone can lose its signal in the middle of a tap. So each log gets its own random id: send it twice, and
-              it still counts once.
-            </p>
-            <p class="text">More than 200 API tests run against a real MySQL database.</p>
-            <p class="typed">
-              <b>Made with</b> React, Tailwind&nbsp;CSS, Node.js, Express, MySQL, Sequelize and Docker
-            </p>
-            <img class="sketch" data-day="img/sketches/dishes.webp" alt="" width="318" height="248" decoding="sync" />
-          </div>
-        </section>
-        <section
-          class="spread lever"
-          id="lever"
-          data-title="Pull the Lever - Alp Işık"
-          tabindex="-1"
-          aria-label="Pull the Lever - Alp Işık"
-          data-merge
-        >
-          <div class="page left">
-            <h2>Pull the Lever</h2>
-            <p class="what">
-              A game of trolley problems in a toy world. Pick a track, then see how many people would do the same.
-            </p>
-            <div class="beside">
-              <p class="text">The tram is a toy.<br />The guilt is real.</p>
-              <img class="sketch" data-day="img/sketches/tracks.webp" alt="" width="440" height="308" decoding="sync" />
-            </div>
-            <figure class="print group tilt-b">
-              <i></i><i></i><i></i><i></i
-              ><img
-                data-day="img/pull-the-lever/group-photo-day.webp"
-                data-night="img/pull-the-lever/group-photo-night.webp"
-                alt="Everyone the player hit stands in two rows for a group photo"
-                width="1100"
-                height="471"
-                decoding="async"
-              />
-              <figcaption>everyone you hit, at the end</figcaption>
-            </figure>
-            <div class="last">
-              <p class="links">
-                <a class="slip first" data-live="lever" hidden>Open it live</a>
-                <a class="slip first" href="https://github.com/alp-isik/pull-the-lever">Read the code</a>
-              </p>
-            </div>
-          </div>
-          <div class="page right">
-            <span class="flap right lever" aria-hidden="true"></span>
-            <figure class="print full game tilt-b">
-              <i></i><i></i><i></i><i></i
-              ><span class="film" data-film="pull-the-lever/vote"
-                ><img
-                  data-day="img/pull-the-lever/vote-day.webp"
-                  data-night="img/pull-the-lever/vote-night.webp"
-                  alt="One vote in the game: the player pulls the lever, the tram takes the side track and hits a car"
-                  width="900"
-                  height="1146"
-                  decoding="async" /><button class="pause" type="button" aria-label="Stop the film">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path class="bars" d="M8.5 5v14M15.5 5v14" />
-                    <path class="go" d="M8 5l11 7-11 7z" />
-                  </svg></button
-              ></span>
-              <figcaption data-caption>a stranger, or your ex’s car?</figcaption>
-            </figure>
-          </div>
-        </section>
-        <section
-          class="spread lever"
-          id="lever-2"
-          data-title="Pull the Lever: a hundred votes at once - Alp Işık"
-          tabindex="-1"
-          aria-label="Pull the Lever: a hundred votes at once - Alp Işık"
-          data-merge
-        >
-          <div class="page left">
-            <span class="flap left lever is-pulled" aria-hidden="true"></span>
-            <figure class="print world tilt-a">
-              <i></i><i></i><i></i><i></i
-              ><img
-                data-day="img/pull-the-lever/tram-oslo-day.webp"
-                data-night="img/pull-the-lever/tram-oslo-night.webp"
-                alt="A toy tram in the colors of Oslo drives toward five people on the track"
-                width="1000"
-                height="641"
-                decoding="async"
-                data-main
-              />
-              <figcaption data-caption>Oslo</figcaption>
-            </figure>
-            <div class="row" role="group" aria-label="Trams">
-              <button
-                type="button"
-                aria-pressed="true"
-                aria-label="Oslo"
-                data-name="Oslo"
-                data-day="img/pull-the-lever/tram-oslo-day.webp"
-                data-night="img/pull-the-lever/tram-oslo-night.webp"
-                data-alt="A toy tram in the colors of Oslo drives toward five people on the track"
-              >
-                <img
-                  data-day="img/pull-the-lever/tram-oslo-day-s.webp"
-                  data-night="img/pull-the-lever/tram-oslo-night-s.webp"
-                  alt=""
-                  width="300"
-                  height="214"
-                  decoding="async"
-                /></button
-              ><button
-                type="button"
-                aria-pressed="false"
-                aria-label="Istanbul"
-                data-name="Istanbul"
-                data-day="img/pull-the-lever/tram-istanbul-day.webp"
-                data-night="img/pull-the-lever/tram-istanbul-night.webp"
-                data-alt="A toy tram in the colors of Istanbul drives toward five people on the track"
-              >
-                <img
-                  data-day="img/pull-the-lever/tram-istanbul-day-s.webp"
-                  data-night="img/pull-the-lever/tram-istanbul-night-s.webp"
-                  alt=""
-                  width="300"
-                  height="214"
-                  decoding="async"
-                /></button
-              ><button
-                type="button"
-                aria-pressed="false"
-                aria-label="Lisbon"
-                data-name="Lisbon"
-                data-day="img/pull-the-lever/tram-lisbon-day.webp"
-                data-night="img/pull-the-lever/tram-lisbon-night.webp"
-                data-alt="A toy tram in the colors of Lisbon drives toward five people on the track"
-              >
-                <img
-                  data-day="img/pull-the-lever/tram-lisbon-day-s.webp"
-                  data-night="img/pull-the-lever/tram-lisbon-night-s.webp"
-                  alt=""
-                  width="300"
-                  height="214"
-                  decoding="async"
-                /></button
-              ><button
-                type="button"
-                aria-pressed="false"
-                aria-label="Melbourne"
-                data-name="Melbourne"
-                data-day="img/pull-the-lever/tram-melbourne-day.webp"
-                data-night="img/pull-the-lever/tram-melbourne-night.webp"
-                data-alt="A toy tram in the colors of Melbourne drives toward five people on the track"
-              >
-                <img
-                  data-day="img/pull-the-lever/tram-melbourne-day-s.webp"
-                  data-night="img/pull-the-lever/tram-melbourne-night-s.webp"
-                  alt=""
-                  width="300"
-                  height="214"
-                  decoding="async"
-                /></button
-              ><button
-                type="button"
-                aria-pressed="false"
-                aria-label="The countryside"
-                data-name="the countryside"
-                data-day="img/pull-the-lever/tram-countryside-day.webp"
-                data-night="img/pull-the-lever/tram-countryside-night.webp"
-                data-alt="A toy tram in the colors of the countryside drives toward five people on the track"
-              >
-                <img
-                  data-day="img/pull-the-lever/tram-countryside-day-s.webp"
-                  data-night="img/pull-the-lever/tram-countryside-night-s.webp"
-                  alt=""
-                  width="300"
-                  height="214"
-                  decoding="async"
-                />
-              </button>
-            </div>
-          </div>
-          <div class="page right">
-            <h3>A hundred votes at once</h3>
-            <p class="text">When many people voted at the same moment, SQLite made them block each other.</p>
-            <p class="text">
-              Now a unique key in the database stops a second vote. In my test, 100 players vote at once and no vote is
-              lost.
-            </p>
-            <p class="typed">
-              <b>Made with</b> React, Tailwind&nbsp;CSS, Express, Sequelize, SQLite and the Web Animations API
-            </p>
-            <img
-              class="sketch lever"
-              data-day="img/sketches/lever.webp"
-              alt=""
-              width="298"
-              height="291"
-              decoding="sync"
-            />
-          </div>
-        </section>
-        <section class="spread about" id="about" data-title="About Alp Işık" tabindex="-1" aria-label="About Alp Işık">
-          <div class="page left">
-            <figure class="print me tilt-b">
-              <i></i><i></i><i></i><i></i
-              ><img
-                data-day="img/about/alp-ekeberg.webp"
-                alt="Alp Işık at Ekeberg, with Oslo behind him"
-                width="680"
-                height="650"
-                decoding="sync"
-              />
-            </figure>
-            <h2>About me</h2>
-            <p class="what">
-              I&nbsp;came to coding the long way: journalism, then cabin crew, then coffee. All three taught me to ask
-              until I&nbsp;understand.
-            </p>
-            <ul class="tags" aria-label="Languages">
-              <li><b>Turkish</b> <span>native</span></li>
-              <li><b>English</b> <span>C2</span></li>
-              <li><b>Norwegian</b> <span>B2 spoken</span></li>
+    <main class="paper">
+      <header class="title-block">
+        <img
+          class="photo"
+          src="img/about/alp-portrait.webp"
+          width="520"
+          height="650"
+          alt="Alp Işık at Ekeberg, with Oslo behind him"
+        />
+        <div class="who">
+          <h1>Alp Işık</h1>
+          <p>I build full&#8209;stack web apps.</p>
+        </div>
+        <p class="looking">
+          I’m in year&nbsp;2 of back-end development at Noroff in Oslo, and I’m looking for a position as a
+          full&#8209;stack developer.
+        </p>
+        <div class="reach">
+          <address class="contact">
+            <a class="button main" href="mailto:alp@isik.no">alp@isik.no</a>
+            <a class="button" href="alp-isik-cv.pdf">CV</a>
+            <a class="button" href="https://github.com/alp-isik">GitHub</a>
+            <a class="button" href="https://www.linkedin.com/in/alp-isik">LinkedIn</a>
+          </address>
+          <nav aria-label="Look of this page">
+            <ul class="looks">
+              <li><span aria-current="true">Black print</span></li>
+              <li><a href="album/">Photo album</a></li>
             </ul>
-          </div>
-          <div class="page right">
-            <span class="flap right about" aria-hidden="true"></span>
-            <h3>How I got here</h3>
-            <ol class="way">
-              <li>
-                <img data-day="img/about/press-pass.webp" alt="" width="332" height="464" decoding="sync" />
-                <div>
-                  <h4>Journalism</h4>
-                  <span class="date">2017 - 2021</span>
-                  <p>A bachelor’s degree in Kastamonu, Turkey.</p>
-                </div>
-              </li>
-              <li>
-                <img data-day="img/about/wings.webp" alt="" width="464" height="151" decoding="sync" />
-                <div>
-                  <h4>Cabin crew</h4>
-                  <span class="date">2022</span>
-                  <p>More than 100 flights. I&nbsp;still know where the exits are.</p>
-                </div>
-              </li>
-              <li>
-                <img data-day="img/about/mitten.webp" alt="" width="326" height="464" decoding="sync" />
-                <div>
-                  <h4>Oslo</h4>
-                  <p>A new country, and a new language to learn.</p>
-                </div>
-              </li>
-              <li>
-                <img data-day="img/about/paper-cup.webp" alt="" width="393" height="405" decoding="sync" />
-                <div>
-                  <h4>Starbucks</h4>
-                  <span class="date">since 2024</span>
-                  <p>
-                    Barista. I&nbsp;also tried a staffing plan for my store for one month, made with a Node.js script.
-                  </p>
-                </div>
-              </li>
-              <li>
-                <img data-day="img/about/student-card.webp" alt="" width="464" height="292" decoding="sync" />
-                <div>
-                  <h4>Noroff</h4>
-                  <span class="date">since 2025</span>
-                  <p>Back-end development. Year&nbsp;1: an A on average.</p>
-                </div>
-              </li>
-            </ol>
-          </div>
-        </section>
-        <section
-          class="spread about"
-          id="next"
-          data-title="What I work with - Alp Işık"
-          tabindex="-1"
-          aria-label="What I work with - Alp Işık"
-        >
-          <div class="page left">
-            <span class="flap left about is-pulled" aria-hidden="true"></span>
-            <h3>What I work with</h3>
-            <div class="kits">
-              <section class="kit">
-                <h4>Back end</h4>
-                <ul>
-                  <li>Node.js</li>
-                  <li>Express</li>
-                  <li>REST APIs</li>
-                  <li>Sequelize</li>
-                  <li>MySQL</li>
-                  <li>SQLite</li>
-                  <li>JWT</li>
-                </ul>
-              </section>
-              <section class="kit">
-                <h4>Front end</h4>
-                <ul>
-                  <li>React</li>
-                  <li>React Router</li>
-                  <li>Tailwind CSS</li>
-                  <li>Vite</li>
-                </ul>
-              </section>
-              <section class="kit">
-                <h4>Tests</h4>
-                <ul>
-                  <li>Jest</li>
-                  <li>Supertest</li>
-                  <li>Vitest</li>
-                  <li>Playwright</li>
-                </ul>
-              </section>
-              <section class="kit">
-                <h4>Tools</h4>
-                <ul>
-                  <li>Docker</li>
-                  <li>Docker Compose</li>
-                  <li>GitHub Actions</li>
-                  <li>AI tools</li>
-                </ul>
-              </section>
-            </div>
-          </div>
-          <div class="page right">
-            <h3>The next photo</h3>
-            <p class="text">I&nbsp;finish at Noroff in June 2027. This spot is free for what comes next.</p>
-            <figure class="print empty tilt-a">
-              <i></i><i></i><i></i><i></i>
-              <p>my first day as a developer</p>
-            </figure>
-            <p class="links"><a class="slip" href="mailto:alp@isik.no">alp@isik.no</a></p>
-            <img class="sketch" data-day="img/sketches/laptop.webp" alt="" width="310" height="224" decoding="sync" />
-          </div>
-        </section>
-        <section
-          class="spread is-cover"
-          id="end"
-          data-title="The end of the album - Alp Işık"
-          tabindex="-1"
-          aria-label="The end of the album - Alp Işık"
-        >
-          <div class="page left">
-            <button class="cover back" type="button" data-turn="-1" aria-label="Open the album"></button>
-            <div class="card-note">
-              <p>That was the album.<br />Say hi!</p>
-              <p class="links">
-                <a class="slip" href="mailto:alp@isik.no">alp@isik.no</a>
-                <a class="slip" href="https://github.com/alp-isik">GitHub</a>
-                <a class="slip" href="https://www.linkedin.com/in/alp-isik">LinkedIn</a>
-                <a class="slip" href="alp-isik-cv.pdf">CV</a>
-              </p>
-              <p class="links"><a class="slip" href="#hello">Back to the first page</a></p>
-            </div>
-          </div>
-          <div class="page right" data-empty></div>
-        </section>
-      </main>
-      <button class="corner prev" type="button" data-turn="-1" aria-label="Page back"></button>
-      <button class="corner next" type="button" data-turn="1" aria-label="Next page"></button>
-    </div>
-    <div class="desk" style="--album: 36">
-      <button
-        class="lamp thing"
-        type="button"
-        role="switch"
-        aria-checked="false"
-        aria-label="Night"
-        style="--iw: 24.316; --ih: 33.706; --p: 5.908"
-      >
-        <img data-day="img/desk/lamp.webp" data-night="img/desk/lamp-night.webp" alt="" /><b class="switch"
-          ><svg viewBox="0 0 24 24" aria-hidden="true">
-            <g class="sun">
-              <circle cx="12" cy="12" r="5" />
-              <path
-                d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M19.2 4.8l-1.7 1.7M6.5 17.5l-1.7 1.7"
-              />
-            </g>
-            <path class="moon" d="M20.5 14.6A9 9 0 0 1 9.4 3.5a9 9 0 1 0 11.1 11.1z" /></svg
-        ></b>
-      </button>
-      <button
-        class="speaker thing"
-        type="button"
-        role="switch"
-        aria-checked="false"
-        aria-label="Sound"
-        style="--iw: 20.391; --ih: 10.652; --p: 3.196"
-      >
-        <img data-day="img/desk/speaker.webp" data-night="img/desk/speaker-night.webp" alt="" /><b class="switch"
-          ><svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3.4 9.6h3.2l4.6-4v12.8l-4.6-4H3.4z" />
-            <path class="on" d="M14.8 9a4.4 4.4 0 0 1 0 6M17.8 6a8.6 8.6 0 0 1 0 12" />
-            <path class="off" d="M15.4 9.4l5.2 5.2M20.6 9.4l-5.2 5.2" /></svg></b
-        ><span class="notes" aria-hidden="true"
-          ><svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M9 17.6V5.4l10-2v12.2" />
-            <ellipse cx="6.6" cy="17.8" rx="2.6" ry="2.1" />
-            <ellipse cx="16.6" cy="15.8" rx="2.6" ry="2.1" /></svg
-          ><svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M9 17.6V5.4l10-2v12.2" />
-            <ellipse cx="6.6" cy="17.8" rx="2.6" ry="2.1" />
-            <ellipse cx="16.6" cy="15.8" rx="2.6" ry="2.1" /></svg
-          ><svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M9 17.6V5.4l10-2v12.2" />
-            <ellipse cx="6.6" cy="17.8" rx="2.6" ry="2.1" />
-            <ellipse cx="16.6" cy="15.8" rx="2.6" ry="2.1" /></svg
-        ></span>
-      </button>
-      <button
-        class="tram thing"
-        type="button"
-        aria-label="Push the toy tram"
-        style="--iw: 13.134; --ih: 8.241; --p: 2.067"
-      >
-        <img data-day="img/desk/tram.webp" data-night="img/desk/tram-night.webp" alt="" />
-      </button>
-      <img
-        class="controller thing"
-        data-day="img/desk/controller.webp"
-        data-night="img/desk/controller-night.webp"
-        alt=""
-        style="--iw: 22.357; --ih: 16.598; --p: 3.178"
-      />
-      <img
-        class="plant thing"
-        data-day="img/desk/plant.webp"
-        data-night="img/desk/plant-night.webp"
-        alt=""
-        style="--iw: 28.629; --ih: 28.266; --p: 5.565"
-      />
-      <img
-        class="pencil thing"
-        data-day="img/desk/pencil.webp"
-        data-night="img/desk/pencil-night.webp"
-        alt=""
-        style="--iw: 4.13; --ih: 16.587; --p: 1.435"
-      />
-      <img
-        class="eraser thing"
-        data-day="img/desk/eraser.webp"
-        data-night="img/desk/eraser-night.webp"
-        alt=""
-        style="--iw: 5.587; --ih: 9.087; --p: 1.739"
-      />
-      <button
-        class="cube thing"
-        type="button"
-        aria-label="Pick up the puzzle cube"
-        style="--iw: 13.391; --ih: 15.152; --p: 3.826"
-      >
-        <img data-day="img/desk/cube.webp" data-night="img/desk/cube-night.webp" alt="" />
-      </button>
-      <button
-        class="latte thing"
-        type="button"
-        aria-label="Warm the latte up"
-        style="--iw: 20.435; --ih: 20.413; --p: 2.717"
-      >
-        <img data-day="img/desk/latte.webp" data-night="img/desk/latte-night.webp" alt="" /><i></i><i></i><i></i>
-      </button>
-    </div>
-    <div class="glow" aria-hidden="true"></div>
-    <script>
-      // The one place for the live addresses. An app without one shows no "Live" button yet.
-      const live = { earth: 'https://alp-isik.github.io/postcard-earth/', chorelog: '', lever: '' };
-      for (const a of document.querySelectorAll('[data-live]')) {
-        const address = live[a.dataset.live];
-        a.hidden = !address;
-        if (address) a.href = address;
-      }
+          </nav>
+        </div>
+      </header>
 
-      // album.js did not come, broke or takes too long: Hello shows as it stands here, with its pictures and links.
-      // When album.js still comes, it takes over.
-      const { dataset } = document.documentElement;
-      const asItIs = document.querySelector('.stage').outerHTML;
-      const isWithoutScript = () => 'noScript' in dataset;
-      function showAsItIs() {
-        document.querySelector('.stage').outerHTML = asItIs;
-        for (const img of document.querySelectorAll('#hello img[data-day]')) img.src = img.dataset[dataset.theme];
-        Object.assign(dataset, { noScript: '', open: 'hello', boards: 'left right' });
-        for (const name of ['loading', 'turning', 'opening']) delete dataset[name];
-      }
-      addEventListener('error', () => isWithoutScript() && showAsItIs());
-      setTimeout(() => 'loading' in dataset && showAsItIs(), 6000 - performance.now());
-      // The part of a broken album.js that still listens must not turn the page.
-      for (const type of ['click', 'keydown', 'pointerdown'])
-        addEventListener(type, (e) => isWithoutScript() && e.stopImmediatePropagation(), true);
-    </script>
-    <script type="module" src="js/album.js" onerror="showAsItIs()"></script>
+      <section class="projects" aria-labelledby="projects-title">
+        <div class="projects-head">
+          <h2 id="projects-title">My projects</h2>
+          <nav aria-label="Projects">
+            <ul class="project-names" id="project-names"></ul>
+          </nav>
+          <button class="quiet" id="films" type="button">Stop the films</button>
+        </div>
+        <div class="project-list" id="projects">
+          <p class="without-script">
+            The drawings of my projects need JavaScript. Without it, their code is on
+            <a href="https://github.com/alp-isik">GitHub</a>.
+          </p>
+        </div>
+      </section>
+
+      <section class="also" aria-labelledby="also-title">
+        <h2 id="also-title">Also built</h2>
+        <ul>
+          <li>
+            <h3>AdventureWorks</h3>
+            <p class="kind">School project</p>
+            <p>
+              Three small servers behind one gateway read a sample shop database on Azure, with a React site and Power
+              BI reports.
+            </p>
+          </li>
+          <li>
+            <h3>Restaurant ordering</h3>
+            <p class="kind">School project</p>
+            <p>
+              Customers order, employees serve, and the manager sees the numbers. Each of the three has its own small
+              server.
+            </p>
+          </li>
+          <li>
+            <h3>Facts API</h3>
+            <p class="kind">School project</p>
+            <p>A small API in Docker. Each push to GitHub ran the tests and sent it to Azure.</p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="way" aria-labelledby="way-title">
+        <h2 id="way-title">How I got here</h2>
+        <ol class="years">
+          <li>
+            <p class="dimension">2017 - 2021</p>
+            <h3>Journalism</h3>
+            <p>A bachelor’s degree in Kastamonu, Turkey.</p>
+          </li>
+          <li>
+            <p class="dimension">2022</p>
+            <h3>Cabin crew</h3>
+            <p>More than 100 flights. I still know where the exits are.</p>
+          </li>
+          <li>
+            <p class="dimension">since 2024</p>
+            <h3>Starbucks</h3>
+            <p>Barista. I also made a staffing plan for my store, a one-month trial with a Node.js script.</p>
+          </li>
+          <li>
+            <p class="dimension">2025 - 2027</p>
+            <h3>Noroff</h3>
+            <p>Back-end development. Year 1: an A on average. I finish in June 2027.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="parts" aria-labelledby="parts-title">
+        <h2 id="parts-title">What I work with</h2>
+        <dl class="tool-groups">
+          <div>
+            <dt>Back end</dt>
+            <dd>Node.js, Express, REST APIs, Sequelize, MySQL, SQLite, JWT</dd>
+          </div>
+          <div>
+            <dt>Front end</dt>
+            <dd>React, React Router, Tailwind CSS, Vite</dd>
+          </div>
+          <div>
+            <dt>Tests</dt>
+            <dd>Jest, Supertest, Vitest, Playwright</dd>
+          </div>
+          <div>
+            <dt>Tools</dt>
+            <dd>Docker, Docker Compose, GitHub Actions, AI tools</dd>
+          </div>
+        </dl>
+      </section>
+
+      <footer>
+        <p>Say hi!</p>
+        <a class="button main" href="mailto:alp@isik.no">alp@isik.no</a>
+      </footer>
+    </main>
+
+    <dialog class="code" id="code" aria-labelledby="code-title"></dialog>
   </body>
 </html>
