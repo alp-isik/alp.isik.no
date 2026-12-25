@@ -1,0 +1,143 @@
+/* How he got here: a dotted road with a thing from each stop on it, the ones of the photo album. js/road.js lets the road
+   run once from left to right when it comes into view. */
+.road {
+  --stops: 6;
+  --thing: 116px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--stops), minmax(0, 1fr));
+  gap: 0 24px;
+  margin-top: 28px;
+  padding: 0;
+  list-style: none;
+}
+
+/* The road goes through the middle of the things, from the first one to the last */
+.road::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--thing) / 2);
+  right: calc(100% / var(--stops) - var(--thing) / 2 - 20px);
+  left: calc(var(--thing) / 2);
+  border-top: 2px dashed var(--faint);
+}
+
+.road li {
+  position: relative;
+}
+
+.road .thing {
+  display: grid;
+  align-items: center;
+  justify-items: start;
+  height: var(--thing);
+  margin-bottom: 20px;
+}
+
+.road img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 132px;
+  max-height: var(--thing);
+  rotate: var(--lean, 0deg);
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 50%));
+  transition: rotate 300ms var(--calm);
+}
+
+.road .free {
+  display: block;
+  width: 92px;
+  height: 92px;
+  border: 2px dashed var(--line);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.road .date {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.road h3 {
+  margin-top: 2px;
+  font-size: 1.375rem;
+  line-height: 1.25;
+}
+
+.road p:last-child {
+  max-width: 30ch;
+  margin-top: 6px;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+@media (hover: hover) {
+  .road li:hover img {
+    rotate: calc(var(--lean, 0deg) * -1);
+  }
+}
+
+@media (max-width: 1099px) {
+  .road {
+    --thing: 76px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .road::before {
+    top: 24px;
+    right: auto;
+    bottom: 60px;
+    left: calc(var(--thing) / 2 - 1px);
+    border-top: 0;
+    border-left: 2px dashed var(--faint);
+  }
+  .road li {
+    display: grid;
+    grid-template-columns: var(--thing) minmax(0, 1fr);
+    gap: 0 20px;
+    align-items: center;
+  }
+  .road .thing {
+    justify-items: center;
+    margin: 0;
+  }
+  .road img {
+    max-width: 100%;
+  }
+  .road .free {
+    width: 60px;
+    height: 60px;
+  }
+  .road p:last-child {
+    max-width: 44ch;
+    margin-top: 2px;
+  }
+}
+
+/* Before it comes into view, and then one stop after the other */
+@media (prefers-reduced-motion: no-preference) {
+  .road::before {
+    clip-path: inset(-4px 0 -4px 0);
+    transition: clip-path 1500ms linear;
+  }
+  .road .thing > * {
+    transition:
+      opacity 350ms calc(var(--stop) * 260ms) ease-out,
+      scale 450ms calc(var(--stop) * 260ms) cubic-bezier(0.3, 1.6, 0.5, 1),
+      rotate 300ms var(--calm);
+  }
+  .road[data-waiting]::before {
+    clip-path: inset(-4px 100% -4px 0);
+  }
+  .road[data-waiting] .thing > * {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (max-width: 1099px) {
+  .road[data-waiting]::before {
+    clip-path: inset(0 -4px 100% -4px);
+  }
+}

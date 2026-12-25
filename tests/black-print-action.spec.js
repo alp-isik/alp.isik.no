@@ -1,5 +1,5 @@
 // The actions of the black print: the result shows first, on the whole screen of the app, and only then the layers come apart
-// to show how it happened. The first project is open, the others have their drawing behind "How it works".
+// to show how it happened. Without an action each drawing opens by itself, once, when it comes into view.
 import { expect, test } from '@playwright/test';
 
 const SIZES = [
@@ -7,8 +7,10 @@ const SIZES = [
   ['small laptop', { width: 1366, height: 657 }],
   ['phone', { width: 390, height: 844 }],
 ];
+const IDS = ['postcard-earth', 'chorelog', 'pull-the-lever'];
 const getProject = (page, id) => page.locator(`#project-${id}`);
-const getHow = (project) => project.getByRole('button', { name: 'How it works' });
+const getDrawing = (project) => project.locator('.drawing');
+const pressClock = (project) => project.getByRole('button', { name: 'Turn the clock to 22:00' }).click();
 const getAmount = (project) =>
   project.locator('.drawing').evaluate((one) => getComputedStyle(one).getPropertyValue('--open'));
 
@@ -55,24 +57,108 @@ for (const [name, viewport] of SIZES) {
 }
 
 for (const [name, viewport] of SIZES.slice(0, 2)) {
-  test(`most of the painting is in the first view of a ${name}, and it stays whole`, async ({ page }) => {
+  test(`on a ${name} the painting is whole in the first view, and each drawing opens by itself`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto('/');
-    const project = getProject(page, 'postcard-earth');
-    expect(await readShare(project.locator('.pane.screen'))).toBeGreaterThan(0.6);
-    // Longer than the drawing of the page on the first visit
-    await page.waitForTimeout(2500);
-    expect(Number(await getAmount(project))).toBe(0);
+    const first = getProject(page, 'postcard-earth');
+    expect(await readShare(first.locator('.pane.screen'))).toBeGreaterThan(0.6);
+    expect(Number(await getAmount(first))).toBe(0);
+    for (const id of IDS) {
+      const project = getProject(page, id);
+      await expect(getDrawing(project)).toHaveAttribute('data-state', 'waiting');
+      await getDrawing(project).evaluate((one) => one.scrollIntoView({ block: 'center' }));
+      await expect(getDrawing(project)).toHaveAttribute('data-state', 'open');
+      await expect.poll(async () => Number(await getAmount(project))).toBe(1);
+    }
   });
 }
 
-test('a press on "In one piece" ends the action and brings the day back', async ({ page }) => {
+test('a drawing that the visitor closed stays closed', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#project-chorelog');
+  const project = getProject(page, 'chorelog');
+  await expect(getDrawing(project)).toHaveAttribute('data-state', 'open');
+  await project.getByRole('button', { name: 'Assembled' }).click();
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(getDrawing(project)).not.toBeInViewport();
+  await getDrawing(project).evaluate((one) => one.scrollIntoView({ block: 'center' }));
+  // Longer than a drawing waits before it opens
+  await page.waitForTimeout(1500);
+  await expect(getDrawing(project)).toHaveAttribute('data-state', 'closed');
+});
+
+test('with less motion every drawing is open at once', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  for (const id of IDS) expect(Number(await getAmount(getProject(page, id)))).toBe(1);
+});
+
+test('on a phone a drawing waits for a tap on "Layers"', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  for (const id of IDS) {
+    const project = getProject(page, id);
+    await getDrawing(project).evaluate((one) => one.scrollIntoView());
+    // Longer than a drawing waits before it opens, also on the first visit
+    await page.waitForTimeout(2500);
+    await expect(project.getByRole('heading', { name: 'The data' })).toBeHidden();
+    await project.getByRole('button', { name: 'Layers' }).click();
+    await expect(project.getByRole('heading', { name: 'The data' })).toBeVisible();
+  }
+});
+
+test('an action pressed before the drawing opened keeps it whole until the result was seen', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  // Not the first visit: there the drawing waits longer, for the page that draws itself.
+  await page.reload();
+  const project = getProject(page, 'postcard-earth');
+  // The page itself takes the time, so a slow computer does not matter.
+  await project.evaluate((element) => {
+    window.times = {};
+    const [night, drawing] = [element.querySelector('.later'), element.querySelector('.drawing')];
+    new MutationObserver(() => {
+      if (night.hasAttribute('data-shown')) window.times.night ??= performance.now();
+      if (drawing.dataset.state === 'open') window.times.open ??= performance.now();
+    }).observe(element, { attributes: true, subtree: true });
+  });
+  await pressClock(project);
+  await expect(getDrawing(project)).toHaveAttribute('data-state', 'open', { timeout: 10_000 });
+  const { night, open } = await page.evaluate(() => window.times);
+  expect(open - night).toBeGreaterThan(2000);
+});
+
+for (const [when, wait] of [
+  ['while the drawing opens', (drawing) => expect(drawing).toHaveAttribute('data-moving')],
+  ['after the drawing opened', (drawing) => expect(drawing.getByRole('slider')).toHaveValue('1')],
+]) {
+  test(`an action pressed ${when} shows its result and goes on`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    const project = getProject(page, 'postcard-earth');
+    await project.evaluate((one) => one.scrollIntoView());
+    await wait(getDrawing(project));
+    await pressClock(project);
+    const night = project.locator('.later');
+    await expect(night).toHaveCSS('opacity', '1', { timeout: 2000 });
+    await expect(project.locator('.count')).toHaveText('1 of 5');
+    await expect.poll(() => readShare(night)).toBeGreaterThan(0.99);
+    await expect(project.locator('.count')).toHaveText('2 of 5', { timeout: 10_000 });
+    await expect(project.locator('.part.is-on')).toHaveText('climate');
+    await expect(project.locator('.lines .light')).toBeVisible();
+    expect(Number(await getAmount(project))).toBe(1);
+    await expect(night).toHaveCSS('opacity', '1');
+  });
+}
+
+test('a press on "Assembled" ends the action and brings the day back', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   const project = getProject(page, 'postcard-earth');
-  await project.getByRole('button', { name: 'Turn the clock to 22:00' }).click();
+  await pressClock(project);
   await expect(project.locator('.count')).toHaveText('2 of 5', { timeout: 10_000 });
-  await project.getByRole('button', { name: 'In one piece' }).click();
+  await project.getByRole('button', { name: 'Assembled' }).click();
   await expect(project.locator('.later')).toHaveCSS('opacity', '0');
   await expect(project.getByRole('button', { name: 'Turn the clock to 22:00' })).toBeVisible();
   await expect.poll(async () => Number(await getAmount(project))).toBe(0);
@@ -87,7 +173,6 @@ for (const [id, action, [from, to]] of [
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     const project = getProject(page, id);
-    await getHow(project).click();
     await project.locator('.action').getByRole('button', { name: action }).click();
     await expect(project.locator('.count')).toHaveText(/^2 of/, { timeout: 10_000 });
     const film = project.locator('.pane video');
@@ -100,28 +185,6 @@ for (const [id, action, [from, to]] of [
   });
 }
 
-test('"How it works" opens and closes with the keyboard, and what stands over it stays in place', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/#project-chorelog');
-  const project = getProject(page, 'chorelog');
-  const how = getHow(project);
-  await expect(project.locator('.inside')).toBeHidden();
-  const readPlace = () => how.evaluate((one) => one.getBoundingClientRect().top + scrollY);
-  const place = await readPlace();
-  await how.focus();
-  await page.keyboard.press('Enter');
-  await expect(how).toHaveAttribute('aria-expanded', 'true');
-  await expect(project.locator('.inside')).toBeVisible();
-  await expect(project.getByRole('button', { name: 'services see the code' })).toBeVisible();
-  await expect(how).toBeFocused();
-  await expect(how).toBeInViewport({ ratio: 1 });
-  expect(await readPlace()).toBe(place);
-  await page.keyboard.press('Enter');
-  await expect(how).toHaveAttribute('aria-expanded', 'false');
-  await expect(project.locator('.inside')).toBeHidden();
-});
-
 test('no line of code is cut off on a laptop or on a phone', async ({ page }) => {
   for (const viewport of [
     { width: 1366, height: 657 },
@@ -129,16 +192,9 @@ test('no line of code is cut off on a laptop or on a phone', async ({ page }) =>
   ]) {
     await page.setViewportSize(viewport);
     await page.goto('/');
-    for (const id of ['postcard-earth', 'chorelog', 'pull-the-lever']) {
+    for (const id of IDS) {
       const project = getProject(page, id);
-      if (id === 'postcard-earth') {
-        await project
-          .getByRole('button', { name: /^(Taken apart|Layers of)/ })
-          .first()
-          .click();
-      } else {
-        await getHow(project).click();
-      }
+      await project.getByRole('button', { name: /^(Exploded|Layers of)/ }).click();
       for (const part of await project.locator('.has-code').all()) {
         await part.click();
         const code = page.locator('#code pre');

@@ -4,9 +4,9 @@
 
 My portfolio, in two looks. A small switch on the first page of each one goes to the other.
 
-**The black print** is the front page: each project as a technical drawing. The app comes apart into its layers when you ask for it, from what you see down to the data. You can follow one tap through all of them, open real lines of the code, and play with one hard part of each app.
+**The black print** is the front page: each project as a technical drawing. The app comes apart into its layers as you scroll to it, from what you see down to the data. On a phone it waits for a tap. You can follow one tap through all of them, open real lines of the code, and play with one hard part of each app.
 
-![The name, the links and the first project, whose layers stand apart on drawing paper](docs/black-print.webp)
+![The name, the links and the first project, whose layers stand apart in the middle of the drawing paper](docs/black-print.webp)
 
 **The photo album**, at [alp.isik.no/album](https://alp.isik.no/album/), lies shut on a desk and opens by itself. You turn its pages to see the same projects, with pictures and short films of the real apps. The desk follows your system: daylight from a window, or a lamp at night.
 

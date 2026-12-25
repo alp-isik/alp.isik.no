@@ -1,4 +1,5 @@
-/* The colors, the type, the buttons and the foot of the page. The only color on the page is in the apps and the photo. */
+/* The colors, the type, the buttons and the foot of the page. The only color on the page is in the apps, the photo and
+   the things on the road. */
 @font-face {
   font-family: Jost;
   font-weight: 200 500;
@@ -24,7 +25,7 @@
   --paper-raised: #14181c;
   --ink: #eef2f4;
   --muted: #a3afb7;
-  --faint: #78838a; /* for words out of the light: 4.9:1 on the paper */
+  --faint: #78838a; /* the dashes of the road */
   --line: #cfdae1;
   --line-soft: rgb(207 218 225 / 30%);
   --dot: rgb(190 212 225 / 30%);
@@ -60,9 +61,9 @@ body {
   padding: var(--margin);
 }
 
-/* One line divides the page into its parts: each project, the years, the tools and the foot */
+/* One line divides the page into its parts: each project, the road, the tools and the foot */
 .project + .project,
-.way,
+.how-i-got-here,
 .parts,
 footer {
   margin-top: var(--apart);

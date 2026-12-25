@@ -1,8 +1,8 @@
 /* The layers of a project on drawing paper. --open says how far they are apart: at 0 the app faces you in the middle and
-   its layers lie behind it, large and near the top of the paper, so it is in the first view of a laptop. At 1 it stands at the front right and the layers stand apart behind it. In between they come out
-   one after the other. All sizes are parts of
-   the paper (--unit, 48 across), so the drawing is the same in every window. The texts, the bar, the ruler and the hard
-   part stand on the same columns. */
+   its layers lie behind it, large and near the top of the paper, so it is in the first view of a laptop. At 1 it stands
+   at the front right and the layers stand apart behind it, with the same room left and right of them all. In between they
+   come out one after the other. All sizes are parts of the paper (--unit, 48 across), so the drawing is the same in every
+   window. The texts and the ruler stand on the columns of the layers. */
 @property --open {
   syntax: '<number>';
   inherits: true;
@@ -198,14 +198,6 @@
     --paper-tall: 20; /* in units, like all numbers here */
     /* How many layers are out from behind the app */
     --out: calc(var(--open) * var(--gaps));
-  }
-  .drawing[data-moving] {
-    transition: --open var(--move-time) var(--calm);
-  }
-  .layers-across {
-    /* As tall as the open stack has room for: one unit stays free above and below it */
-    --tall: calc((var(--paper-tall) - 2 - var(--gaps) * var(--drop)) / (1 + var(--ratio) * var(--rise)));
-    --wide: calc(var(--tall) * var(--ratio));
     --step: calc(var(--span) / var(--gaps));
     /* The angles of the open stack: turned to the side, and seen a little from above */
     --turn: 36deg;
@@ -213,6 +205,16 @@
     --along: cos(var(--turn));
     --rise: calc(sin(var(--turn)) * sin(var(--tilt)));
     --drop: calc(var(--step) * cos(var(--turn)) * sin(var(--tilt)) / sin(var(--turn)));
+    /* As tall as the open stack has room for: one unit stays free above and below it */
+    --tall: calc((var(--paper-tall) - 2 - var(--gaps) * var(--drop)) / (1 + var(--ratio) * var(--rise)));
+    --wide: calc(var(--tall) * var(--ratio));
+    /* Where the open stack starts: half of the room that it leaves */
+    --start: calc((48 - var(--span) - var(--wide) * var(--along)) / 2);
+  }
+  .drawing[data-moving] {
+    transition: --open var(--move-time) var(--calm);
+  }
+  .layers-across {
     /* Closed: how large the app stands, and how far each layer looks out behind the one before it */
     --closed-tall: 16;
     --closed-above: 1.4;
@@ -220,7 +222,7 @@
     --grow: calc(var(--closed-tall) / var(--tall));
     display: grid;
     grid-template-columns:
-      calc(var(--edge) * var(--unit)) repeat(var(--gaps), calc(var(--step) * var(--unit)))
+      calc(var(--start) * var(--unit)) repeat(var(--gaps), calc(var(--step) * var(--unit)))
       minmax(0, 1fr);
     grid-template-rows: calc(var(--paper-tall) * var(--unit)) auto;
   }
@@ -253,7 +255,7 @@
     --hidden: calc(var(--index) - var(--place));
     --closed-left: calc((48 - var(--wide) * var(--grow)) / 2 - var(--behind) * var(--peek));
     --closed-top: calc(var(--closed-above) - var(--behind) * var(--peek));
-    --open-left: calc(var(--edge) + (var(--gaps) - var(--place)) * var(--step) - var(--hidden) * var(--peek));
+    --open-left: calc(var(--start) + (var(--gaps) - var(--place)) * var(--step) - var(--hidden) * var(--peek));
     --open-top: calc(var(--paper-tall) - 1 - var(--tall) - var(--place) * var(--drop) - var(--hidden) * var(--peek));
     --left: calc(var(--closed-left) + (var(--open-left) - var(--closed-left)) * var(--turned));
     --top: calc(var(--closed-top) + (var(--open-top) - var(--closed-top)) * var(--turned));
@@ -341,7 +343,7 @@
   position: absolute;
   z-index: 2;
   top: calc(var(--paper-tall) * var(--unit) - 22px);
-  left: calc(var(--edge) * var(--unit) + 1px); /* 1px: the border of the layers, whose lines come down on the ticks */
+  left: calc(var(--start) * var(--unit) + 1px); /* 1px: the border of the layers, whose lines come down on the ticks */
   display: grid;
   grid-template-columns: calc(var(--span) / 3 * var(--unit)) calc(var(--span) / 1.5 * var(--unit)) auto;
   height: 44px;
@@ -393,7 +395,7 @@
 }
 
 /* The middle of the handle stands on the first tick and on the last one */
-:is(.scale, .year-ruler) input {
+.scale input {
   position: absolute;
   z-index: 1; /* over the dents */
   inset: 0 calc(var(--handle) / -2);
@@ -405,16 +407,16 @@
   cursor: pointer;
 }
 
-:is(.scale, .year-ruler) input:active {
+.scale input:active {
   cursor: grabbing;
 }
 
-:is(.scale, .year-ruler) input:focus-visible {
+.scale input:focus-visible {
   outline-offset: -4px;
 }
 
 /* A browser drops a rule with a name that it does not know, so each one has its own */
-:is(.scale, .year-ruler) input::-webkit-slider-thumb {
+.scale input::-webkit-slider-thumb {
   width: var(--handle);
   height: 24px;
   border: 1px solid var(--ink);
@@ -423,7 +425,7 @@
   cursor: grab;
 }
 
-:is(.scale, .year-ruler) input::-moz-range-thumb {
+.scale input::-moz-range-thumb {
   box-sizing: border-box;
   width: var(--handle);
   height: 24px;
@@ -433,11 +435,11 @@
   cursor: grab;
 }
 
-:is(.scale, .year-ruler) input:active::-webkit-slider-thumb {
+.scale input:active::-webkit-slider-thumb {
   cursor: grabbing;
 }
 
-:is(.scale, .year-ruler) input:active::-moz-range-thumb {
+.scale input:active::-moz-range-thumb {
   cursor: grabbing;
 }
 

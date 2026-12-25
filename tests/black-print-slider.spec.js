@@ -12,8 +12,7 @@ async function openDrawing(page) {
   await page.goto('/#project-chorelog');
   const drawing = page.locator('#project-chorelog .drawing');
   const slider = drawing.getByRole('slider');
-  // It opens by itself after this press.
-  await page.locator('#project-chorelog').getByRole('button', { name: 'How it works' }).click();
+  // It opens by itself when it is in view.
   await expectRest(slider, 1);
   await slider.scrollIntoViewIfNeeded();
   const box = await slider.boundingBox();
@@ -66,11 +65,11 @@ test('a key goes one dent further, Home and End go all the way', async ({ page }
     ['ArrowLeft', 2 / 3, 'Open to: The server'],
     ['ArrowDown', 1 / 3, 'Open to: The logic'],
     ['ArrowRight', 2 / 3, 'Open to: The server'],
-    ['Home', 0, 'In one piece'],
-    ['ArrowLeft', 0, 'In one piece'],
+    ['Home', 0, 'Assembled'],
+    ['ArrowLeft', 0, 'Assembled'],
     ['ArrowUp', 1 / 3, 'Open to: The logic'],
-    ['End', 1, 'Taken apart'],
-    ['ArrowRight', 1, 'Taken apart'],
+    ['End', 1, 'Exploded'],
+    ['ArrowRight', 1, 'Exploded'],
   ]) {
     await page.keyboard.press(key);
     await expectRest(slider, dent);
@@ -80,10 +79,10 @@ test('a key goes one dent further, Home and End go all the way', async ({ page }
 
 test('the words at the ends work, also in the middle of a move', async ({ page }) => {
   const { drawing, slider } = await openDrawing(page);
-  await drawing.getByRole('button', { name: 'In one piece' }).click();
-  await drawing.getByRole('button', { name: 'Taken apart' }).click();
+  await drawing.getByRole('button', { name: 'Assembled' }).click();
+  await drawing.getByRole('button', { name: 'Exploded' }).click();
   await expectRest(slider, 1);
-  await drawing.getByRole('button', { name: 'In one piece' }).click();
+  await drawing.getByRole('button', { name: 'Assembled' }).click();
   await expectRest(slider, 0);
 });
 

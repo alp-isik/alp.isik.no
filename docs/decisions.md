@@ -13,16 +13,16 @@ What the site does on purpose, and why.
 
 - **It is made for somebody who has never heard of me.** So the first line is my road, not only my school: that is what I have and others do not. The words must make sense with no help.
 
-- **Everything is drawn in one color.** The only color is in the apps and in my photo, so the eye goes there.
-- **The first project stays in one piece until somebody presses something.** Its picture is the first thing on the page that looks good, so nothing takes it away while a visitor still looks at it. Not on scroll: a big thing that moves by itself draws the eye away from what they read.
-- **An action shows its result first, then how it happened.** A press on "Turn the clock to 22:00" gives the whole night within a second. Only then the layers come apart and the light goes through them. The other way round the page looked broken: boxes came, and the night only at the end. The screen of the app never gets darker, and it keeps its result to the last step.
+- **Everything is drawn in one color.** The only color is in the apps, in my photo and in the things on my road, so the eye goes there.
+- **The drawings are the signature of the page, so every project shows its own, and none is hidden.** On a wide screen each one opens by itself once, a moment after it came into view: the app is seen whole first, and nobody has to find out that it opens. A drawing that the visitor closed stays closed. With less motion all are open from the start.
+- **An action shows its result first, then how it happened.** A press on "Turn the clock to 22:00" gives the whole night within a second. Only then the layers come apart and the light goes through them. The other way round the page looked broken: boxes came, and the night only at the end. The screen of the app never gets darker, and it keeps its result to the last step. So a drawing that did not open yet waits for the action, not for the scroll.
 - **Only the way to the current step has a line.** It leaves a part on the side of the next layer, and goes behind the layers in between, so it crosses no words.
-- **The first project is open, the others start with the part to play with.** Their drawing is behind "How it works": the same drawing three times in a row gets skipped. The film of the app stays next to the name, so each project shows what it looks like.
+- **Each open stack stands exactly in the middle of its paper**, with the same room left and right. The apps have different shapes, so without this each drawing leans to another side (`--start` in `drawing.css`).
 - **A joke stands where people are in the first half minute**, and each one only once on this page: the exits under my road, the trash at ChoreLog, the ex's car at Pull the Lever.
 - **The layers come apart one after the other**, and the slider always comes to rest at a whole layer. There is one view of it for everybody: a drag does not turn it.
 - **On a phone the layers stand below each other**, and stay closed until a tap: the page is long enough.
 - **One line divides the page into its parts**, with the same room above and below it. It is brighter than the lines inside a project.
-- **The line of years is to scale**, so it shows what ran at the same time. What did not run at the time of the handle goes out of the light, but its words stay easy to read.
+- **How I got here is a road with a thing from each stop**, the same five things as in the photo album. They say what each time was before anybody reads a word, and they tie the two looks together. The last stop is free: that is the job I look for. The years stand there as words: a line to scale takes work to read.
 - **It is dark by day too.** A blueprint has one color of paper.
 
 ### Its details

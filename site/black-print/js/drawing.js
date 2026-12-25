@@ -1,8 +1,8 @@
 // The layers of one app as a stack that comes apart. One number, --open, says how far: at 0 the app faces you in the middle
 // and its layers lie behind it, at 1 it stands at the front right and the layers stand apart behind it. In between they
 // come out one after the other. css/drawing.css makes the place of each layer from it. The visitor drags it on a ruler
-// with a dent for each layer, and it always comes to rest in one. It stays closed until somebody asks for more. On a phone the layers stand below each other, app first, and
-// a button opens and closes them.
+// with a dent for each layer, and it always comes to rest in one. On a phone the layers stand below each other, app first,
+// and a button opens and closes them.
 import { openCode } from './code-box.js';
 import { findFile, make, makePlus, prefersCalm } from './make.js';
 import { circle, cutLine, line, paint, readCorners, toPoint } from './shapes.js';
@@ -19,12 +19,12 @@ const [UPPER_RIGHT, LOWER_RIGHT, LOWER_LEFT] = [1, 2, 3];
 // How wide the handle of the slider is, in pixels: --handle in css/drawing.css.
 const HANDLE = 16;
 // The words at the ends of the slider.
-const [WHOLE, APART] = ['In one piece', 'Taken apart'];
+const [WHOLE, APART] = ['Assembled', 'Exploded'];
 // How long the layers need for no way at all, and for all of it.
 const MOVE_MS = { least: 250, most: 1200 };
 
 // The film of a project, with its first picture until it plays.
-export function makeFilm({ film, picture, pictureText }) {
+function makeFilm({ film, picture, pictureText }) {
   const video = make('video', {
     src: findFile(film),
     poster: findFile(picture),
@@ -193,7 +193,7 @@ export function makeDrawing(project, onClose) {
   // One dent for the app alone, and one for each layer that comes out from behind it.
   const gaps = layers.length - 1;
   const findDent = (value) => Math.round(value * gaps) / gaps;
-  // data-state: "closed" at 0 and "open" from there on.
+  // data-state: "waiting" until something moves it or an action starts, then "closed" at 0 and "open" from there on.
   const element = make(
     'div',
     { class: 'drawing', style: `--ratio:${ratio};--gaps:${gaps}` },
@@ -260,6 +260,9 @@ export function makeDrawing(project, onClose) {
   }
 
   setAmount(0);
+  element.dataset.state = 'waiting';
+
+  const isWaiting = () => element.dataset.state === 'waiting';
 
   let opening = null;
   function glideTo(value) {
@@ -330,6 +333,9 @@ export function makeDrawing(project, onClose) {
     panes,
     draw,
     open,
+    isWaiting,
+    // An action opens it later, after its result.
+    stopWaiting: () => isWaiting() && (element.dataset.state = 'closed'),
     follow: (read) => (getTrace = read),
     // One layer in the light, the others step back. null: all are the same.
     light(lit) {

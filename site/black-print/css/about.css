@@ -1,4 +1,4 @@
-/* The tools, in a column for each kind. The years above them have a file of their own: years.css. */
+/* The tools, in a column for each kind. The road above them has a file of its own: road.css. */
 .tool-groups {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
