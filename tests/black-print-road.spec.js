@@ -3,7 +3,11 @@ import { expect, test } from '@playwright/test';
 
 const STOPS = [
   ['2017 - 2021', 'Journalism', 'A bachelor’s degree in Kastamonu, Turkey, with an Erasmus exchange in Poland.'],
-  ['2021 - 2022', 'Cabin crew', 'Turkish Airlines. First the call center, then 100+ flights.'],
+  [
+    '2021 - 2022',
+    'Cabin crew',
+    'Turkish Airlines. First the call center, then 100+ flights. I still know where the exits are.',
+  ],
   ['2023 - 2024', 'Learning Norwegian', 'A new country and a new language. I am at level B2 now.'],
   [
     'since 2024',
