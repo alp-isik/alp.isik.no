@@ -24,6 +24,7 @@
   --paper-raised: #14181c;
   --ink: #eef2f4;
   --muted: #a3afb7;
+  --faint: #78838a; /* for words out of the light: 4.9:1 on the paper */
   --line: #cfdae1;
   --line-soft: rgb(207 218 225 / 30%);
   --dot: rgb(190 212 225 / 30%);

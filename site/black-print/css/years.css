@@ -51,7 +51,6 @@
 .years li {
   grid-row: var(--row);
   grid-column: calc(var(--from) + 1) / span var(--room);
-  transition: opacity 250ms ease-out;
 }
 
 .years li::before {
@@ -64,6 +63,11 @@
     linear-gradient(var(--ink), var(--ink)) 0 0 / calc(100% * (var(--at) - var(--from)) / (var(--to) - var(--from)))
       100% no-repeat,
     var(--line-soft);
+  transition: opacity 250ms ease-out;
+}
+
+.years :is(h3, p) {
+  transition: color 250ms ease-out;
 }
 
 .years h3 {
@@ -84,9 +88,14 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
-  /* The handle is not at today: only what ran at that time is in the light */
+  /* The handle is not at today: only what ran at that time is in the light. The words of the rest still need 4.5:1. */
   .way[data-moved] li:not([data-on]) {
-    opacity: 0.4;
+    &::before {
+      opacity: 0.4;
+    }
+    :is(h3, p) {
+      color: var(--faint);
+    }
   }
 }
 
@@ -129,7 +138,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .years li {
+  .years li::before,
+  .years :is(h3, p) {
     transition: none;
   }
 }

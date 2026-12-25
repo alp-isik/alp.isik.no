@@ -12,6 +12,27 @@ async function openYears(page) {
   return { way, slider, words: way.locator('#way-at') };
 }
 
+// How each text of a part stands out from the paper (WCAG), with every opacity above it.
+function measureContrasts(part) {
+  const read = (color) => color.match(/[\d.]+/g).map(Number);
+  const getLight = (color) => {
+    const [red, green, blue] = color.map((value) => {
+      const share = value / 255;
+      return share <= 0.04045 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  };
+  const paper = read(getComputedStyle(document.body).backgroundColor);
+  return [...part.querySelectorAll('h3, p:not(.date)')].map((text) => {
+    let opacity = 1;
+    for (let one = text; one; one = one.parentElement) opacity *= Number(getComputedStyle(one).opacity);
+    const ink = read(getComputedStyle(text).color).map(
+      (value, index) => paper[index] + (value - paper[index]) * opacity,
+    );
+    return (getLight(ink) + 0.05) / (getLight(paper) + 0.05);
+  });
+}
+
 test('it stops at today, and every part can be read', async ({ page }) => {
   const { way, words } = await openYears(page);
   await expect(words).toHaveText('Now: Starbucks and Noroff');
@@ -24,7 +45,11 @@ test('the handle shows what ran at the same time', async ({ page }) => {
   const at = (months) => [box.x + 8 + (months / 132) * (box.width - 16), box.y + box.height / 2];
   await page.mouse.click(...at(27.5)); // April 2019
   await expect(words).toHaveText('April 2019: Journalism and Poland');
-  await expect(way.getByRole('listitem').filter({ hasText: 'Starbucks' })).toHaveCSS('opacity', '0.4');
+  // What did not run is out of the light, and its words can still be read: 4.5:1 or more.
+  const readContrasts = (name) => way.getByRole('listitem').filter({ hasText: name }).evaluate(measureContrasts);
+  await expect.poll(async () => Math.max(...(await readContrasts('Starbucks')))).toBeLessThan(6);
+  expect(Math.min(...(await readContrasts('Starbucks')))).toBeGreaterThanOrEqual(4.5);
+  expect(Math.min(...(await readContrasts('Poland')))).toBeGreaterThan(8);
   await page.mouse.click(...at(80.5)); // September 2023
   await expect(words).toHaveText('September 2023: Learning Norwegian');
 });
