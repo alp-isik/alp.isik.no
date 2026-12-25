@@ -18,22 +18,14 @@
 
 /* The list has its room while its script loads. When it does not come in 3 seconds, or never, the page says so. */
 @media (scripting: enabled) {
-  .project-list:has(.without-script) {
-    animation: keep-room 3s steps(1);
-  }
   .without-script {
-    animation: stay-hidden 3s steps(1);
+    animation: keep-room 3s steps(1);
   }
 }
 
 @keyframes keep-room {
   from {
     min-height: 100vh;
-  }
-}
-
-@keyframes stay-hidden {
-  from {
     visibility: hidden;
   }
 }
@@ -48,6 +40,12 @@
   gap: 0 24px;
   padding: 0;
   list-style: none;
+}
+
+/* The row is there before its names are: an empty word, as tall as a name */
+.project-names:empty::before {
+  content: '\200b';
+  line-height: 40px;
 }
 
 .project-names a {
