@@ -20,7 +20,7 @@ export const projects = [
     id: 'meanwhile',
     name: 'Meanwhile',
     about:
-      'The real Earth as it is right now, calm like a screensaver: day and night, the clouds, and more than 900 live cameras.',
+      'The real Earth as it is right now, calm like a screensaver: day and night, the clouds, and live cameras all over the world.',
     film: 'films/meanwhile/globe-day.mp4',
     picture: 'black-print/img/meanwhile/globe-day.webp',
     pictureText: 'The Earth from space: day over America, clouds, and small blue dots for the live cameras',
@@ -65,7 +65,7 @@ export const projects = [
         text: 'Maps and 65,000 places, built once from open data. The cameras and the weather come live, so it needs no server of its own.',
         tools: ['Node.js', 'Python'],
         draw: 'parts',
-        parts: ['earth', 'lights', 'seasons', 'places', 'cameras'],
+        parts: ['earth', 'lights', 'snow maps', 'places', 'cameras'],
       },
     ],
     detail: {
