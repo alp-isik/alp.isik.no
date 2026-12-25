@@ -134,36 +134,8 @@
   font-size: 1rem;
 }
 
-/* Smaller work: only words, so it stays behind the projects */
-.also {
-  margin-top: 88px;
-}
-
-.also ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-  gap: 20px 40px;
-  margin-top: 16px;
-  padding: 16px 0 0;
-  border-top: 1px solid var(--line-soft);
-  list-style: none;
-}
-
-.also h3 {
-  font-size: 1.25rem;
-}
-
-.also p {
-  max-width: 44ch;
-}
-
-.also .kind {
-  color: var(--muted);
-}
-
 @media (max-width: 999px) {
-  .project + .project,
-  .also {
+  .project + .project {
     margin-top: 56px;
   }
   .project-head {
@@ -196,17 +168,5 @@
   .projects-head nav {
     order: 1;
     width: 100%;
-  }
-  .also ul {
-    gap: 12px;
-  }
-  .also li {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: baseline;
-    column-gap: 16px;
-  }
-  .also li > :last-child {
-    grid-column: 1 / -1;
   }
 }
