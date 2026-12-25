@@ -3,7 +3,7 @@
 // come out one after the other. css/drawing.css makes the place of each layer from it. The visitor drags it on a ruler
 // with a dent for each layer, and it always comes to rest in one. On a phone the layers stand below each other, app first, and a button opens and closes them.
 import { openCode } from './code-box.js';
-import { make, prefersCalm } from './make.js';
+import { findFile, make, prefersCalm } from './make.js';
 import { circle, cutLine, line, paint, readCorners, toPoint } from './shapes.js';
 
 export const PHONE = matchMedia('(max-width: 999px)');
@@ -22,8 +22,8 @@ const MOVE_MS = { least: 250, most: 1200 };
 
 function makeScreen({ film, picture, pictureText }) {
   const video = make('video', {
-    src: film,
-    poster: picture,
+    src: findFile(film),
+    poster: findFile(picture),
     'aria-label': pictureText,
     loop: true,
     playsinline: true,

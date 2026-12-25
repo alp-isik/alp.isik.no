@@ -1,6 +1,6 @@
 // One action that goes through the layers of a drawing, such as logging a chore: a light follows the way, the part
 // it is in lights up, and one line says what happens there. It runs by itself after a press, or step by step.
-import { make, prefersCalm } from './make.js';
+import { findFile, make, prefersCalm } from './make.js';
 import { updateFilms } from './films.js';
 
 // How long the light needs for one straight piece of its way, and how long it rests so the line can be read.
@@ -187,7 +187,7 @@ export function makeAction(project, panes, { onStart, onMove, onLight }) {
   });
 
   const later = steps.find(({ picture }) => picture)?.picture;
-  if (later) panes[0].append(make('img', { class: 'later', src: later, alt: '' }));
+  if (later) panes[0].append(make('img', { class: 'later', src: findFile(later), alt: '' }));
   showButtons();
 
   return {

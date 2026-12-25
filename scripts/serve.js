@@ -1,5 +1,5 @@
 // Serves the folder `site` on this computer only: `npm run dev`. PORT picks another port.
-import { createReadStream, statSync } from 'node:fs';
+import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,6 +20,12 @@ const TYPES = {
   '.woff2': 'font/woff2',
 };
 
+// A folder without its last slash, such as /album: GitHub Pages sends it on to /album/, so this does too.
+function isFolder(url) {
+  const path = join(SITE, url);
+  return path.startsWith(SITE + sep) && !path.endsWith(sep) && existsSync(join(path, 'index.html'));
+}
+
 // The file of an address, or nothing when it is not a file in `site`.
 function findFile(url) {
   try {
@@ -34,6 +40,13 @@ function findFile(url) {
 }
 
 createServer((request, response) => {
+  const [path] = request.url.split('?');
+  if (isFolder(path)) {
+    response.writeHead(301, { Location: `${path}/` });
+    response.end();
+    return;
+  }
+
   const file = findFile(request.url);
   if (!file) {
     response.writeHead(404, { 'Content-Type': TYPES['.txt'] });

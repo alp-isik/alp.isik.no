@@ -11,4 +11,7 @@ export function make(tag, attributes = {}, ...children) {
   return element;
 }
 
+// The address of a film or a picture in `site`, the same from every page that shows the black print.
+export const findFile = (path) => new URL(`../../${path}`, import.meta.url).href;
+
 export const prefersCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -1,8 +1,8 @@
 // All projects of the black print. A new project is one entry here, plus one film and its first picture: its section, its
-// drawing and the link on top follow by themselves. The album has pages of its own, and tests/same-facts.spec.js compares the two.
+// drawing and the link on top follow by themselves. The album has pages of its own.
 //
-//   film      in films/, and `picture` in img/ is its first frame. `screen` is the size of the app in it, in the pixels
-//             that the app itself sees
+//   film      in site/films/, and `picture` in site/img/ is its first frame. `screen` is the size of the
+//             app in it, in the pixels that the app itself sees
 //   links     live: only when a stranger can open it
 //   layers    from what you see down to the data, 2 to 5. `parts` are real names from the code,
 //             `draw` says how they hang together: "path" (a request goes along), "tables" or "parts"
