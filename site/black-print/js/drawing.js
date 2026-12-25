@@ -1,6 +1,7 @@
-// The layers of one app as a stack that stands up. Closed, the app faces you in the middle and its layers lie behind it.
-// Open, it stands at the front right and the layers stand apart behind it. css/drawing.css says where each one stands.
-// On a phone they stand below each other, app first.
+// The layers of one app as a stack that comes apart. One number, --open, says how far: at 0 the app faces you in the middle
+// and its layers lie behind it, at 1 it stands at the front right and the layers stand apart behind it. css/drawing.css
+// makes the place of each layer from it. The visitor drags it on a ruler. On a phone the layers stand below each other,
+// app first, and a button opens and closes them.
 import { openCode } from './code-box.js';
 import { make, prefersCalm } from './make.js';
 import { circle, cutLine, line, paint, readCorners, toPoint } from './shapes.js';
@@ -10,6 +11,9 @@ export const PHONE = matchMedia('(max-width: 999px)');
 const BAR = 150;
 // How far left of the layers the way of an action runs on a phone, in pixels.
 const BESIDE = 8;
+// The corners of a layer are inside its border, this much from its edge.
+const BORDER = 1;
+
 function makeScreen({ film, picture, pictureText }) {
   const video = make('video', {
     src: film,
@@ -91,6 +95,32 @@ function makeToggle({ id, name }) {
   );
 }
 
+// The ruler under the drawing, with a slider on it. A word at its end brings the layers all the way there.
+function makeRuler({ name }) {
+  const makeEnd = (text) =>
+    make('button', { class: 'ruler-end', type: 'button', 'aria-label': `${text}: ${name}` }, text);
+  const slider = make('input', {
+    type: 'range',
+    min: 0,
+    max: 1,
+    step: 'any',
+    value: 0,
+    'aria-label': `Layers of ${name}`,
+    'aria-valuetext': sayAmount(0),
+  });
+  const assembled = makeEnd('Assembled');
+  const exploded = makeEnd('Exploded');
+  const ruler = make('div', { class: 'ruler' }, assembled, make('div', { class: 'scale' }, slider), exploded);
+  return { ruler, slider, assembled, exploded };
+}
+
+function sayAmount(amount) {
+  if (amount === 0) return 'Assembled';
+  if (amount === 1) return 'Exploded';
+  if (amount < 0.35) return 'A little apart';
+  return amount < 0.65 ? 'Half apart' : 'Almost exploded';
+}
+
 // Where a step stands: on the screen, or at the edge of a part where the light comes in, so it does not cover the word.
 function findPlace(panes, { layer, part, at }) {
   const plane = layer - 1;
@@ -126,11 +156,12 @@ function drawAssembly(corners) {
     .flatMap((pane, index) => pane.map((point, corner) => line('assembly', [corners[index][corner], point])));
 }
 
-// From the lower left corner of each layer straight down to its text.
+// From the lower left corner of each layer to its text. It stands straight when the layers are all the way apart.
 function drawLeaders(corners, texts, origin) {
   return corners.flatMap(([, , , corner], index) => {
-    const end = texts[index].getBoundingClientRect().top - origin.top + 8;
-    return [line('leader', [corner, [corner[0], end]]), circle('dot', corner, 3)];
+    const text = texts[index].getBoundingClientRect();
+    const end = [text.left - origin.left + BORDER, text.top - origin.top + 13];
+    return [line('leader', [corner, end]), circle('dot', corner, 3)];
   });
 }
 
@@ -153,21 +184,22 @@ export function makeDrawing(project, onClose) {
   const texts = layers.map((layer) => layer.lastChild);
   const toggle = makeToggle(project);
   layers[0].append(toggle);
+  const { ruler, slider, assembled, exploded } = makeRuler(project);
   const under = make('svg', { class: 'lines', 'aria-hidden': 'true' });
   const over = make('svg', { class: 'lines over', 'aria-hidden': 'true' });
   const ratio = project.screen.width / project.screen.height;
-  // data-state: "waiting" until it came into view, then "open" or "closed".
+  // data-state: "waiting" until it came into view, then "closed" at 0 and "open" from there on.
   const element = make(
     'div',
     { class: 'drawing', 'data-state': 'waiting', style: `--ratio:${ratio};--gaps:${layers.length - 1}` },
     under,
     make('ol', { class: 'layers-across', id: `layers-${project.id}` }, ...layers),
     over,
+    ruler,
   );
   let getTrace = () => null;
   let latestMove = 0;
-
-  const isOpen = () => element.dataset.state === 'open';
+  let amount = 0; // where the layers are, or where they move to
 
   function draw() {
     const origin = under.getBoundingClientRect();
@@ -182,39 +214,60 @@ export function makeDrawing(project, onClose) {
     paint(over, [...(stands && trace ? [trace.way] : []), ...(trace ? trace.light : [])]);
   }
 
-  // Opens or closes, and is done when all layers stand still. The lines stay on the layers while they move.
-  async function moveTo(state) {
+  function setAmount(value) {
+    amount = value;
+    element.style.setProperty('--open', amount);
+    element.dataset.state = amount > 0 ? 'open' : 'closed';
+    toggle.setAttribute('aria-expanded', amount > 0);
+    slider.setAttribute('aria-valuetext', sayAmount(amount));
+  }
+
+  // Moves by itself, and is done when all layers stand still. The lines and the slider follow the layers.
+  async function moveTo(value) {
     latestMove += 1;
     const move = latestMove;
-    element.dataset.state = state;
     element.setAttribute('data-moving', '');
-    toggle.setAttribute('aria-expanded', isOpen());
+    setAmount(value);
     const moving = element.getAnimations({ subtree: true }).filter((animation) => animation instanceof CSSTransition);
     const follow = () => {
-      if (move !== latestMove || !element.hasAttribute('data-moving')) return;
+      if (move !== latestMove) return;
+      slider.value = getComputedStyle(element).getPropertyValue('--open');
       draw();
-      requestAnimationFrame(follow);
+      if (element.hasAttribute('data-moving')) requestAnimationFrame(follow);
     };
     follow();
     await Promise.allSettled(moving.map(({ finished }) => finished));
-    if (move !== latestMove) return;
-    element.removeAttribute('data-moving');
-    draw();
+    if (move === latestMove) element.removeAttribute('data-moving');
   }
 
   let opening = null;
-  // Gives true when it stands open, and false when the visitor closed it on the way.
+  // Gives true when it is open, and false when the visitor closed it on the way.
   async function open() {
-    if (!isOpen()) opening = moveTo('open');
+    if (amount !== 1) opening = moveTo(1);
     await opening;
-    return isOpen();
+    return amount > 0;
   }
 
-  toggle.addEventListener('click', () => {
-    if (!isOpen()) return open();
+  function close() {
     onClose();
-    moveTo('closed');
-  });
+    moveTo(0);
+  }
+
+  // The visitor has the slider in the hand: the layers are where it is, and nothing moves by itself.
+  function followHand() {
+    latestMove += 1;
+    element.removeAttribute('data-moving');
+    for (const animation of element.getAnimations()) animation.cancel();
+    setAmount(slider.valueAsNumber);
+    if (amount === 0) onClose();
+    draw();
+  }
+
+  slider.addEventListener('pointerdown', followHand);
+  slider.addEventListener('input', followHand);
+  assembled.addEventListener('click', close);
+  exploded.addEventListener('click', open);
+  toggle.addEventListener('click', () => (amount > 0 ? close() : open()));
 
   return {
     element,

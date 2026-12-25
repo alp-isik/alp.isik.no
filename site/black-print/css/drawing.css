@@ -1,6 +1,13 @@
-/* The layers of a project on drawing paper. Closed, the app faces you in the middle and its layers lie behind it. Open,
-   it stands at the front right and the layers stand apart behind it. All sizes are parts of the paper (--unit, 48 across),
-   so the drawing is the same in every window. The texts, the bar and the hard part stand on the same columns. */
+/* The layers of a project on drawing paper. --open says how far they are apart: at 0 the app faces you in the middle and
+   its layers lie behind it, at 1 it stands at the front right and the layers stand apart behind it. All sizes are parts of
+   the paper (--unit, 48 across), so the drawing is the same in every window. The texts, the bar, the ruler and the hard
+   part stand on the same columns. */
+@property --open {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
 .drawing {
   position: relative;
 }
@@ -58,21 +65,7 @@
 }
 
 .drawing .lines {
-  opacity: 0;
-  transition: opacity 300ms ease-out;
-}
-
-.drawing[data-state='open'] .lines {
-  opacity: 1;
-}
-
-.lines :is(.leader, .dot) {
-  transition: opacity 300ms ease-out;
-}
-
-.drawing[data-moving] :is(.leader, .dot) {
-  opacity: 0;
-  transition-duration: 100ms;
+  opacity: min(1, 5 * var(--open));
 }
 
 .drawing .over {
@@ -95,7 +88,7 @@
   height: 0;
 }
 
-.layer-text,
+.layer-text > *,
 .pane video {
   transition: opacity 150ms ease-out;
 }
@@ -188,52 +181,25 @@
   font-weight: 400;
 }
 
-/* Closes and opens the drawing. The minus is the plus without its line down. */
-.toggle {
-  gap: 10px;
-  padding: 0 12px 0 16px;
-}
-
-.toggle svg {
-  width: 18px;
-  fill: none;
-  stroke: currentcolor;
-  stroke-width: 1.5;
-}
-
-.toggle .plus {
-  transform-origin: center;
-  transition: transform 300ms var(--calm);
-}
-
-.toggle[aria-expanded='true'] .plus {
-  transform: scaleY(0);
-}
-
 /* What lies closed is out of reach, also for the keyboard. It goes when the layers have arrived. */
 .drawing:not([data-state='open']) :is(.pane .part, li:not(:first-child) .layer-text) {
   visibility: hidden;
 }
 
-.drawing:not([data-state='open']) .pane .part {
-  opacity: 0;
-}
-
 .drawing[data-moving] .pane .part {
-  transition:
-    opacity 300ms 450ms ease-out,
-    visibility 900ms;
-}
-
-.drawing[data-moving][data-state='open'] .pane .part {
-  transition: opacity 200ms ease-out;
+  transition: visibility 900ms;
 }
 
 @media (min-width: 1000px) {
-  .layers-across {
+  .drawing {
     --paper-tall: 20; /* in units, like all numbers here */
+  }
+  .drawing[data-moving] {
+    transition: --open 900ms var(--calm);
+  }
+  .layers-across {
     /* As tall as the open stack has room for: one unit stays free above and below it */
-    --tall: calc((20 - 2 - var(--gaps) * var(--drop)) / (1 + var(--ratio) * var(--rise)));
+    --tall: calc((var(--paper-tall) - 2 - var(--gaps) * var(--drop)) / (1 + var(--ratio) * var(--rise)));
     --wide: calc(var(--tall) * var(--ratio));
     --step: calc(var(--span) / var(--gaps));
     /* The angles of the open stack: turned to the side, and seen a little from above */
@@ -250,14 +216,7 @@
     grid-template-columns:
       calc(var(--edge) * var(--unit)) repeat(var(--gaps), calc(var(--step) * var(--unit)))
       minmax(0, 1fr);
-    grid-template-rows: calc(var(--paper-tall) * var(--unit)) 1fr;
-  }
-  .drawing[data-state='closed'] .layers-across {
-    --paper-tall: 16;
-    grid-template-rows: calc(var(--paper-tall) * var(--unit)) 0fr;
-  }
-  .drawing[data-moving] .layers-across {
-    transition: grid-template-rows 900ms var(--calm);
+    grid-template-rows: calc(var(--paper-tall) * var(--unit)) auto;
   }
   /* The paper lies behind the layers, not behind their texts */
   .layers-across::before {
@@ -273,8 +232,6 @@
   .layers-across li {
     z-index: calc(var(--gaps) - var(--index) + 1);
     grid-area: 2 / calc(var(--gaps) - var(--index) + 2);
-    min-height: 0;
-    overflow: hidden; /* cuts the text off while it closes. The layer itself hangs on the paper, not in here */
   }
   .pane {
     --behind: calc(var(--index) - var(--gaps) / 2);
@@ -283,22 +240,23 @@
     left: 0;
     width: calc(var(--wide) * var(--unit));
     height: calc(var(--tall) * var(--unit));
-    transform: translate(
-        calc(((48 - var(--wide) * var(--grow)) / 2 - var(--behind) * var(--peek)) * var(--unit)),
-        calc(((var(--paper-tall) - var(--closed-tall)) / 2 - var(--behind) * var(--peek)) * var(--unit))
-      )
-      matrix(var(--grow), 0, 0, var(--grow), 0, 0);
+    /* From its place closed to its place open, in a straight line */
+    --closed-left: calc((48 - var(--wide) * var(--grow)) / 2 - var(--behind) * var(--peek));
+    --closed-top: calc((var(--paper-tall) - var(--closed-tall)) / 2 - var(--behind) * var(--peek));
+    --open-left: calc(var(--edge) + (var(--gaps) - var(--index)) * var(--step));
+    --open-top: calc(var(--paper-tall) - 1 - var(--tall) - var(--index) * var(--drop));
+    --left: calc(var(--closed-left) + (var(--open-left) - var(--closed-left)) * var(--open));
+    --top: calc(var(--closed-top) + (var(--open-top) - var(--closed-top)) * var(--open));
+    transform: translate(calc(var(--left) * var(--unit)), calc(var(--top) * var(--unit)))
+      matrix(
+        calc(var(--grow) + (var(--along) - var(--grow)) * var(--open)),
+        calc(-1 * var(--rise) * var(--open)),
+        0,
+        calc(var(--grow) + (1 - var(--grow)) * var(--open)),
+        0,
+        0
+      );
     transform-origin: 0 0;
-  }
-  .drawing[data-state='open'] .pane {
-    transform: translate(
-        calc((var(--edge) + (var(--gaps) - var(--index)) * var(--step)) * var(--unit)),
-        calc((var(--paper-tall) - 1 - var(--tall) - var(--index) * var(--drop)) * var(--unit))
-      )
-      matrix(var(--along), calc(-1 * var(--rise)), 0, 1, 0, 0);
-  }
-  .drawing[data-moving] .pane {
-    transition: transform 900ms var(--calm);
   }
   /* The parts keep to the side that the layer in front leaves in view */
   .pane:not(.screen) {
@@ -317,28 +275,25 @@
   .pane[data-draw='path'] .part:has(+ .part)::after {
     height: calc(0.25 * var(--unit) + 1px);
   }
+  /* The parts fade in on the way: before that the layer in front cuts their words off */
+  .pane .part {
+    opacity: clamp(0, 2.5 * var(--open) - 0.75, 1);
+  }
+  /* The texts and their lines come when the layers are nearly in place. Their room is always there. */
   .layer-text {
-    padding: 14px calc(1.2 * var(--unit)) 0 0;
+    padding: 18px calc(1.2 * var(--unit)) 0 0;
+  }
+  .drawing :is(.layer-text, .leader, .dot) {
+    opacity: clamp(0, 2.5 * var(--open) - 1.5, 1);
   }
   .drawing:not([data-state='open']) .layer-text {
-    opacity: 0;
     visibility: hidden;
   }
-  /* A text comes with its layer, and goes before it */
   .drawing[data-moving] .layer-text {
-    transition:
-      opacity 150ms ease-out,
-      visibility 150ms;
-  }
-  .drawing[data-moving][data-state='open'] .layer-text {
-    transition:
-      opacity 400ms 400ms ease-out,
-      visibility 0s;
+    transition: visibility 900ms;
   }
   .toggle {
-    position: absolute;
-    top: var(--unit);
-    right: calc(var(--edge) * var(--unit));
+    display: none;
   }
 }
 
@@ -357,9 +312,97 @@
   color: var(--muted);
 }
 
+/* The ruler is the lower edge of the paper. It starts at the second column and ends at the last one, and 1px more on each
+   side for half a tick. The words stand on the edge too, and cut it. */
+.ruler {
+  --handle: 16px;
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--paper-tall) * var(--unit) - 22px);
+  left: calc(var(--edge) * var(--unit) + 1px); /* 1px: the border of the layers, whose lines come down on the ticks */
+  display: grid;
+  grid-template-columns: calc(var(--span) / 3 * var(--unit)) calc(var(--span) / 1.5 * var(--unit)) auto;
+  height: 44px;
+}
+
+.ruler-end {
+  justify-self: start;
+  margin: 0 12px;
+  padding: 0 8px;
+  border: 0;
+  background: linear-gradient(var(--paper), var(--paper)) center / 100% 4px no-repeat;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.ruler-end:first-child {
+  justify-self: end;
+}
+
+.scale {
+  position: relative;
+}
+
+/* 40 small ticks and 4 long ones */
+.scale::before {
+  content: '';
+  position: absolute;
+  inset: 12px -0.5px 21px;
+  border-bottom: 1px solid var(--line);
+  background:
+    repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px calc((100% - 1px) / 4)),
+    repeating-linear-gradient(90deg, var(--line-soft) 0 1px, transparent 1px calc((100% - 1px) / 40)) bottom / 100% 6px
+      no-repeat;
+}
+
+/* The middle of the handle stands on the first tick and on the last one */
+.scale input {
+  position: absolute;
+  inset: 0 calc(var(--handle) / -2);
+  width: calc(100% + var(--handle));
+  height: 100%;
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: grab;
+}
+
+.scale input:active {
+  cursor: grabbing;
+}
+
+.scale input:focus-visible {
+  outline-offset: -4px;
+}
+
+/* A browser drops a rule with a name that it does not know, so each one has its own */
+.scale input::-webkit-slider-thumb {
+  width: var(--handle);
+  height: 24px;
+  border: 1px solid var(--ink);
+  background: linear-gradient(var(--paper), var(--paper)) center / 1px 10px no-repeat var(--ink);
+  appearance: none;
+}
+
+.scale input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--handle);
+  height: 24px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: linear-gradient(var(--paper), var(--paper)) center / 1px 10px no-repeat var(--ink);
+}
+
+@media (hover: hover) {
+  .ruler-end:hover {
+    color: var(--ink);
+  }
+}
+
 /* One layer in the light. The others only get darker, so the way of the action stays hidden behind their parts. */
 .drawing[data-lit] li:not(.is-lit) {
-  .layer-text {
+  .layer-text > * {
     opacity: 0.7;
   }
   .pane {
@@ -400,10 +443,28 @@
       padding-bottom 500ms var(--calm),
       opacity 500ms ease-out;
   }
+  .ruler {
+    display: none;
+  }
+  /* Closes and opens the drawing. The minus is the plus without its line down. */
   .toggle {
     justify-content: space-between;
     width: 100%;
     margin-top: 16px;
+    padding: 0 12px 0 16px;
+  }
+  .toggle svg {
+    width: 18px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.5;
+  }
+  .toggle .plus {
+    transform-origin: center;
+    transition: transform 300ms var(--calm);
+  }
+  .toggle[aria-expanded='true'] .plus {
+    transform: scaleY(0);
   }
   .pane .has-code {
     flex-direction: column;
@@ -449,7 +510,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .drawing :is(.lines, .leader, .dot, .plus, .layers-across, li, .pane, .part, .layer-text, .later, video) {
+  .drawing,
+  .drawing :is(.plus, li, .part, .layer-text, .layer-text > *, .later, video) {
     transition: none !important; /* over each rule for a drawing that moves */
   }
 }

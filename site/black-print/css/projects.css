@@ -83,7 +83,7 @@
   grid-template-columns: minmax(max-content, calc(var(--second) - var(--between))) minmax(0, 1fr) auto;
   align-items: center;
   gap: 4px var(--between);
-  padding: 12px 0;
+  padding: 12px 0 8px;
 }
 
 .project-head h3 {
@@ -168,6 +168,7 @@
   }
   .project-head {
     grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 12px;
   }
   .links {
     padding-top: 8px;
