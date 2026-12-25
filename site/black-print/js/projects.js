@@ -117,7 +117,7 @@ export function getSunPlace(hour, sunTimes) {
       },
       {
         name: 'The logic',
-        text: 'Each log gets its own random id. Send it twice, and it still counts once.',
+        text: 'Keeps each log on the phone until the server has it, also after a reload.',
         tools: ['React Router', 'Vite'],
         draw: 'parts',
         parts: ['Chores', 'Points', 'Stats', 'People'],
@@ -165,11 +165,10 @@ async function findSentLog(currentUser, taskId, requestId) {
         },
       },
     ],
-    hardPart: {
-      problem:
-        'When the connection drops, the app cannot know if a chore was saved. A second try could count it twice.',
-      answer:
-        'So each log carries a random id, and a second try sends the same one. It counts once, also when both arrive at the same moment.',
+    detail: {
+      kind: 'double-log',
+      title: 'The hard part: a\u00a0lost\u00a0answer',
+      text: 'Cut the answer, then log a chore. The app cannot know if it was saved, so each new try sends the same id.',
     },
     measured: 'more than 200 tests of the server, on a real database',
     action: {

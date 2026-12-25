@@ -76,3 +76,42 @@ test.describe('the globe', () => {
     await expect(detail.getByRole('button', { name: 'Istanbul' })).toHaveAttribute('aria-pressed', 'true');
   });
 });
+
+test.describe('the double log', () => {
+  const readCounts = async (detail) => (await detail.locator('.count-rows b').allTextContents()).map(Number);
+  const readIds = (detail) => detail.locator('tbody td:last-child').filter({ hasText: /./ }).allTextContents();
+
+  test('a log with a lost answer is sent again with the same id, and stays one row', async ({ page }) => {
+    const { detail, problems } = await openDetail(page, 'chorelog');
+    const { height } = await detail.boundingBox();
+    await detail.getByRole('button', { name: 'Cut the answer' }).click();
+    await detail.getByRole('button', { name: 'Log a chore' }).click();
+    await expect(detail.getByRole('button', { name: 'Try again' })).toBeVisible();
+    await expect(detail.getByRole('status')).toContainText('The answer got lost');
+    await expect(detail).toContainText('Not logged: no connection.');
+    const kept = await detail.locator('.kept code').textContent();
+    expect(await readCounts(detail)).toEqual([1, 1]);
+    expect(await readIds(detail)).toEqual([kept]);
+
+    await detail.getByRole('button', { name: 'Mend the wire' }).click();
+    await detail.getByRole('button', { name: 'Try again' }).click();
+    await expect(detail).toContainText('+3 pts');
+    expect(await readCounts(detail)).toEqual([2, 1]);
+    expect(await readIds(detail)).toEqual([kept]);
+    // Nothing jumps.
+    expect((await detail.boundingBox()).height).toBe(height);
+    expect(problems).toEqual([]);
+  });
+
+  test('a new log gets a new id and a new row', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const { detail } = await openDetail(page, 'chorelog');
+    for (const rows of [1, 2]) {
+      await detail.getByRole('button', { name: 'Log a chore' }).click();
+      await expect(detail.getByRole('status')).toContainText('The answer is here');
+      expect(await readCounts(detail)).toEqual([rows, rows]);
+    }
+    const [first, second] = await readIds(detail);
+    expect(first).not.toBe(second);
+  });
+});

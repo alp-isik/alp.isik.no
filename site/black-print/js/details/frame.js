@@ -1,9 +1,10 @@
 // The frame of a detail: like the enlarged part of a technical drawing, one hard thing of a project on a sheet of its own,
 // drawn from the rules of the real app, to play with. Each file next to this one draws one detail.
 import { make } from '../make.js';
+import { makeDoubleLog } from './double-log.js';
 import { makeGlobe } from './globe.js';
 
-const DETAILS = { globe: makeGlobe };
+const DETAILS = { globe: makeGlobe, 'double-log': makeDoubleLog };
 
 // The scale of a ruler with its handle, like the one under the layers. gaps: from one long tick to the next, small: the
 // short steps in each. words: what stands under the long ticks.
@@ -20,7 +21,8 @@ export function makeScale({ name, max, gaps, small, words }) {
   return { element, slider };
 }
 
-// A detail gives { parts, draw, onShow, onHide }: draw runs when its size changes, and nothing runs while it is out of view.
+// A detail gives { parts }, and when it needs them draw, which runs when its size changes, onShow and onHide: nothing is drawn
+// while it is out of view.
 export function makeDetail({ id, detail }, letter) {
   const { parts, draw, onShow, onHide } = DETAILS[detail.kind]();
   const paper = make('div', { class: `detail-paper ${detail.kind}` }, ...parts);
@@ -30,9 +32,9 @@ export function makeDetail({ id, detail }, letter) {
     isInView = isIntersecting;
     if (!isInView) return onHide?.();
     onShow?.();
-    draw();
+    draw?.();
   }).observe(paper);
-  new ResizeObserver(() => isInView && draw()).observe(paper);
+  new ResizeObserver(() => isInView && draw?.()).observe(paper);
 
   const titleId = `detail-${id}`;
   return make(

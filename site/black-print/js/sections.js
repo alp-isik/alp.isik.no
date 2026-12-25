@@ -25,8 +25,7 @@ function makeHardPart({ hardPart, measured }) {
   return make(
     'div',
     { class: 'hard-part' },
-    make('h4', {}, 'The hard part'),
-    make('p', {}, `${hardPart.problem} ${hardPart.answer}`),
+    ...(hardPart ? [make('h4', {}, 'The hard part'), make('p', {}, `${hardPart.problem} ${hardPart.answer}`)] : []),
     ...(measured ? [make('p', { class: 'measured' }, make('span', {}, 'Measured'), measured)] : []),
   );
 }
@@ -62,7 +61,7 @@ function makeSection(project, index, onStart) {
     ...(action ? [action.element] : []),
     drawing.element,
     ...(project.detail ? [makeDetail(project, String.fromCharCode(65 + index))] : []),
-    ...(project.hardPart ? [makeHardPart(project)] : []),
+    ...(project.hardPart || project.measured ? [makeHardPart(project)] : []),
   );
   return { element, drawing };
 }
