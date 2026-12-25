@@ -1,10 +1,12 @@
 /* The bar of an action over the drawing: start it, read what happens, and step through it. */
 .action {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns:
+    minmax(max-content, calc(var(--second) - var(--edge) * var(--unit) - var(--between)))
+    minmax(0, 1fr) auto;
   align-items: center;
-  gap: 24px;
-  padding: 10px 12px;
+  gap: var(--between);
+  padding: 10px calc(var(--edge) * var(--unit));
   border: 1px solid var(--grid-strong);
   border-bottom: 0;
 }
@@ -84,6 +86,8 @@
 /* Where the layers stand below each other, the bar of an action that runs stays in view */
 @media (max-width: 999px) {
   .action {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 24px;
     margin-bottom: 16px;
     padding-inline: 0;
     border-width: 1px 0;
@@ -92,7 +96,7 @@
     position: sticky;
     top: 0;
     z-index: 3;
-    box-shadow: -2px 0 var(--paper); /* the way of the action runs at the very left */
+    box-shadow: -10px 0 var(--paper); /* the way of the action runs left of the layers */
     background: var(--paper);
   }
 }

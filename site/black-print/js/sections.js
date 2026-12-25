@@ -1,7 +1,7 @@
 // The projects, one wide section for each: what it is, the drawing of its layers, one action that runs through them, and
 // the hard part.
 import { makeAction } from './action.js';
-import { makeDrawing } from './drawing.js';
+import { makeDrawing, PHONE } from './drawing.js';
 import { make, prefersCalm } from './make.js';
 
 // On the first visit the page draws itself first (css/first-visit.css).
@@ -30,18 +30,18 @@ function makeHardPart({ hardPart, measured }) {
 }
 
 function makeSection(project, onStart) {
-  const drawing = makeDrawing(project);
+  const drawing = makeDrawing(project, () => action?.stop());
   const action =
     project.action &&
     makeAction(project, drawing.panes, {
       onStart: () => {
         onStart(action);
-        drawing.open();
+        return drawing.open();
       },
       onMove: drawing.draw,
       onLight: (lit, at) => {
         drawing.light(lit);
-        drawing.show(at);
+        if (at !== undefined) drawing.show(at);
       },
     });
   if (action) drawing.follow(action.getTrace);
@@ -76,29 +76,30 @@ export function showProjects(list, names, projects) {
   names.append(...projects.map(({ id, name }) => make('li', {}, make('a', { href: `#project-${id}` }, name))));
 
   const drawings = new Map(sections.map(({ drawing }) => [drawing.element, drawing]));
+  // Each drawing opens by itself once, when it comes into view. On a phone it waits for a tap, so the page stays short.
   const opener = new IntersectionObserver(
     (entries) => {
       for (const { target, isIntersecting } of entries) {
         if (!isIntersecting) continue;
         opener.unobserve(target);
-        setTimeout(drawings.get(target).open, WAIT_MS);
+        const { open, isWaiting } = drawings.get(target);
+        setTimeout(() => isWaiting() && open(), prefersCalm() ? 0 : WAIT_MS);
       }
     },
     { rootMargin: '0px 0px -35% 0px' },
   );
+  const watch = () => {
+    opener.disconnect();
+    if (PHONE.matches) return;
+    for (const { drawing } of sections) if (drawing.isWaiting()) opener.observe(drawing.element);
+  };
+  watch();
+  PHONE.addEventListener('change', watch);
+
   const sizes = new ResizeObserver((entries) => {
-    for (const { target } of entries) {
-      drawings.get(target).place();
-      drawings.get(target).draw();
-    }
+    for (const { target } of entries) drawings.get(target).draw();
   });
-  for (const { drawing } of sections) {
-    drawing.place();
-    // With less motion every stack stands open from the start.
-    if (prefersCalm()) drawing.open();
-    else opener.observe(drawing.element);
-    sizes.observe(drawing.element);
-  }
+  for (const { drawing } of sections) sizes.observe(drawing.element);
   // The browser looked for the section in the address before it was there.
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }

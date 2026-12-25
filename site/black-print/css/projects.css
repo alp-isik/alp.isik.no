@@ -57,8 +57,18 @@
   text-decoration-color: var(--line-soft);
 }
 
-.project {
+.project-list {
   container-type: inline-size;
+}
+
+/* Everything in a project stands on the columns of its drawing: 48 units across, the first layer at --edge, the last one
+   --span further. --second is where the second of four columns starts. */
+.project {
+  --unit: calc(100cqw / 48);
+  --edge: 1.25;
+  --span: 32.1;
+  --second: calc((var(--edge) + var(--span) / 3) * var(--unit));
+  --between: calc(0.6 * var(--unit));
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   scroll-margin-top: 16px;
@@ -70,9 +80,9 @@
 
 .project-head {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(max-content, calc(var(--second) - var(--between))) minmax(0, 1fr) auto;
   align-items: center;
-  gap: 4px 32px;
+  gap: 4px var(--between);
   padding: 12px 0;
 }
 
@@ -94,10 +104,9 @@
 
 .hard-part {
   display: grid;
-  grid-template-columns: 170px minmax(0, 1fr) 260px;
-  gap: 8px 32px;
+  grid-template-columns: repeat(3, calc(var(--span) / 3 * var(--unit))) minmax(0, 1fr);
   margin-top: 28px;
-  padding: 20px calc(100cqw / 48) 0;
+  padding: 20px calc(var(--edge) * var(--unit)) 0;
   border-top: 1px solid var(--line-soft);
 }
 
@@ -108,8 +117,15 @@
 }
 
 .hard-part > p {
-  max-width: 66ch;
+  grid-column: 2 / span 2;
+  max-width: 60ch;
+  padding-right: calc(1.2 * var(--unit));
   font-size: 1.125rem;
+}
+
+.hard-part > .measured {
+  grid-column: 4;
+  padding-right: 0;
 }
 
 .measured span {
@@ -163,7 +179,10 @@
     padding: 0;
     border-top: 0;
   }
-  .hard-part > p {
+  .hard-part > p,
+  .hard-part > .measured {
+    grid-column: 1;
+    padding-right: 0;
     font-size: inherit;
   }
   .measured span {
@@ -182,9 +201,9 @@
   }
   .also li {
     display: grid;
-    grid-template-columns: auto auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: baseline;
-    justify-content: space-between;
+    column-gap: 16px;
   }
   .also li > :last-child {
     grid-column: 1 / -1;

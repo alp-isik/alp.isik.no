@@ -1,36 +1,15 @@
-/* A project in its own section, with its layers on drawing paper. The app stands in the middle, facing you. Then it
-   slides to the front right, and its layers stay behind it: a stack that stands up.
-   js/drawing.js works out where each layer stands. --stage is the height of the paper, --tall the height of the screen
-   and --ratio its shape. */
+/* The layers of a project on drawing paper. Closed, the app faces you in the middle and its layers lie behind it. Open,
+   it stands at the front right and the layers stand apart behind it. All sizes are parts of the paper (--unit, 48 across),
+   so the drawing is the same in every window. The texts, the bar and the hard part stand on the same columns. */
 .drawing {
   position: relative;
 }
 
 .layers-across {
-  --unit: calc(100cqw / 48);
-  --stage: round(clamp(540px, 72svh, 860px), var(--unit));
-  isolation: isolate; /* the order of the layers stays in here, under the bar of the action */
   position: relative;
+  isolation: isolate; /* the order of the layers stays in here, under the bar of the action */
   padding: 0;
   list-style: none;
-}
-
-/* The paper lies behind the layers, not behind their texts */
-.layers-across::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: var(--stage);
-  background-image:
-    linear-gradient(var(--grid-strong) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-strong) 1px, transparent 1px), linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size:
-    calc(var(--unit) * 4) calc(var(--unit) * 4),
-    calc(var(--unit) * 4) calc(var(--unit) * 4),
-    var(--unit) var(--unit),
-    var(--unit) var(--unit);
-  box-shadow: inset 0 0 0 1px var(--grid-strong);
 }
 
 /* The lines over and under the layers, and the way of an action */
@@ -83,8 +62,17 @@
   transition: opacity 300ms ease-out;
 }
 
-.drawing[data-lines] .lines {
+.drawing[data-state='open'] .lines {
   opacity: 1;
+}
+
+.lines :is(.leader, .dot) {
+  transition: opacity 300ms ease-out;
+}
+
+.drawing[data-moving] :is(.leader, .dot) {
+  opacity: 0;
+  transition-duration: 100ms;
 }
 
 .drawing .over {
@@ -200,64 +188,163 @@
   font-weight: 400;
 }
 
+/* Closes and opens the drawing. The minus is the plus without its line down. */
+.toggle {
+  gap: 10px;
+  padding: 0 12px 0 16px;
+}
+
+.toggle svg {
+  width: 18px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+}
+
+.toggle .plus {
+  transform-origin: center;
+  transition: transform 300ms var(--calm);
+}
+
+.toggle[aria-expanded='true'] .plus {
+  transform: scaleY(0);
+}
+
+/* What lies closed is out of reach, also for the keyboard. It goes when the layers have arrived. */
+.drawing:not([data-state='open']) :is(.pane .part, li:not(:first-child) .layer-text) {
+  visibility: hidden;
+}
+
+.drawing:not([data-state='open']) .pane .part {
+  opacity: 0;
+}
+
+.drawing[data-moving] .pane .part {
+  transition:
+    opacity 300ms 450ms ease-out,
+    visibility 900ms;
+}
+
+.drawing[data-moving][data-state='open'] .pane .part {
+  transition: opacity 200ms ease-out;
+}
+
 @media (min-width: 1000px) {
   .layers-across {
+    --paper-tall: 20; /* in units, like all numbers here */
+    /* As tall as the open stack has room for: one unit stays free above and below it */
+    --tall: calc((20 - 2 - var(--gaps) * var(--drop)) / (1 + var(--ratio) * var(--rise)));
+    --wide: calc(var(--tall) * var(--ratio));
+    --step: calc(var(--span) / var(--gaps));
+    /* The angles of the open stack: turned to the side, and seen a little from above */
+    --turn: 36deg;
+    --tilt: 7deg;
+    --along: cos(var(--turn));
+    --rise: calc(sin(var(--turn)) * sin(var(--tilt)));
+    --drop: calc(var(--step) * cos(var(--turn)) * sin(var(--tilt)) / sin(var(--turn)));
+    /* Closed: how large the app stands, and how far each layer looks out behind the one before it */
+    --closed-tall: 13.5;
+    --peek: 0.35;
+    --grow: calc(var(--closed-tall) / var(--tall));
     display: grid;
-    grid-template: var(--stage) auto / repeat(var(--count), minmax(0, 300px));
-    justify-content: center;
-    column-gap: calc(var(--unit) * 1.5);
-    padding: 0 var(--unit);
+    grid-template-columns:
+      calc(var(--edge) * var(--unit)) repeat(var(--gaps), calc(var(--step) * var(--unit)))
+      minmax(0, 1fr);
+    grid-template-rows: calc(var(--paper-tall) * var(--unit)) 1fr;
+  }
+  .drawing[data-state='closed'] .layers-across {
+    --paper-tall: 16;
+    grid-template-rows: calc(var(--paper-tall) * var(--unit)) 0fr;
+  }
+  .drawing[data-moving] .layers-across {
+    transition: grid-template-rows 900ms var(--calm);
+  }
+  /* The paper lies behind the layers, not behind their texts */
+  .layers-across::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    grid-row: 1 / 2;
+    background-image:
+      linear-gradient(var(--grid-strong) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-strong) 1px, transparent 1px),
+      linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size:
+      calc(var(--unit) * 4) calc(var(--unit) * 4),
+      calc(var(--unit) * 4) calc(var(--unit) * 4),
+      var(--unit) var(--unit),
+      var(--unit) var(--unit);
+    box-shadow: inset 0 0 0 1px var(--grid-strong);
   }
   .layers-across li {
-    grid-area: 2 / var(--column);
+    z-index: calc(var(--gaps) - var(--index) + 1);
+    grid-area: 2 / calc(var(--gaps) - var(--index) + 2);
+    min-height: 0;
+    overflow: hidden; /* cuts the text off while it closes. The layer itself hangs on the paper, not in here */
   }
   .pane {
+    --behind: calc(var(--index) - var(--gaps) / 2);
     position: absolute;
     top: 0;
     left: 0;
-    width: calc(var(--w) * 1px);
-    height: calc(var(--h) * 1px);
-    transform: var(--closed);
+    width: calc(var(--wide) * var(--unit));
+    height: calc(var(--tall) * var(--unit));
+    transform: translate(
+        calc(((48 - var(--wide) * var(--grow)) / 2 - var(--behind) * var(--peek)) * var(--unit)),
+        calc(((var(--paper-tall) - var(--closed-tall)) / 2 - var(--behind) * var(--peek)) * var(--unit))
+      )
+      matrix(var(--grow), 0, 0, var(--grow), 0, 0);
     transform-origin: 0 0;
   }
-  .drawing[data-lines] .layers-across {
-    cursor: grab;
-    user-select: none;
+  .drawing[data-state='open'] .pane {
+    transform: translate(
+        calc((var(--edge) + (var(--gaps) - var(--index)) * var(--step)) * var(--unit)),
+        calc((var(--paper-tall) - 1 - var(--tall) - var(--index) * var(--drop)) * var(--unit))
+      )
+      matrix(var(--along), calc(-1 * var(--rise)), 0, 1, 0, 0);
   }
-  .drawing[data-lines] .layers-across:active {
-    cursor: grabbing;
-  }
-  .layer-text {
-    cursor: auto;
-    user-select: text;
-  }
-  .drawing[data-apart] .pane {
-    transform: var(--open);
-  }
-  .drawing[data-apart]:not([data-lines]) .pane {
+  .drawing[data-moving] .pane {
     transition: transform 900ms var(--calm);
   }
   /* The parts keep to the side that the layer in front leaves in view */
   .pane:not(.screen) {
-    padding-right: calc((var(--w) - var(--strip)) * 1px + 10px);
+    gap: calc(0.25 * var(--unit));
+    padding: calc(0.35 * var(--unit));
+    padding-right: calc(max(0, var(--wide) - var(--step) / var(--along)) * var(--unit) + 0.35 * var(--unit));
   }
   .pane .part {
-    padding: 2px 4px;
-    font-size: clamp(1rem, var(--h) * 0.05px, 1.3rem);
+    padding: 0 4px;
+    font-size: clamp(1rem, 0.6 * var(--unit), 1.3rem);
   }
   .pane .has-code {
     flex-flow: column;
     gap: 0;
   }
-  /* A text comes with its layer */
+  .pane[data-draw='path'] .part:has(+ .part)::after {
+    height: calc(0.25 * var(--unit) + 1px);
+  }
   .layer-text {
-    padding-top: 14px;
+    padding: 14px calc(1.2 * var(--unit)) 0 0;
   }
-  .drawing:not([data-apart]) .layer-text {
+  .drawing:not([data-state='open']) .layer-text {
     opacity: 0;
+    visibility: hidden;
   }
-  .drawing[data-apart]:not([data-lines]) .layer-text {
-    transition: opacity 400ms 350ms ease-out;
+  /* A text comes with its layer, and goes before it */
+  .drawing[data-moving] .layer-text {
+    transition:
+      opacity 150ms ease-out,
+      visibility 150ms;
+  }
+  .drawing[data-moving][data-state='open'] .layer-text {
+    transition:
+      opacity 400ms 400ms ease-out,
+      visibility 0s;
+  }
+  .toggle {
+    position: absolute;
+    top: var(--unit);
+    right: calc(var(--edge) * var(--unit));
   }
 }
 
@@ -302,11 +389,27 @@
   .layers-across {
     --tall: min(360px, 100cqw / var(--ratio));
   }
-  .layers-across::before {
-    display: none;
-  }
   .layers-across li {
+    interpolate-size: allow-keywords;
     padding-bottom: 20px;
+  }
+  .drawing:not([data-state='open']) li:not(:first-child) {
+    height: 0;
+    padding-bottom: 0;
+    overflow: hidden;
+    opacity: 0;
+  }
+  .drawing[data-moving] li:not(:first-child) {
+    overflow: clip;
+    transition:
+      height 500ms var(--calm),
+      padding-bottom 500ms var(--calm),
+      opacity 500ms ease-out;
+  }
+  .toggle {
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 16px;
   }
   .pane .has-code {
     flex-direction: column;
@@ -337,7 +440,7 @@
     grid-template-columns: auto minmax(0, 1fr);
     align-items: baseline;
     gap: 2px 16px;
-    padding: 8px 0 0 16px;
+    padding-top: 8px;
   }
   .layer-text .tools {
     grid-area: 1 / 2;
@@ -350,11 +453,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .drawing .lines,
-  .drawing[data-apart]:not([data-lines]) :is(.pane, .layer-text),
-  .pane .later,
-  .pane video,
-  .layer-text {
-    transition: none;
+  .drawing :is(.lines, .leader, .dot, .plus, .layers-across, li, .pane, .part, .layer-text, .later, video) {
+    transition: none !important; /* over each rule for a drawing that moves */
   }
 }

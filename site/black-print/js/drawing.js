@@ -1,22 +1,15 @@
-// The layers of one app as a stack that stands up. The app starts in the middle and faces you. When it comes into view
-// it slides to the front right, and its layers stay behind it. On a phone they stand below each other, app first.
+// The layers of one app as a stack that stands up. Closed, the app faces you in the middle and its layers lie behind it.
+// Open, it stands at the front right and the layers stand apart behind it. css/drawing.css says where each one stands.
+// On a phone they stand below each other, app first.
 import { openCode } from './code-box.js';
 import { make, prefersCalm } from './make.js';
 import { circle, cutLine, line, paint, readCorners, toPoint } from './shapes.js';
 
-const PHONE = matchMedia('(max-width: 999px)');
+export const PHONE = matchMedia('(max-width: 999px)');
 // The bar of the action covers this much at the top of a phone, in pixels.
 const BAR = 150;
-// How far the stack is turned and how far you look down on it, in degrees. A drag or the arrow keys turn it.
-const TURN = { start: 36, least: 14, most: 62, step: 4, perPixel: 0.12 };
-const TILT = 7;
-// The room above, below and next to the drawing, in pixels.
-const MARGIN = 28;
-// How far a layer stands to the side of the next one: a part of its own width, and at least a part of the paper.
-const APART = { width: 0.8, stage: 0.42 };
-// How far each layer looks out behind the one before it, in pixels.
-const PEEK = 6;
-
+// How far left of the layers the way of an action runs on a phone, in pixels.
+const BESIDE = 8;
 function makeScreen({ film, picture, pictureText }) {
   const video = make('video', {
     src: film,
@@ -65,8 +58,7 @@ function makePane(project, layer, index) {
 function makeLayer(project, layer, index) {
   return make(
     'li',
-    // The screen stands in front and at the right, the data behind it and at the left.
-    { style: `z-index:${project.layers.length - index};--column:${project.layers.length - index}` },
+    { style: `--index:${index}` },
     makePane(project, layer, index),
     make(
       'div',
@@ -75,6 +67,27 @@ function makeLayer(project, layer, index) {
       make('p', {}, layer.text),
       make('p', { class: 'tools' }, layer.tools.join(', ')),
     ),
+  );
+}
+
+function makeToggle({ id, name }) {
+  const icon = make(
+    'svg',
+    { viewBox: '0 0 24 24', 'aria-hidden': 'true' },
+    make('path', { d: 'M5 12h14' }),
+    make('path', { class: 'plus', d: 'M12 5v14' }),
+  );
+  return make(
+    'button',
+    {
+      class: 'button toggle',
+      type: 'button',
+      'aria-label': `Layers of ${name}`,
+      'aria-expanded': 'false',
+      'aria-controls': `layers-${id}`,
+    },
+    'Layers',
+    icon,
   );
 }
 
@@ -96,7 +109,10 @@ function findPlace(panes, { layer, part, at }) {
 // of all layers, also of a screen that is not so wide.
 function findWay(panes, from, to) {
   if (PHONE.matches) {
-    const atLeft = (place) => ({ ...place, x: -panes[place.plane].offsetLeft / panes[place.plane].offsetWidth });
+    const atLeft = (place) => ({
+      ...place,
+      x: -(panes[place.plane].offsetLeft + BESIDE) / panes[place.plane].offsetWidth,
+    });
     return [from, atLeft(from), atLeft(to), to];
   }
   const through = { ...from, plane: to.plane };
@@ -110,37 +126,12 @@ function drawAssembly(corners) {
     .flatMap((pane, index) => pane.map((point, corner) => line('assembly', [corners[index][corner], point])));
 }
 
-// From the lower left corner of each layer to its text.
+// From the lower left corner of each layer straight down to its text.
 function drawLeaders(corners, texts, origin) {
   return corners.flatMap(([, , , corner], index) => {
-    const { left, top } = texts[index].getBoundingClientRect();
-    const [x, y] = [left - origin.left + 1, top - origin.top + 8];
-    return [line('leader', [corner, [x, y - 34], [x, y]]), circle('dot', corner, 3)];
+    const end = texts[index].getBoundingClientRect().top - origin.top + 8;
+    return [line('leader', [corner, [corner[0], end]]), circle('dot', corner, 3)];
   });
-}
-
-// Without perspective: how far one step goes on the paper, to the side and up or down. `along` goes along a layer, and
-// `front` from one layer to the one in front of it.
-function getView(turn) {
-  const [angle, tilt] = [turn, TILT].map((degrees) => (degrees * Math.PI) / 180);
-  return {
-    along: { side: Math.cos(angle), up: Math.sin(angle) * Math.sin(tilt) },
-    front: { side: Math.sin(angle), down: Math.cos(angle) * Math.sin(tilt) },
-  };
-}
-
-// The largest layers that fit on the paper, and how far they stand apart. Both need the same room, so it takes some rounds.
-function fitLayers({ along, front }, { room, stage, ratio, gaps }) {
-  let height = stage / 2;
-  let apart = 0;
-  for (let round = 0; round < 12; round += 1) {
-    const width = height * ratio * along.side;
-    const wanted = Math.max(width * APART.width, stage * APART.stage);
-    apart = Math.min(wanted, (room - MARGIN * 2 - width) / gaps) / front.side;
-    const tallest = (stage - MARGIN * 2 - gaps * apart * front.down) / (1 + ratio * along.up);
-    height = (height + tallest) / 2;
-  }
-  return { height, width: height * ratio, apart };
 }
 
 function drawTrace(corners, panes, { steps, share }) {
@@ -155,28 +146,28 @@ function drawTrace(corners, panes, { steps, share }) {
   };
 }
 
-export function makeDrawing(project) {
+// onClose runs when the visitor closes the drawing.
+export function makeDrawing(project, onClose) {
   const layers = project.layers.map((layer, index) => makeLayer(project, layer, index));
   const panes = layers.map((layer) => layer.firstChild);
   const texts = layers.map((layer) => layer.lastChild);
+  const toggle = makeToggle(project);
+  layers[0].append(toggle);
   const under = make('svg', { class: 'lines', 'aria-hidden': 'true' });
   const over = make('svg', { class: 'lines over', 'aria-hidden': 'true' });
   const ratio = project.screen.width / project.screen.height;
+  // data-state: "waiting" until it came into view, then "open" or "closed".
   const element = make(
     'div',
-    {
-      class: 'drawing',
-      style: `--ratio:${ratio};--count:${layers.length}`,
-      tabindex: 0,
-      role: 'group',
-      'aria-label': `Drawing of ${project.name}. The left and right arrow keys turn it.`,
-    },
+    { class: 'drawing', 'data-state': 'waiting', style: `--ratio:${ratio};--gaps:${layers.length - 1}` },
     under,
-    make('ol', { class: 'layers-across' }, ...layers),
+    make('ol', { class: 'layers-across', id: `layers-${project.id}` }, ...layers),
     over,
   );
   let getTrace = () => null;
-  let turn = TURN.start;
+  let latestMove = 0;
+
+  const isOpen = () => element.dataset.state === 'open';
 
   function draw() {
     const origin = under.getBoundingClientRect();
@@ -191,73 +182,46 @@ export function makeDrawing(project) {
     paint(over, [...(stands && trace ? [trace.way] : []), ...(trace ? trace.light : [])]);
   }
 
-  // Where each layer stands: closed, in the middle and facing you, and open, turned and behind the one before it.
-  function place() {
-    if (PHONE.matches) return;
-    const room = element.offsetWidth;
-    const stage = parseFloat(getComputedStyle(element.querySelector('ol')).gridTemplateRows);
-    const { along, front } = getView(turn);
-    const gaps = panes.length - 1;
-    const { height, width, apart } = fitLayers({ along, front }, { room, stage, ratio, gaps });
-    const right = (room + gaps * apart * front.side - width * along.side) / 2;
-    const bottom = MARGIN + width * along.up + gaps * apart * front.down;
-    // The part of a layer that the one in front of it leaves in view
-    const strip = Math.min(width, (apart * front.side) / along.side);
-    const zoom = Math.min((stage - MARGIN * 3) / height, (room * 0.6) / width);
-    for (const [name, value] of Object.entries({ w: width, h: height, strip })) {
-      element.style.setProperty(`--${name}`, value);
-    }
-    panes.forEach((pane, index) => {
-      const peek = PEEK * index;
-      const flat = [(room - width * zoom) / 2 - peek, (stage - height * zoom) / 2 - peek];
-      const turned = [right - index * apart * front.side, bottom - index * apart * front.down];
-      pane.style.setProperty('--closed', `matrix(${zoom}, 0, 0, ${zoom}, ${flat})`);
-      pane.style.setProperty('--open', `matrix(${along.side}, ${-along.up}, 0, 1, ${turned})`);
-    });
+  // Opens or closes, and is done when all layers stand still. The lines stay on the layers while they move.
+  async function moveTo(state) {
+    latestMove += 1;
+    const move = latestMove;
+    element.dataset.state = state;
+    element.setAttribute('data-moving', '');
+    toggle.setAttribute('aria-expanded', isOpen());
+    const moving = element.getAnimations({ subtree: true }).filter((animation) => animation instanceof CSSTransition);
+    const follow = () => {
+      if (move !== latestMove || !element.hasAttribute('data-moving')) return;
+      draw();
+      requestAnimationFrame(follow);
+    };
+    follow();
+    await Promise.allSettled(moving.map(({ finished }) => finished));
+    if (move !== latestMove) return;
+    element.removeAttribute('data-moving');
+    draw();
   }
 
+  let opening = null;
+  // Gives true when it stands open, and false when the visitor closed it on the way.
   async function open() {
-    if (element.hasAttribute('data-apart')) return;
-    element.setAttribute('data-apart', '');
-    await Promise.allSettled(panes.flatMap((pane) => pane.getAnimations()).map(({ finished }) => finished));
-    draw();
-    element.setAttribute('data-lines', '');
-  }
-  function turnTo(wanted) {
-    if (PHONE.matches || !element.hasAttribute('data-lines')) return;
-    turn = Math.min(TURN.most, Math.max(TURN.least, wanted));
-    place();
-    draw();
+    if (!isOpen()) opening = moveTo('open');
+    await opening;
+    return isOpen();
   }
 
-  function listenToTurns() {
-    const list = element.querySelector('ol');
-    let from = null;
-    list.addEventListener('pointerdown', (event) => {
-      if (event.button !== 0 || event.pointerType !== 'mouse' || event.target.closest('.has-code, .layer-text')) return;
-      from = { x: event.clientX, turn };
-      list.setPointerCapture(event.pointerId);
-    });
-    list.addEventListener('pointermove', ({ clientX }) => {
-      if (from) turnTo(from.turn - (clientX - from.x) * TURN.perPixel);
-    });
-    for (const end of ['pointerup', 'pointercancel']) list.addEventListener(end, () => (from = null));
-    element.addEventListener('keydown', ({ key, target }) => {
-      const way = { ArrowLeft: 1, ArrowRight: -1 }[key];
-      if (way && target === element) turnTo(turn + way * TURN.step);
-    });
-  }
-  listenToTurns();
-
-  // The keyboard can come to a part before the layers are in view.
-  element.addEventListener('focusin', open);
+  toggle.addEventListener('click', () => {
+    if (!isOpen()) return open();
+    onClose();
+    moveTo('closed');
+  });
 
   return {
     element,
     panes,
     draw,
-    place,
     open,
+    isWaiting: () => element.dataset.state === 'waiting',
     follow: (read) => (getTrace = read),
     // One layer in the light, the others step back. null: all are the same.
     light(lit) {

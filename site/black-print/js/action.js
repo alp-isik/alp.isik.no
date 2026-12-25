@@ -7,6 +7,8 @@ import { updateFilms } from './films.js';
 const PIECE_MS = 300;
 const REST_MS = { least: 800, perLetter: 24 };
 
+const INVITE = 'Follow it to the data, and back.';
+
 const ease = (time) => (time < 0.5 ? 2 * time * time : 1 - 2 * (1 - time) ** 2);
 
 function makeStepButton(name, path) {
@@ -14,7 +16,8 @@ function makeStepButton(name, path) {
   return make('button', { class: 'button arrow-button', type: 'button', 'aria-label': name }, icon);
 }
 
-// panes: the layers of the drawing. onStart runs before the light sets off, onMove draws the lines again,
+// panes: the layers of the drawing. onStart opens the drawing before the light sets off, and gives false when it was closed on
+// the way. onMove draws the lines again,
 // onLight(index, at) puts one layer in the light, and says in which one the action is.
 export function makeAction(project, panes, { onStart, onMove, onLight }) {
   const { name, steps } = project.action;
@@ -23,7 +26,7 @@ export function makeAction(project, panes, { onStart, onMove, onLight }) {
   const back = makeStepButton('Step back', 'M14.5 5l-7 7 7 7');
   const next = makeStepButton('Next step', 'M9.5 5l7 7-7 7');
   const count = make('p', { class: 'count' });
-  const line = make('p', { class: 'happens', role: 'status' }, 'Follow it to the data, and back.');
+  const line = make('p', { class: 'happens', role: 'status' }, INVITE);
   const element = make(
     'section',
     { class: 'action', 'aria-label': name },
@@ -145,17 +148,37 @@ export function makeAction(project, panes, { onStart, onMove, onLight }) {
     else showButtons();
   }
 
-  start.addEventListener('click', () => {
-    if (isRunning) return pause();
-    onStart();
-    isRunning = true;
-    go(isLast() ? 0 : current + 1);
-  });
-  next.addEventListener('click', () => {
-    if (isLast()) return;
-    onStart();
+  // Back to the start, as before the first press.
+  function stop() {
+    if (current < 0 && !isRunning) return;
+    halt();
+    cancelAnimationFrame(filmFrame);
     isRunning = false;
-    go(current + 1);
+    current = -1;
+    share = 1;
+    element.removeAttribute('data-on');
+    lightPart(null);
+    onLight(null);
+    panes[0].querySelector('.later')?.removeAttribute('data-shown');
+    letFilmGo();
+    line.replaceChildren(INVITE);
+    count.textContent = '';
+    showButtons();
+  }
+
+  start.addEventListener('click', async () => {
+    if (isRunning) return pause();
+    isRunning = true;
+    showButtons();
+    const isOpen = await onStart();
+    if (isOpen && isRunning) go(isLast() ? 0 : current + 1);
+  });
+  next.addEventListener('click', async () => {
+    if (isLast()) return;
+    halt();
+    isRunning = false;
+    const isOpen = await onStart();
+    if (isOpen && !isLast()) go(current + 1);
   });
   back.addEventListener('click', () => {
     if (current <= 0) return;
@@ -172,5 +195,6 @@ export function makeAction(project, panes, { onStart, onMove, onLight }) {
     // The steps so far, and how far the light is on its way to the last one of them.
     getTrace: () => (current < 0 ? null : { steps: steps.slice(0, current + 1), share }),
     pause: () => isRunning && pause(),
+    stop,
   };
 }
