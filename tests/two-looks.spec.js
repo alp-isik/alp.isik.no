@@ -106,12 +106,14 @@ test('both looks say the same facts', async ({ page }) => {
 });
 
 test('an old address of an album page opens that page in the album', async ({ page }) => {
-  for (const name of ['postcard-earth', 'postcard-earth-2', ...ALBUM_PAGES]) {
+  // Meanwhile took the pages of Postcard Earth.
+  const oldPages = { 'postcard-earth': 'meanwhile', 'postcard-earth-2': 'meanwhile-2' };
+  for (const name of [...Object.keys(oldPages), ...ALBUM_PAGES]) {
     await page.goto('about:blank');
     await page.goto(`/#${name}`);
-    await expect(page).toHaveURL(`/album/#${name}`);
+    await expect(page).toHaveURL(/\/album\/#/);
+    await expect(page.locator('html')).toHaveAttribute('data-open', oldPages[name] ?? name);
   }
-  await expect(page.locator('html')).toHaveAttribute('data-open', ALBUM_PAGES.at(-1));
 });
 
 test('/black-print/ leads to the front page, also to one of its projects', async ({ page }) => {

@@ -672,9 +672,7 @@ test('phone: Page Down reads a long page to its end before it turns', async ({ p
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await start(page, '/album/#meanwhile');
   const rest = () =>
-    page
-      .locator('#meanwhile .page.left')
-      .evaluate((e) => Math.round(e.scrollHeight - e.clientHeight - e.scrollTop));
+    page.locator('#meanwhile .page.left').evaluate((e) => Math.round(e.scrollHeight - e.clientHeight - e.scrollTop));
   let before = await rest();
   expect(before).toBeGreaterThan(100);
   while (before > 1) {
