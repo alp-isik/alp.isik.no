@@ -11,7 +11,7 @@ export function updateFilms() {
       film.play().catch(() => {}); // the browser may refuse: the picture stays
     else film.pause();
   }
-  button.textContent = isPlaying ? 'Stop the films' : 'Play the films';
+  button.textContent = isPlaying ? 'Pause the videos' : 'Play the videos';
 }
 
 const watcher = new IntersectionObserver((entries) => {

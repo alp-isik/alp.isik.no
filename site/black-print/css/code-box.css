@@ -95,4 +95,14 @@
     width: 32px;
     margin-right: 12px;
   }
+  /* No room for a line: it goes on in the next one, further in than where it began */
+  .code pre code {
+    width: auto;
+  }
+  .line {
+    padding: 0 12px 0 60px;
+    text-indent: -60px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
 }

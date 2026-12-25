@@ -1,9 +1,10 @@
 // The layers of one app as a stack that comes apart. One number, --open, says how far: at 0 the app faces you in the middle
 // and its layers lie behind it, at 1 it stands at the front right and the layers stand apart behind it. In between they
 // come out one after the other. css/drawing.css makes the place of each layer from it. The visitor drags it on a ruler
-// with a dent for each layer, and it always comes to rest in one. On a phone the layers stand below each other, app first, and a button opens and closes them.
+// with a dent for each layer, and it always comes to rest in one. It stays closed until somebody asks for more. On a phone the layers stand below each other, app first, and
+// a button opens and closes them.
 import { openCode } from './code-box.js';
-import { findFile, make, prefersCalm } from './make.js';
+import { findFile, make, makePlus, prefersCalm } from './make.js';
 import { circle, cutLine, line, paint, readCorners, toPoint } from './shapes.js';
 
 export const PHONE = matchMedia('(max-width: 999px)');
@@ -17,10 +18,13 @@ const BORDER = 1;
 const [UPPER_RIGHT, LOWER_RIGHT, LOWER_LEFT] = [1, 2, 3];
 // How wide the handle of the slider is, in pixels: --handle in css/drawing.css.
 const HANDLE = 16;
+// The words at the ends of the slider.
+const [WHOLE, APART] = ['In one piece', 'Taken apart'];
 // How long the layers need for no way at all, and for all of it.
 const MOVE_MS = { least: 250, most: 1200 };
 
-function makeScreen({ film, picture, pictureText }) {
+// The film of a project, with its first picture until it plays.
+export function makeFilm({ film, picture, pictureText }) {
   const video = make('video', {
     src: findFile(film),
     poster: findFile(picture),
@@ -30,7 +34,7 @@ function makeScreen({ film, picture, pictureText }) {
     preload: 'none',
   });
   video.muted = true; // the attribute only counts in a page that comes with it
-  return make('div', { class: 'pane screen' }, video);
+  return video;
 }
 
 function makePart(project, name, code) {
@@ -48,7 +52,7 @@ function makePart(project, name, code) {
 function makePane(project, layer, index) {
   const pane =
     index === 0
-      ? makeScreen(project)
+      ? make('div', { class: 'pane screen' }, makeFilm(project))
       : make(
           'div',
           { class: 'pane', 'data-draw': layer.draw },
@@ -81,12 +85,6 @@ function makeLayer(project, layer, index) {
 }
 
 function makeToggle({ id, name }) {
-  const icon = make(
-    'svg',
-    { viewBox: '0 0 24 24', 'aria-hidden': 'true' },
-    make('path', { d: 'M5 12h14' }),
-    make('path', { class: 'plus', d: 'M12 5v14' }),
-  );
   return make(
     'button',
     {
@@ -97,7 +95,7 @@ function makeToggle({ id, name }) {
       'aria-controls': `layers-${id}`,
     },
     'Layers',
-    icon,
+    makePlus(),
   );
 }
 
@@ -113,38 +111,38 @@ function makeRuler({ name }) {
     value: 0,
     'aria-label': `Layers of ${name}`,
   });
-  const assembled = makeEnd('Assembled');
-  const exploded = makeEnd('Exploded');
-  const ruler = make('div', { class: 'ruler' }, assembled, make('div', { class: 'scale' }, slider), exploded);
-  return { ruler, slider, assembled, exploded };
+  const whole = makeEnd(WHOLE);
+  const apart = makeEnd(APART);
+  const ruler = make('div', { class: 'ruler' }, whole, make('div', { class: 'scale' }, slider), apart);
+  return { ruler, slider, whole, apart };
 }
 
-// Where a step stands: on the screen, or at the edge of a part where the light comes in, so it does not cover the word.
-function findPlace(panes, { layer, part, at }) {
+// Where a step stands: on the screen, or at the edge of a part, so the light does not cover the word. side: 0 is the left edge
+// of the part, 1 the right one.
+function findPlace(panes, { layer, part, at }, side) {
   const plane = layer - 1;
   if (at) return { plane, x: at[0], y: at[1] };
   const pane = panes[plane];
   const box = [...pane.querySelectorAll('.part')].find(({ dataset }) => dataset.name === part);
-  const edge = PHONE.matches ? box.offsetLeft : box.offsetLeft + box.offsetWidth;
   return {
     plane,
-    x: edge / pane.offsetWidth,
+    x: (box.offsetLeft + side * box.offsetWidth) / pane.offsetWidth,
     y: (box.offsetTop + box.offsetHeight / 2) / pane.offsetHeight,
   };
 }
 
-// Standing up the way goes straight through to the next layer, and then along it. On a phone it goes down at the left
-// of all layers, also of a screen that is not so wide.
+// The way from one step to the next. Standing up, a deeper layer is further to the left: the light leaves a part on the side
+// of the next layer, so it crosses no words. On a phone it goes down at the left of all layers, also of a screen that is
+// not so wide.
 function findWay(panes, from, to) {
-  if (PHONE.matches) {
-    const atLeft = (place) => ({
-      ...place,
-      x: -(panes[place.plane].offsetLeft + BESIDE) / panes[place.plane].offsetWidth,
-    });
-    return [from, atLeft(from), atLeft(to), to];
+  if (from === to) return [findPlace(panes, to, 1)];
+  if (!PHONE.matches) {
+    const isBack = from.layer < to.layer;
+    return [findPlace(panes, from, isBack ? 0 : 1), findPlace(panes, to, from.layer > to.layer ? 0 : 1)];
   }
-  const through = { ...from, plane: to.plane };
-  return [from, through, { ...through, x: to.x }, to];
+  const atLeft = ({ plane, y }) => ({ plane, y, x: -(panes[plane].offsetLeft + BESIDE) / panes[plane].offsetWidth });
+  const [start, end] = [from, to].map((step) => findPlace(panes, step, 0));
+  return [start, atLeft(start), atLeft(end), end];
 }
 
 // The lines on which the layers slide out, from a corner to the same corner of the next layer. Not from the upper left
@@ -167,15 +165,17 @@ function drawLeaders(corners, texts, origin) {
   });
 }
 
+// Only the way to the current step: all of them together are a tangle. passes: it goes behind the layers in between.
 function drawTrace(corners, panes, { steps, share }) {
-  const places = steps.map((step) => findPlace(panes, step));
-  const ways = places.map((place, index) =>
-    findWay(panes, places[Math.max(0, index - 1)], place).map((bend) => toPoint(corners, bend)),
+  const [from, to] = [steps.at(-2) ?? steps[0], steps.at(-1)];
+  const way = cutLine(
+    findWay(panes, from, to).map((bend) => toPoint(corners, bend)),
+    share,
   );
-  const last = cutLine(ways.pop(), share);
   return {
-    way: line('trace', [...ways.flat(), ...last]),
-    light: [circle('light-glow', last.at(-1), 11), circle('light', last.at(-1), 5)],
+    way: line('trace', way),
+    passes: Math.abs(from.layer - to.layer) > 1,
+    light: [circle('light-glow', way.at(-1), 11), circle('light', way.at(-1), 5)],
   };
 }
 
@@ -186,17 +186,17 @@ export function makeDrawing(project, onClose) {
   const texts = layers.map((layer) => layer.lastChild);
   const toggle = makeToggle(project);
   layers[0].append(toggle);
-  const { ruler, slider, assembled, exploded } = makeRuler(project);
+  const { ruler, slider, whole, apart } = makeRuler(project);
   const under = make('svg', { class: 'lines', 'aria-hidden': 'true' });
   const over = make('svg', { class: 'lines over', 'aria-hidden': 'true' });
   const ratio = project.screen.width / project.screen.height;
   // One dent for the app alone, and one for each layer that comes out from behind it.
   const gaps = layers.length - 1;
   const findDent = (value) => Math.round(value * gaps) / gaps;
-  // data-state: "waiting" until it came into view, then "closed" at 0 and "open" from there on.
+  // data-state: "closed" at 0 and "open" from there on.
   const element = make(
     'div',
-    { class: 'drawing', 'data-state': 'waiting', style: `--ratio:${ratio};--gaps:${gaps}` },
+    { class: 'drawing', style: `--ratio:${ratio};--gaps:${gaps}` },
     under,
     make('ol', { class: 'layers-across', id: `layers-${project.id}` }, ...layers),
     over,
@@ -214,16 +214,18 @@ export function makeDrawing(project, onClose) {
     const steps = getTrace();
     const trace = steps && drawTrace(corners, panes, steps);
     const stands = !PHONE.matches;
-    paint(
-      under,
-      stands ? [...drawAssembly(corners), ...drawLeaders(corners, texts, origin)] : trace ? [trace.way] : [],
-    );
-    paint(over, [...(stands && trace ? [trace.way] : []), ...(trace ? trace.light : [])]);
+    const isUnder = !stands || trace?.passes;
+    const way = trace ? [trace.way] : [];
+    paint(under, [
+      ...(stands ? [...drawAssembly(corners), ...drawLeaders(corners, texts, origin)] : []),
+      ...(isUnder ? way : []),
+    ]);
+    paint(over, [...(isUnder ? [] : way), ...(trace ? trace.light : [])]);
   }
 
   function sayAmount() {
-    if (amount === 0) return 'Assembled';
-    return amount === 1 ? 'Exploded' : `Open to: ${project.layers[Math.ceil(amount * gaps)].name}`;
+    if (amount === 0) return WHOLE;
+    return amount === 1 ? APART : `Open to: ${project.layers[Math.ceil(amount * gaps)].name}`;
   }
 
   function setAmount(value) {
@@ -258,7 +260,6 @@ export function makeDrawing(project, onClose) {
   }
 
   setAmount(0);
-  element.dataset.state = 'waiting';
 
   let opening = null;
   function glideTo(value) {
@@ -320,8 +321,8 @@ export function makeDrawing(project, onClose) {
   slider.addEventListener('input', handleInput);
   addEventListener('pointerup', letGo);
   addEventListener('pointercancel', letGo);
-  assembled.addEventListener('click', close);
-  exploded.addEventListener('click', open);
+  whole.addEventListener('click', close);
+  apart.addEventListener('click', open);
   toggle.addEventListener('click', () => (amount > 0 ? close() : open()));
 
   return {
@@ -329,7 +330,6 @@ export function makeDrawing(project, onClose) {
     panes,
     draw,
     open,
-    isWaiting: () => element.dataset.state === 'waiting',
     follow: (read) => (getTrace = read),
     // One layer in the light, the others step back. null: all are the same.
     light(lit) {

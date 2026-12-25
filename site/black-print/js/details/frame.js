@@ -22,12 +22,12 @@ export function makeScale({ name, max, gaps, small, words }) {
   return { element, slider };
 }
 
-export const makeMeasured = (measured) => make('p', { class: 'measured' }, make('span', {}, 'Measured'), measured);
+export const makeProof = ({ label, text }) => make('p', { class: 'proof' }, make('span', {}, label), text);
 
 // A detail gives { parts }, and when it needs them draw, which runs when its size changes, onShow and onHide: nothing is drawn
 // while it is out of view.
-// measured stands in the head when no hard part follows it.
-export function makeDetail({ id, detail, hardPart, measured }) {
+// The proof stands in the head when no hard part follows it.
+export function makeDetail({ id, detail, hardPart, proof }) {
   const { parts, draw, onShow, onHide } = DETAILS[detail.kind]();
   const paper = make('div', { class: `detail-paper ${detail.kind}` }, ...parts);
   let isInView = false;
@@ -47,9 +47,9 @@ export function makeDetail({ id, detail, hardPart, measured }) {
     make(
       'header',
       { class: 'detail-head' },
-      make('div', {}, make('p', { class: 'detail-label' }, 'How it works'), make('h4', { id: titleId }, detail.title)),
+      make('div', {}, make('p', { class: 'detail-label' }, 'Try it'), make('h4', { id: titleId }, detail.title)),
       make('p', {}, detail.text),
-      ...(measured && !hardPart ? [makeMeasured(measured)] : []),
+      ...(proof && !hardPart ? [makeProof(proof)] : []),
     ),
     paper,
   );

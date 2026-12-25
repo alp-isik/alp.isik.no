@@ -1,5 +1,5 @@
 /* The layers of a project on drawing paper. --open says how far they are apart: at 0 the app faces you in the middle and
-   its layers lie behind it, at 1 it stands at the front right and the layers stand apart behind it. In between they come out
+   its layers lie behind it, large and near the top of the paper, so it is in the first view of a laptop. At 1 it stands at the front right and the layers stand apart behind it. In between they come out
    one after the other. All sizes are parts of
    the paper (--unit, 48 across), so the drawing is the same in every window. The texts, the bar, the ruler and the hard
    part stand on the same columns. */
@@ -109,8 +109,9 @@
 }
 
 .pane .later {
+  --change: 700ms; /* CHANGE_MS in js/action.js */
   opacity: 0;
-  transition: opacity 900ms ease-in-out;
+  transition: opacity var(--change) ease-in-out;
 }
 
 .pane .later[data-shown] {
@@ -213,7 +214,8 @@
     --rise: calc(sin(var(--turn)) * sin(var(--tilt)));
     --drop: calc(var(--step) * cos(var(--turn)) * sin(var(--tilt)) / sin(var(--turn)));
     /* Closed: how large the app stands, and how far each layer looks out behind the one before it */
-    --closed-tall: 13.5;
+    --closed-tall: 16;
+    --closed-above: 1.4;
     --peek: 0.35;
     --grow: calc(var(--closed-tall) / var(--tall));
     display: grid;
@@ -250,7 +252,7 @@
     --place: min(var(--index), max(1, var(--out)));
     --hidden: calc(var(--index) - var(--place));
     --closed-left: calc((48 - var(--wide) * var(--grow)) / 2 - var(--behind) * var(--peek));
-    --closed-top: calc((var(--paper-tall) - var(--closed-tall)) / 2 - var(--behind) * var(--peek));
+    --closed-top: calc(var(--closed-above) - var(--behind) * var(--peek));
     --open-left: calc(var(--edge) + (var(--gaps) - var(--place)) * var(--step) - var(--hidden) * var(--peek));
     --open-top: calc(var(--paper-tall) - 1 - var(--tall) - var(--place) * var(--drop) - var(--hidden) * var(--peek));
     --left: calc(var(--closed-left) + (var(--open-left) - var(--closed-left)) * var(--turned));
@@ -306,6 +308,14 @@
   }
   .toggle {
     display: none;
+  }
+}
+
+/* A low window, such as a small laptop: a smaller picture, so most of it is in the first view */
+@media (min-width: 1100px) and (max-height: 759px) {
+  .layers-across {
+    --closed-tall: 14;
+    --closed-above: 1;
   }
 }
 
@@ -437,7 +447,8 @@
   }
 }
 
-/* One layer in the light. The others only get darker, so the way of the action stays hidden behind their parts. */
+/* One layer in the light. The others only get darker, so the way of the action stays hidden behind their parts. The screen of
+   the app never does: it shows the result. */
 .drawing[data-lit] li:not(.is-lit) {
   .layer-text > * {
     opacity: 0.7;
@@ -449,9 +460,6 @@
     border-color: var(--frame);
     background: #0e1114;
     color: var(--muted);
-  }
-  :is(video, .later[data-shown]) {
-    opacity: 0.45;
   }
 }
 
@@ -483,25 +491,12 @@
   .ruler {
     display: none;
   }
-  /* Closes and opens the drawing. The minus is the plus without its line down. */
+  /* Closes and opens the drawing */
   .toggle {
     justify-content: space-between;
     width: 100%;
     margin-top: 16px;
     padding: 0 12px 0 16px;
-  }
-  .toggle svg {
-    width: 18px;
-    fill: none;
-    stroke: currentcolor;
-    stroke-width: 1.5;
-  }
-  .toggle .plus {
-    transform-origin: center;
-    transition: transform 300ms var(--calm);
-  }
-  .toggle[aria-expanded='true'] .plus {
-    transform: scaleY(0);
   }
   .pane .has-code {
     flex-direction: column;
@@ -548,7 +543,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .drawing,
-  .drawing :is(.plus, li, .part, .layer-text, .layer-text > *, .later, video) {
+  .drawing :is(li, .part, .layer-text, .layer-text > *, .later, video) {
     transition: none !important; /* over each rule for a drawing that moves */
   }
 }

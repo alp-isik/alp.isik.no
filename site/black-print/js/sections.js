@@ -1,13 +1,10 @@
-// The projects, one wide section for each: what it is, the drawing of its layers, one action that runs through them, a
-// detail to play with, and the hard part.
+// The projects, one wide section for each: what it is, a detail to play with, the hard part, and the drawing of its layers
+// with one action that runs through them. The drawing of the first project is open. The others start with what there is to
+// play with, and have the drawing behind the button "How it works".
 import { makeAction } from './action.js';
-import { makeDetail, makeMeasured } from './details/frame.js';
-import { makeDrawing, PHONE } from './drawing.js';
-import { make, prefersCalm } from './make.js';
-
-// A drawing opens a moment after it came into view. On the first visit the page draws itself first (css/first-visit.css).
-const WAIT_MS = 300;
-const readyAt = document.documentElement.classList.contains('first-visit') ? performance.now() + 1500 : 0;
+import { makeDetail, makeProof } from './details/frame.js';
+import { makeDrawing, makeFilm, PHONE } from './drawing.js';
+import { make, makePlus, prefersCalm } from './make.js';
 
 // "Open it live" comes only when a stranger can open the app.
 function makeLinks({ name, links }) {
@@ -21,25 +18,64 @@ function makeLinks({ name, links }) {
   );
 }
 
-function makeHardPart({ hardPart, measured }) {
+function makeHardPart({ hardPart, proof }) {
   return make(
     'div',
     { class: 'hard-part' },
     make('h4', {}, 'The hard part'),
     make('p', {}, `${hardPart.problem} ${hardPart.answer}`),
-    ...(measured ? [makeMeasured(measured)] : []),
+    ...(proof ? [makeProof(proof)] : []),
   );
 }
 
-function makeSection(project, onStart) {
+function makeHead(project, id, hasFilm) {
+  const { name, about, line } = project;
+  return make(
+    'header',
+    { class: hasFilm ? 'project-head has-film' : 'project-head' },
+    make('h3', { id: `${id}-name` }, name),
+    make('p', { class: 'about' }, about),
+    ...(line ? [make('p', { class: 'punchline' }, line)] : []),
+    makeLinks(project),
+    ...(hasFilm ? [make('div', { class: 'film' }, makeFilm(project))] : []),
+  );
+}
+
+// The button that shows the drawing under it. What stands over it stays in its place.
+function makeHow({ name }, inside, onOpen, onClose) {
+  const button = make(
+    'button',
+    { class: 'button how', type: 'button', 'aria-expanded': 'false', 'aria-controls': inside.id },
+    make(
+      'span',
+      {},
+      'How it works',
+      make('span', { class: 'how-more' }, `${name} in layers, from the screen to the data`),
+    ),
+    makePlus(),
+  );
+  button.addEventListener('click', () => {
+    inside.hidden = !inside.hidden;
+    button.setAttribute('aria-expanded', !inside.hidden);
+    if (inside.hidden) return onClose();
+    onOpen();
+    inside.scrollIntoView({ block: 'nearest', behavior: prefersCalm() ? 'auto' : 'smooth' });
+  });
+  return button;
+}
+
+function makeSection(project, isFirst, onStart) {
   const drawing = makeDrawing(project, () => action?.stop());
   const action =
     project.action &&
     makeAction(project, drawing.panes, {
       onStart: () => {
         onStart(action);
-        return drawing.open();
+        // The whole screen of the app in view, before it changes
+        if (PHONE.matches) drawing.show(0);
+        else inside.scrollIntoView({ block: 'nearest', behavior: prefersCalm() ? 'auto' : 'smooth' });
       },
+      onOpen: drawing.open,
       onMove: drawing.draw,
       onLight: (lit, at) => {
         drawing.light(lit);
@@ -49,20 +85,22 @@ function makeSection(project, onStart) {
   if (action) drawing.follow(action.getTrace);
   // Not only the id: the old addresses of the album have the same names (index.html).
   const id = `project-${project.id}`;
+  const inside = make(
+    'div',
+    { class: 'inside', id: `inside-${project.id}`, hidden: !isFirst },
+    ...(action ? [action.element] : []),
+    drawing.element,
+  );
+  const openInside = () => {
+    drawing.draw(); // it had no size while it was hidden, and moves only from a place that the browser knows
+    drawing.open();
+  };
+  const more = [...(project.detail ? [makeDetail(project)] : []), ...(project.hardPart ? [makeHardPart(project)] : [])];
   const element = make(
     'article',
     { class: 'project', id, 'aria-labelledby': `${id}-name` },
-    make(
-      'header',
-      { class: 'project-head' },
-      make('h3', { id: `${id}-name` }, project.name),
-      make('p', {}, project.about),
-      makeLinks(project),
-    ),
-    ...(action ? [action.element] : []),
-    drawing.element,
-    ...(project.detail ? [makeDetail(project)] : []),
-    ...(project.hardPart ? [makeHardPart(project)] : []),
+    makeHead(project, id, !isFirst),
+    ...(isFirst ? [inside, ...more] : [...more, makeHow(project, inside, openInside, () => action?.stop()), inside]),
   );
   return { element, drawing };
 }
@@ -74,36 +112,11 @@ export function showProjects(list, names, projects) {
     if (running !== action) running?.pause();
     running = action;
   };
-  const sections = projects.map((project) => makeSection(project, onStart));
+  const sections = projects.map((project, index) => makeSection(project, index === 0, onStart));
   list.replaceChildren(...sections.map(({ element }) => element));
   names.append(...projects.map(({ id, name }) => make('li', {}, make('a', { href: `#project-${id}` }, name))));
 
   const drawings = new Map(sections.map(({ drawing }) => [drawing.element, drawing]));
-  // Each drawing opens by itself once, when it comes into view, and with less motion at once. On a phone it waits for a
-  // tap, so the page stays short.
-  const opener = new IntersectionObserver(
-    (entries) => {
-      for (const { target, isIntersecting } of entries) {
-        if (!isIntersecting) continue;
-        opener.unobserve(target);
-        const { open, isWaiting } = drawings.get(target);
-        const wait = Math.max(WAIT_MS, readyAt - performance.now());
-        setTimeout(() => isWaiting() && open(), wait);
-      }
-    },
-    { rootMargin: '0px 0px -35% 0px' },
-  );
-  const watch = () => {
-    opener.disconnect();
-    if (PHONE.matches) return;
-    for (const { drawing } of sections.filter(({ drawing }) => drawing.isWaiting())) {
-      if (prefersCalm()) drawing.open();
-      else opener.observe(drawing.element);
-    }
-  };
-  watch();
-  PHONE.addEventListener('change', watch);
-
   const sizes = new ResizeObserver((entries) => {
     for (const { target } of entries) drawings.get(target).draw();
   });

@@ -173,6 +173,29 @@ a {
   background: url('../icons/postcard-earth.png') center / contain no-repeat;
 }
 
+/* The minus of an open button is the plus without its line down */
+.plus-minus {
+  flex: none;
+  width: 18px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+}
+
+.plus-minus .plus {
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .plus-minus .plus {
+    transition: transform 300ms var(--calm);
+  }
+}
+
+[aria-expanded='true'] .plus {
+  transform: scaleY(0);
+}
+
 @media (hover: hover) {
   .button:hover {
     border-color: var(--line);

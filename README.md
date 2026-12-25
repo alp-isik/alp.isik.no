@@ -4,7 +4,7 @@
 
 My portfolio, in two looks. A small switch on the first page of each one goes to the other.
 
-**The black print** is the front page: each project as a technical drawing. The app comes apart into its layers, from what you see down to the data. You can follow one tap through all of them, open real lines of the code, and play with one hard part of each app.
+**The black print** is the front page: each project as a technical drawing. The app comes apart into its layers when you ask for it, from what you see down to the data. You can follow one tap through all of them, open real lines of the code, and play with one hard part of each app.
 
 ![The name, the links and the first project, whose layers stand apart on drawing paper](docs/black-print.webp)
 
@@ -28,7 +28,7 @@ Then open http://127.0.0.1:5320/.
 
 - **One file holds the projects:** [projects.js](site/black-print/js/projects.js). A new project is one entry there, with its layers, its steps and its lines of code. Its section, its drawing and its link follow by themselves.
 - **One number, `--open`, says how far the layers stand apart.** CSS works out the place of each layer from it, and the slider under the drawing changes it: [drawing.css](site/black-print/css/drawing.css) and [drawing.js](site/black-print/js/drawing.js).
-- **An action, such as logging a chore, is a list of steps.** A light goes from layer to layer, and one line says what happens there: [action.js](site/black-print/js/action.js).
+- **An action, such as logging a chore, is a list of steps.** The first one shows the whole result. Then a light goes the same way again from layer to layer, and one line says what happens there: [action.js](site/black-print/js/action.js).
 - **Each project has one detail to play with**, made from the rules of the real app: [a globe with the real sun](site/black-print/js/details/globe.js), [a log that is sent twice](site/black-print/js/details/double-log.js) and [the drive of a tram](site/black-print/js/details/drive.js).
 
 ## How the album works

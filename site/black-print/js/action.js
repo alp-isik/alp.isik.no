@@ -1,13 +1,16 @@
-// One action that goes through the layers of a drawing, such as logging a chore: a light follows the way, the part
-// it is in lights up, and one line says what happens there. It runs by itself after a press, or step by step.
+// One action, such as logging a chore. The first step shows the whole result on the screen of the app, before anything else
+// moves. Then the layers come apart, and a light goes the same way again: the part it is in lights up, and one line says
+// what happens there. It runs by itself after a press, or step by step.
 import { findFile, make, prefersCalm } from './make.js';
 import { updateFilms } from './films.js';
 
 // How long the light needs for one straight piece of its way, and how long it rests so the line can be read.
 const PIECE_MS = 300;
 const REST_MS = { least: 800, perLetter: 24 };
+// How long the screen takes to go back to how it was: --change in css/drawing.css.
+const CHANGE_MS = 700;
 
-const INVITE = 'Press it, and watch what happens inside the app.';
+const INVITE = 'Press it, then see how it happened.';
 
 const ease = (time) => (time < 0.5 ? 2 * time * time : 1 - 2 * (1 - time) ** 2);
 
@@ -16,10 +19,28 @@ function makeStepButton(name, path) {
   return make('button', { class: 'button arrow-button', type: 'button', 'aria-label': name }, icon);
 }
 
-// panes: the layers of the drawing. onStart opens the drawing before the light sets off, and gives false when it was closed on
-// the way. onMove draws the lines again,
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// The screen of the app after the action, over its film. It plays only while it shows.
+function makeLater({ film, picture }) {
+  const later = make('video', {
+    class: 'later',
+    src: findFile(film),
+    poster: findFile(picture),
+    'aria-hidden': 'true',
+    'data-held': true,
+    loop: true,
+    playsinline: true,
+    preload: 'none',
+  });
+  later.muted = true;
+  return later;
+}
+
+// panes: the layers of the drawing. onStart brings the screen of the app into view. onOpen takes the layers apart before the
+// light sets off, and gives false when they were closed on the way. onMove draws the lines again,
 // onLight(index, at) puts one layer in the light, and says in which one the action is.
-export function makeAction(project, panes, { onStart, onMove, onLight }) {
+export function makeAction(project, panes, { onStart, onOpen, onMove, onLight }) {
   const { name, steps } = project.action;
   const widest = [name, 'Once more'].sort((a, b) => b.length - a.length)[0];
   const start = make('button', { class: 'button main', type: 'button', 'data-widest': widest }, name);
@@ -35,6 +56,8 @@ export function makeAction(project, panes, { onStart, onMove, onLight }) {
     make('div', { class: 'steps' }, count, back, next),
   );
   const film = panes[0].querySelector('video');
+  const later = steps[0].later && makeLater(steps[0].later);
+  if (later) panes[0].append(later);
 
   let current = -1;
   let share = 1; // how far the light is on its way to the current step
@@ -42,11 +65,12 @@ export function makeAction(project, panes, { onStart, onMove, onLight }) {
   let frame = 0;
   let timer = 0;
   let filmFrame = 0;
+  let latestRun = 0; // a press ends what the one before it started
 
   const isLast = () => current === steps.length - 1;
 
-  // The layer that is in the light now. At the start and at the end all of them are: null.
-  const getLayer = () => (current < 0 || isLast() ? null : steps[current].layer - 1);
+  // The layer that is in the light now. While the screen shows the result, all of them are: null.
+  const getLayer = () => (current <= 0 || isLast() ? null : steps[current].layer - 1);
 
   function showButtons() {
     start.textContent = isRunning ? 'Pause' : current < 0 ? name : isLast() ? 'Once more' : 'Go on';
@@ -68,7 +92,7 @@ export function makeAction(project, panes, { onStart, onMove, onLight }) {
     updateFilms();
   }
 
-  // Plays the film from one second to another and holds it there. After the last step it goes on as before.
+  // Plays the film from one second to another and holds it there, so the result stays in sight.
   function playFilm([from, to]) {
     cancelAnimationFrame(filmFrame);
     film.dataset.held = '';
@@ -81,29 +105,28 @@ export function makeAction(project, panes, { onStart, onMove, onLight }) {
     film.play().catch(() => {});
     const watch = () => {
       if (film.currentTime < to) filmFrame = requestAnimationFrame(watch);
-      else if (isLast()) letFilmGo();
       else film.pause();
     };
     filmFrame = requestAnimationFrame(watch);
   }
 
-  // The screen as it is at the current step, also after a step back.
-  function showScreen() {
-    const soFar = steps.slice(0, current + 1);
-    panes[0].querySelector('.later')?.toggleAttribute(
-      'data-shown',
-      soFar.some(({ picture }) => picture),
-    );
-    if (steps[current].film) return playFilm(steps[current].film);
-    const last = soFar.findLast((step) => step.film)?.film;
-    if (last && film.currentTime > last[1] + 0.3) film.currentTime = last[1];
+  function showLater(isShown) {
+    if (!later) return;
+    later.toggleAttribute('data-shown', isShown);
+    later.toggleAttribute('data-held', !isShown);
+    updateFilms();
+  }
+
+  // How long a step stays: its line can be read, and its film is over.
+  function getRest({ text, film: part = [0, 0] }) {
+    return Math.max(REST_MS.least + REST_MS.perLetter * text.length, (part[1] - part[0]) * 1000);
   }
 
   function arrive() {
     const step = steps[current];
     share = 1;
     lightPart(step);
-    onLight(getLayer(), step.layer - 1);
+    onLight(getLayer(), current > 0 ? step.layer - 1 : undefined);
     onMove();
     line.replaceChildren(
       ...(step.part ? [make('b', {}, step.part), ' '] : []),
@@ -111,20 +134,24 @@ export function makeAction(project, panes, { onStart, onMove, onLight }) {
       ...(step.code ? [' ', make('code', {}, step.code)] : []),
     );
     count.textContent = `${current + 1} of ${steps.length}`;
-    showScreen();
+    if (current === 0) showLater(true);
+    if (step.film) playFilm(step.film);
     if (isLast()) isRunning = false;
-    if (isRunning) timer = setTimeout(() => go(current + 1), REST_MS.least + REST_MS.perLetter * step.text.length);
+    if (isRunning) timer = setTimeout(() => go(current + 1), getRest(step));
     showButtons();
   }
 
   function halt() {
+    latestRun += 1;
     cancelAnimationFrame(frame);
     clearTimeout(timer);
   }
 
-  function go(index, { jumps = false } = {}) {
+  async function go(index, { jumps = false } = {}) {
     halt();
-    element.setAttribute('data-on', '');
+    const run = latestRun;
+    if (index > 0 && !(await onOpen())) return;
+    if (run !== latestRun) return;
     current = index;
     showButtons();
     if (jumps || index === 0 || prefersCalm()) return arrive();
@@ -144,6 +171,7 @@ export function makeAction(project, panes, { onStart, onMove, onLight }) {
   function pause() {
     halt();
     isRunning = false;
+    if (current >= 0) showLater(true);
     if (share < 1) arrive();
     else showButtons();
   }
@@ -159,26 +187,37 @@ export function makeAction(project, panes, { onStart, onMove, onLight }) {
     element.removeAttribute('data-on');
     lightPart(null);
     onLight(null);
-    panes[0].querySelector('.later')?.removeAttribute('data-shown');
+    showLater(false);
     letFilmGo();
     line.replaceChildren(INVITE);
     count.textContent = '';
     showButtons();
   }
 
+  // The bar gets its place at the top of a phone first, so it does not push the screen of the app away.
+  function prepare() {
+    element.setAttribute('data-on', '');
+    onStart();
+  }
+
   start.addEventListener('click', async () => {
     if (isRunning) return pause();
+    halt();
     isRunning = true;
     showButtons();
-    const isOpen = await onStart();
-    if (isOpen && isRunning) go(isLast() ? 0 : current + 1);
+    prepare();
+    if (!isLast()) return go(current + 1);
+    // Once more, from how it was before.
+    const run = latestRun;
+    showLater(false);
+    if (later) await wait(CHANGE_MS);
+    if (run === latestRun) go(0);
   });
-  next.addEventListener('click', async () => {
+  next.addEventListener('click', () => {
     if (isLast()) return;
-    halt();
     isRunning = false;
-    const isOpen = await onStart();
-    if (isOpen && !isLast()) go(current + 1);
+    prepare();
+    go(current + 1);
   });
   back.addEventListener('click', () => {
     if (current <= 0) return;
@@ -186,8 +225,6 @@ export function makeAction(project, panes, { onStart, onMove, onLight }) {
     go(current - 1, { jumps: true });
   });
 
-  const later = steps.find(({ picture }) => picture)?.picture;
-  if (later) panes[0].append(make('img', { class: 'later', src: findFile(later), alt: '' }));
   showButtons();
 
   return {

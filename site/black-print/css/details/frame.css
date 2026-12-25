@@ -26,12 +26,12 @@
   text-wrap: balance;
 }
 
-.detail-head .measured {
+.detail-head .proof {
   width: calc((48 - var(--span) - 2 * var(--edge)) * var(--unit)); /* the last column */
   line-height: 1.4;
 }
 
-.detail-head > p:not(.measured) {
+.detail-head > p:not(.proof) {
   max-width: 72ch;
   text-wrap: balance;
   font-size: 1.125rem;
@@ -126,10 +126,10 @@
     padding: 16px 0;
     border-width: 1px 0 0;
   }
-  .detail-head > p:not(.measured) {
+  .detail-head > p:not(.proof) {
     font-size: 1.0625rem;
   }
-  .detail-head .measured {
+  .detail-head .proof {
     width: auto;
   }
   .detail-paper {

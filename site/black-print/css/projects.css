@@ -1,5 +1,5 @@
-/* The projects: their names on top, and for each one its name, its links, the hard part. The drawing between them is in
-   drawing.css, the bar over it in action.css. */
+/* The projects: their names on top, and for each one its name, its links, the hard part and the button to its drawing. The
+   drawing is in drawing.css, the bar over it in action.css. */
 .projects {
   margin-top: 12px;
 }
@@ -12,8 +12,9 @@
   padding: 8px 0;
 }
 
-.projects-head .quiet {
+.projects-head .aside {
   margin-left: auto;
+  color: var(--muted);
 }
 
 /* The list has its room while its script loads. When it does not come in 3 seconds, or never, the page says so. */
@@ -95,6 +96,93 @@
   line-height: 1.4;
 }
 
+/* The film of the app at the left, while its drawing is closed */
+.project-head.has-film {
+  grid-template:
+    'film name links' 1fr
+    'film about about' auto
+    'film line line' 1fr / auto minmax(0, 1fr) auto;
+  gap: 8px 40px;
+  padding-bottom: 0;
+}
+
+.has-film h3 {
+  grid-area: name;
+  align-self: end;
+}
+
+.has-film .about {
+  grid-area: about;
+}
+
+.has-film .links {
+  grid-area: links;
+  align-self: end;
+}
+
+.project-head .punchline {
+  grid-area: line;
+  max-width: 40ch;
+  margin-top: 12px;
+  color: var(--ink);
+  font-size: 1.5rem;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.film {
+  grid-area: film;
+  width: 256px;
+  aspect-ratio: 4 / 5;
+  border: 1px solid var(--line-soft);
+}
+
+.film video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+
+/* A low window: a smaller film, so the part to play with is in view too */
+@media (min-width: 1000px) and (max-height: 759px) {
+  .film {
+    width: 184px;
+  }
+}
+
+/* Opens and closes the drawing under it */
+.how {
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+  margin-top: 28px;
+  padding: 0 calc(var(--edge) * var(--unit));
+  border-color: var(--line);
+  font-size: 1.25rem;
+  font-weight: 500;
+  text-align: left;
+  white-space: normal;
+}
+
+.how-more {
+  margin-left: 16px;
+  color: var(--muted);
+  font-size: 1.0625rem;
+  font-weight: 400;
+}
+
+.inside {
+  scroll-margin: 8px;
+}
+
+/* The button that closes it stays in view */
+.how + .inside {
+  margin-top: 16px;
+  scroll-margin-top: 72px;
+}
+
 .links {
   display: flex;
   flex-wrap: wrap;
@@ -122,12 +210,12 @@
   font-size: 1.125rem;
 }
 
-.hard-part > .measured {
+.hard-part > .proof {
   grid-column: 4;
   padding-right: 0;
 }
 
-.measured span {
+.proof span {
   display: block;
   color: var(--muted);
   font-size: 1rem;
@@ -141,6 +229,21 @@
   .links {
     padding-top: 8px;
   }
+  .project-head.has-film {
+    grid-template: 'name' 'about' 'line' 'links' 'film' / minmax(0, 1fr);
+    gap: 8px;
+  }
+  .project-head .punchline {
+    margin-top: 4px;
+    font-size: 1.375rem;
+  }
+  .film {
+    justify-self: center;
+    margin-top: 12px;
+  }
+  .how {
+    padding: 8px 16px;
+  }
   .hard-part {
     grid-template-columns: minmax(0, 1fr);
     gap: 4px;
@@ -149,12 +252,12 @@
     border-top: 0;
   }
   .hard-part > p,
-  .hard-part > .measured {
+  .hard-part > .proof {
     grid-column: 1;
     padding-right: 0;
     font-size: inherit;
   }
-  .measured span {
+  .proof span {
     display: inline;
     margin-right: 8px;
   }
@@ -164,5 +267,18 @@
   .projects-head nav {
     order: 1;
     width: 100%;
+  }
+  /* Right under the words that it belongs to */
+  .projects-head .aside {
+    order: -1;
+    width: 100%;
+    margin: 0 0 8px;
+  }
+  .how-more {
+    display: block;
+    margin-left: 0;
+  }
+  .projects-head .quiet {
+    margin-left: auto;
   }
 }

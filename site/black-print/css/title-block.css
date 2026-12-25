@@ -170,7 +170,7 @@
   }
 }
 
-/* A low window, such as a small laptop: less air, so the names of the projects are in the first view */
+/* A low window, such as a small laptop: less air, so most of the first picture is in the first view */
 @media (min-width: 1100px) and (max-height: 759px) {
   .paper {
     padding-top: 12px;
@@ -196,5 +196,17 @@
   .looks,
   .looks > li > * {
     min-height: 34px;
+  }
+  .projects {
+    margin-top: 4px;
+  }
+  .projects-head {
+    padding: 4px 0 0;
+  }
+  .project:first-child .project-head {
+    padding: 4px 0;
+  }
+  .project:first-child .action {
+    padding-block: 5px;
   }
 }

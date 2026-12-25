@@ -11,6 +11,15 @@ export function make(tag, attributes = {}, ...children) {
   return element;
 }
 
+// A plus that becomes a minus while its button is open (css/page.css).
+export const makePlus = () =>
+  make(
+    'svg',
+    { class: 'plus-minus', viewBox: '0 0 24 24', 'aria-hidden': 'true' },
+    make('path', { d: 'M5 12h14' }),
+    make('path', { class: 'plus', d: 'M12 5v14' }),
+  );
+
 // The address of a film or a picture in `site`, the same from every page that shows the black print.
 export const findFile = (path) => new URL(`../../${path}`, import.meta.url).href;
 

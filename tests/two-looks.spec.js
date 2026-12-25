@@ -85,7 +85,7 @@ test('both looks say the same facts', async ({ page }) => {
   const contact = await readLinks('.contact a');
   const code = await readLinks(`.project-head ${isCode}`);
   const names = await page.locator('.project h3').allTextContents();
-  const about = await page.locator('.project-head p').allTextContents();
+  const about = await page.locator('.project-head .about').allTextContents();
 
   await page.goto('/album/#hello');
   await isReady(page);

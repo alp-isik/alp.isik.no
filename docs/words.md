@@ -6,22 +6,29 @@ The texts of the two looks, and where their facts can be checked: the README of 
 
 Its words stand in `site/index.html`, and those of the projects in `site/black-print/js/projects.js`. The school, the links and the line about each project are the same as in the album (`tests/two-looks.spec.js` checks it). This is only here:
 
-| Words                                                                                               | Where it comes from                                |
-| --------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| I studied journalism, flew 100+ flights as cabin crew, and now I build web apps from front to back. | about me                                           |
-| With an A on average in year 1                                                                      | about me                                           |
-| This page as: Black print, Photo album. In the album only the two names                             |                                                    |
-| Before an action: Press it, and watch what happens inside the app.                                  |                                                    |
-| The layers, their parts and the steps of each action                                                | the code of each app, at `commit` in `projects.js` |
-| **How it works:** Day and night, right now                                                          | `src/world/sky/sun.js` in Postcard Earth           |
-| **How it works:** A chore is never logged twice                                                     | `backend/services/completion.js` in ChoreLog       |
-| **How it works:** The tram plans its whole drive                                                    | `timing.js` of the scene in Pull the Lever         |
-| Measured: about 1 ms to light one frame                                                             | README of Postcard Earth                           |
-| Measured: more than 200 tests of the server, on a real database                                     | profile, README of ChoreLog                        |
-| Measured: a test with 100 players who vote at once: no vote is lost                                 | README of Pull the Lever                           |
-| Poland, spring 2019: an Erasmus exchange                                                            | about me                                           |
-| Call center, 2021 - 2022: Turkish Airlines                                                          | about me                                           |
-| Learning Norwegian, 2023 - 2024: B2 now                                                             | about me                                           |
+| Words                                                                                                       | Where it comes from                                |
+| ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| I studied journalism, flew 100+ flights as cabin crew, and now I build web apps from front to back.         | about me                                           |
+| With an A on average in year 1                                                                              | about me                                           |
+| This page as: Black print, Photo album. In the album only the two names                                     |                                                    |
+| P.S. I still know where the exits are.                                                                      | about me: cabin crew, the line above it            |
+| Pause the videos, Play the videos                                                                           |                                                    |
+| Before an action: Press it, then see how it happened.                                                       |                                                    |
+| The slider of the layers: In one piece, Taken apart                                                         |                                                    |
+| The button to the drawing: How it works                                                                     |                                                    |
+| The layers, their parts and the steps of each action                                                        | the code of each app, at `commit` in `projects.js` |
+| **Try it:** Day and night, right now                                                                        | `src/world/sky/sun.js` in Postcard Earth           |
+| **Try it:** A chore is never logged twice. Buttons: Lose the signal, Fix the signal                         | `backend/services/completion.js` in ChoreLog       |
+| **Try it:** The tram plans its whole drive                                                                  | `timing.js` of the scene in Pull the Lever         |
+| ChoreLog: So who took out the trash? Now there is proof.                                                    | the app: everyone sees who did what                |
+| Pull the Lever: One stranger, or your ex’s brand new car? The tram is a toy. The guilt is real.             | dilemma 10 of the game                             |
+| Measured: the light of one picture takes about 1 ms. For a smooth film the next one must be there in 16 ms. | README of Postcard Earth, and 60 pictures a second |
+| Tested: with more than 200 tests of the server, on a real database                                          | profile, README of ChoreLog                        |
+| Tested: with 100 players who vote at once: no vote is lost                                                  | README of Pull the Lever                           |
+| Cabin crew: 100+ flights. Starbucks: Barista. I also tried a staffing plan for my store, for one month.     | about me                                           |
+| Poland, spring 2019: an Erasmus exchange                                                                    | about me                                           |
+| Call center, 2021 - 2022: Turkish Airlines                                                                  | about me                                           |
+| Learning Norwegian, 2023 - 2024: B2 now                                                                     | about me                                           |
 
 The page for a wrong address: There is no page here. The address may have a typing mistake. See my projects, Photo album.
 

@@ -31,7 +31,7 @@
     mask-image: linear-gradient(90deg, #000 calc(var(--pen) - 10%), transparent var(--pen));
   }
 
-  .first-visit .project:first-child video {
+  .first-visit .project:first-child video:not(.later) {
     animation: light-up 600ms 900ms ease-out backwards;
   }
 }

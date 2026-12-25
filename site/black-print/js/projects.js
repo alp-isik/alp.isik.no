@@ -3,16 +3,18 @@
 //
 //   film      in site/films/, and `picture` in site/img/ is its first frame. `screen` is the size of the
 //             app in it, in the pixels that the app itself sees
+//   line      optional: one line with a smile, under what it is
 //   links     live: only when a stranger can open it
 //   layers    from what you see down to the data, 2 to 5. `parts` are real names from the code,
 //             `draw` says how they hang together: "path" (a request goes along), "tables" or "parts"
 //   code      in a layer, optional: 5 to 15 real lines behind one of its parts, from the file at `commit`
-//   action    optional: one thing a person does, step by step through the layers (1 is the top). A step stands on a
-//             `part`, or on the screen `at` a place (0 to 1 across, 0 to 1 down). `film` plays from one second to
-//             another, `picture` takes the place of the film, and `code` is the real name or address of the step
+//   action    optional: one thing a person does. The first step shows all of its result on the screen: `film` plays from
+//             one second to another, or `later` is a film that takes the place of the first one. The other steps go the
+//             same way again through the layers (1 is the top). A step stands on a `part`, or on the screen `at` a place
+//             (0 to 1 across, 0 to 1 down), and `code` is the real name or address of it
 //   detail    optional: one hard thing to play with, drawn by the file of its `kind` in details/
 //   hardPart  optional: a real problem, and how it was solved
-//   measured  optional: one number that was measured
+//   proof     optional: one number, and in its `label` where it comes from
 export const projects = [
   {
     id: 'postcard-earth',
@@ -45,18 +47,18 @@ export const projects = [
         parts: ['sun', 'moon', 'season', 'weather', 'place'],
         code: {
           part: 'sun',
-          file: 'src/world/sky/sun.js',
-          from: 87,
-          why: 'The hour becomes an angle, and the angle becomes a place in the sky. The rest of the picture follows from it.',
-          text: `// How high the sun is at an hour of the day, in degrees above the horizon (below it when negative).
-// The Earth turns 15 degrees each hour, so the hour angle is 15 degrees for each hour from midday.
-export function getSunHeight(hour, sunTimes) {
-  return getSunPlace(hour, sunTimes).height;
-}
-
-// The place of the sun: { height, azimuth }. azimuth: on the compass, in degrees from the north over the east: 180 is the south.
-export function getSunPlace(hour, sunTimes) {
-  return getPlaceInSky((hour - sunTimes.solarNoon) * 15, sunTimes.declination, sunTimes.latitude);
+          file: 'src/world/sky/almanac.js',
+          from: 73,
+          why: 'Where is the sun over London at 22:00? Three angles go in: the hour, the season and the place. Its height and its direction come out, and the light of every painting follows from them.',
+          text: `export function getPlaceInSky(hourAngle, declination, latitude) {
+  const height = Math.asin(
+    sin(latitude) * sin(declination) + cos(latitude) * cos(declination) * cos(hourAngle),
+  );
+  const azimuth = Math.atan2(
+    -cos(declination) * sin(hourAngle),
+    sin(declination) * cos(latitude) - cos(declination) * sin(latitude) * cos(hourAngle),
+  );
+  return { height: toDegrees(height), azimuth: wrap(toDegrees(azimuth), 360) };
 }`,
         },
       },
@@ -78,13 +80,25 @@ export function getSunPlace(hour, sunTimes) {
       answer:
         'So each view has a map that says what every pixel is, such as leaf, water or window, and how far away it lies. With that, one painting can show any hour, season and weather.',
     },
-    measured: 'about 1 ms to light one frame',
+    proof: {
+      label: 'Measured',
+      text: 'the light of one picture takes about 1 ms. For a smooth film the next one must be there in 16 ms.',
+    },
     action: {
       name: 'Turn the clock to 22:00',
       steps: [
-        { layer: 1, at: [0.15, 0.86], text: 'It is 08:36 in London. The clock goes to 22:00.', film: [0, 0.1] },
+        {
+          layer: 1,
+          at: [0.34, 0.5],
+          text: 'It was 08:36 in London, and now it is 22:00. Here is how the painting became night.',
+          later: { film: 'films/postcard-earth/big-ben-night.mp4', picture: 'img/postcard-earth/big-ben-night.webp' },
+        },
         { layer: 4, part: 'climate', text: 'The climate of London says which season it is: autumn.' },
-        { layer: 3, part: 'sun', text: 'The Earth turns 15 degrees each hour. The sun is far below the horizon now.' },
+        {
+          layer: 3,
+          part: 'sun',
+          text: 'The Earth turns 15 degrees each hour. At 22:00 the sun is far below the horizon.',
+        },
         {
           layer: 2,
           part: 'light',
@@ -93,8 +107,7 @@ export function getSunPlace(hour, sunTimes) {
         {
           layer: 1,
           at: [0.34, 0.5],
-          text: 'The same painting, now at night. Big Ben shows ten too.',
-          picture: 'img/postcard-earth/big-ben-night.webp',
+          text: 'The same painting, with the light of the night. Even Big Ben shows ten.',
         },
       ],
     },
@@ -107,6 +120,7 @@ export function getSunPlace(hour, sunTimes) {
     picture: 'img/chorelog/list-night.webp',
     pictureText: 'The list of chores on a phone, with a round button to log each one',
     screen: { width: 390, height: 742 },
+    line: 'So who took out the trash? Now there is proof.',
     links: { code: 'https://github.com/alp-isik/chorelog' },
     commit: '85b4b4f7d1b53c06d3b2b9ff11e193f66085e80d',
     layers: [
@@ -132,7 +146,7 @@ export function getSunPlace(hour, sunTimes) {
           part: 'services',
           file: 'backend/services/completion.js',
           from: 154,
-          why: 'On a bad connection the app sends the same chore twice. This finds the first one, so it counts once.',
+          why: 'On a bad connection the app sends the same chore twice. This finds the first one, so it counts once. Do two tries come at the same moment? Then the database itself refuses the second one: that is the code of “completions”.',
           text: `// The log this person sent before with the same requestId: its answer got
 // lost, and the app tries again. null when there is none.
 async function findSentLog(currentUser, taskId, requestId) {
@@ -168,13 +182,18 @@ async function findSentLog(currentUser, taskId, requestId) {
     detail: {
       kind: 'double-log',
       title: 'A chore is never logged twice',
-      text: 'Cut the answer, then log a chore. The hard part: the app cannot know if it was saved, so each new try sends the same id.',
+      text: 'Lose the signal, then log a chore. It is saved, but the phone never hears it. So the phone tries again with the same id, and the chore counts once.',
     },
-    measured: 'more than 200 tests of the server, on a real database',
+    proof: { label: 'Tested', text: 'with more than 200 tests of the server, on a real database' },
     action: {
       name: 'Log a chore',
       steps: [
-        { layer: 1, at: [0.91, 0.45], text: 'One tap on “Take out the trash”.', film: [0.9, 1.25] },
+        {
+          layer: 1,
+          at: [0.91, 0.45],
+          text: 'One tap on “Take out the trash”, and there are 3 points. Here is what happened in that moment.',
+          film: [0.9, 3],
+        },
         {
           layer: 2,
           part: 'Chores',
@@ -193,7 +212,7 @@ async function findSentLog(currentUser, taskId, requestId) {
         { layer: 3, part: 'models', text: 'Turns the log into one new row.', code: 'TaskCompletion' },
         { layer: 4, part: 'completions', text: 'The row: who, which chore and when. No points in it.' },
         { layer: 3, part: 'services', text: 'On the way back it works out the points.', code: 'logPoints' },
-        { layer: 1, at: [0.91, 0.45], text: '+3 pts, and everyone at home can see it.', film: [1.25, 3] },
+        { layer: 1, at: [0.91, 0.45], text: 'The answer is back: +3 pts, and everyone at home can see it.' },
       ],
     },
   },
@@ -205,12 +224,13 @@ async function findSentLog(currentUser, taskId, requestId) {
     picture: 'img/pull-the-lever/vote-night.webp',
     pictureText: 'A blue toy tram after a vote: 96 percent would do the same',
     screen: { width: 450, height: 573 },
+    line: 'One stranger, or your ex’s brand new car? The tram is a toy. The guilt is real.',
     links: { code: 'https://github.com/alp-isik/pull-the-lever' },
     commit: '4f797d898006f4538b21e9de8ad08f4e197caa83',
     layers: [
       {
         name: 'What you see',
-        text: 'A painted toy world. The tram is a toy. The guilt is real.',
+        text: 'A painted toy world, with trams, people and your ex’s car.',
         tools: ['React', 'Tailwind CSS'],
       },
       {
@@ -284,17 +304,21 @@ export function getDistanceAt(route, seconds) {
       answer:
         'Now each vote is one simple write, and a unique key in the database stops a second one. No vote waits for another, and none counts twice.',
     },
-    measured: 'a test with 100 players who vote at once: no vote is lost',
+    proof: { label: 'Tested', text: 'with 100 players who vote at once: no vote is lost' },
     action: {
       name: 'Vote once',
       steps: [
-        { layer: 1, at: [0.75, 0.8], text: 'You pick “Pull it”.', film: [0.4, 1] },
+        {
+          layer: 1,
+          at: [0.75, 0.8],
+          text: 'You pick “Pull it”, and 96% would do the same. (These are demo votes.) Here is how your vote got there.',
+          film: [0.4, 4],
+        },
         {
           layer: 2,
           part: 'motion',
           text: 'The tram leaves at once. It does not wait for the server.',
           code: 'POST /api/dilemmas/:id/votes',
-          film: [1, 1.7],
         },
         { layer: 3, part: 'middleware', text: 'Checks where the vote comes from.' },
         { layer: 3, part: 'routes', text: 'Reads which dilemma it is, and what you picked.' },
@@ -310,8 +334,7 @@ export function getDistanceAt(route, seconds) {
         {
           layer: 1,
           at: [0.5, 0.35],
-          text: 'The tram arrives, and so does the answer. The votes here are demo votes.',
-          film: [1.7, 4],
+          text: 'The tram arrives, and so does the answer: how many would do the same.',
         },
       ],
     },

@@ -84,7 +84,7 @@ test.describe('the double log', () => {
   test('a log with a lost answer is sent again with the same id, and stays one row', async ({ page }) => {
     const { detail, problems } = await openDetail(page, 'chorelog');
     const { height } = await detail.boundingBox();
-    await detail.getByRole('button', { name: 'Cut the answer' }).click();
+    await detail.getByRole('button', { name: 'Lose the signal' }).click();
     await detail.getByRole('button', { name: 'Log a chore' }).click();
     await expect(detail.getByRole('button', { name: 'Try again' })).toBeVisible();
     await expect(detail.getByRole('status')).toContainText('The answer got lost');
@@ -93,7 +93,7 @@ test.describe('the double log', () => {
     expect(await readCounts(detail)).toEqual([1, 1]);
     expect(await readIds(detail)).toEqual([kept]);
 
-    await detail.getByRole('button', { name: 'Mend the wire' }).click();
+    await detail.getByRole('button', { name: 'Fix the signal' }).click();
     await detail.getByRole('button', { name: 'Try again' }).click();
     await expect(detail).toContainText('+3 pts');
     expect(await readCounts(detail)).toEqual([2, 1]);

@@ -8,6 +8,7 @@ const ANSWER_MS = 1600;
 const STEP_MS = 750;
 // The table shows the last rows, and has room for them from the start.
 const ROOM = 4;
+const LOSE = 'Lose the signal';
 const [USER_ID, TASK_ID] = [2, 7];
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -48,7 +49,7 @@ export function makeDoubleLog() {
   const log = make('button', { class: 'button main', type: 'button' }, 'Log a chore');
   const told = make('p', { class: 'told' }, '3 pts');
   const kept = make('p', { class: 'kept' });
-  const cut = make('button', { class: 'button cut', type: 'button' }, 'Cut the answer');
+  const cut = make('button', { class: 'button cut', type: 'button' }, LOSE);
   const request = makeWire('request', 'log + id');
   const answer = makeWire('answer', 'answer');
   const look = make('li', {}, 'Is this id in the table?');
@@ -136,13 +137,13 @@ export function makeDoubleLog() {
     showPhone(hasArrived ? '+3 pts' : 'Not logged: no connection.');
     status.textContent = hasArrived
       ? 'The answer is here. This log counts once.'
-      : 'The answer got lost. The row is there, but the app cannot know it. Try again.';
+      : 'The answer got lost. The chore is saved, but the phone does not know it. Try again.';
   }
 
   log.addEventListener('click', sendLog);
   cut.addEventListener('click', () => {
     isCut = !isCut;
-    cut.textContent = isCut ? 'Mend the wire' : 'Cut the answer';
+    cut.textContent = isCut ? 'Fix the signal' : LOSE;
     answer.element.toggleAttribute('data-cut', isCut);
   });
 
