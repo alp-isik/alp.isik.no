@@ -11,6 +11,8 @@ What the site does on purpose, and why.
 
 ## The black print
 
+- **It is made for somebody who has never heard of me.** So the first line is my road, not only my school: that is what I have and others do not. The words must make sense with no help.
+
 - **Everything is drawn in one color.** The only color is in the apps and in my photo, so the eye goes there.
 - **The layers come apart one after the other**, and the slider always comes to rest at a whole layer. There is one view of it for everybody: a drag does not turn it.
 - **On a phone the layers stand below each other**, and stay closed until a tap: the page is long enough.

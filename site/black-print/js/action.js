@@ -7,7 +7,7 @@ import { updateFilms } from './films.js';
 const PIECE_MS = 300;
 const REST_MS = { least: 800, perLetter: 24 };
 
-const INVITE = 'Follow it to the data, and back.';
+const INVITE = 'Press it, and watch what happens inside the app.';
 
 const ease = (time) => (time < 0.5 ? 2 * time * time : 1 - 2 * (1 - time) ** 2);
 

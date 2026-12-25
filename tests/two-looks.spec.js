@@ -81,7 +81,7 @@ test('both looks say the same facts', async ({ page }) => {
 
   await page.goto('/');
   await expect(page.locator('.project')).toHaveCount(3);
-  const facts = [await read(page.locator('.who p')), await read(page.locator('.looking'))];
+  const school = await read(page.locator('.looking'));
   const contact = await readLinks('.contact a');
   const code = await readLinks(`.project-head ${isCode}`);
   const names = await page.locator('.project h3').allTextContents();
@@ -89,7 +89,14 @@ test('both looks say the same facts', async ({ page }) => {
 
   await page.goto('/album/#hello');
   await isReady(page);
-  expect([await read(page.locator('#hello .claim')), await read(page.locator('#hello .who'))]).toEqual(facts);
+  // The front page says more about him: his marks here, and his road next to the name.
+  for (const fact of [
+    'in year 2 of back-end development at Noroff in Oslo',
+    'looking for a position as a full-stack developer',
+  ]) {
+    expect(school).toContain(fact);
+    expect(await read(page.locator('#hello .who'))).toContain(fact);
+  }
   expect(await readLinks('#hello .postcard a')).toEqual(contact);
   expect(await readLinks(`#hello ${isCode}`)).toEqual(code);
   expect(await page.locator('#hello h3').allTextContents()).toEqual(names);
