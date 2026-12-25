@@ -103,7 +103,7 @@ test('on a phone a drawing waits for a tap on "Layers"', async ({ page }) => {
     // Longer than a drawing waits before it opens, also on the first visit
     await page.waitForTimeout(2500);
     await expect(project.getByRole('heading', { name: 'The data' })).toBeHidden();
-    await project.getByRole('button', { name: 'Layers' }).click();
+    await project.getByRole('button', { name: 'Layers of' }).click();
     await expect(project.getByRole('heading', { name: 'The data' })).toBeVisible();
   }
 });

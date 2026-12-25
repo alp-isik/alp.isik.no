@@ -10,7 +10,7 @@ const REST_MS = { least: 800, perLetter: 24 };
 // How long the screen takes to go back to how it was: --change in css/drawing.css.
 const CHANGE_MS = 700;
 
-const INVITE = 'Press it, then see how it happened.';
+const INVITE = 'Press the button, then see what the app does with it, step by step.';
 
 const ease = (time) => (time < 0.5 ? 2 * time * time : 1 - 2 * (1 - time) ** 2);
 

@@ -91,7 +91,7 @@ test('both looks say the same facts', async ({ page }) => {
   await isReady(page);
   // The front page says more about him: his marks here, and his road next to the name.
   for (const fact of [
-    'in year 2 of back-end development at Noroff in Oslo',
+    'I study back-end development at Noroff in Oslo',
     'looking for a position as a full-stack developer',
   ]) {
     expect(school).toContain(fact);

@@ -10,10 +10,10 @@ Its words stand in `site/index.html`, and those of the projects in `site/black-p
 | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
 | I studied journalism, flew 100+ flights as cabin crew, and now I build web apps from front to back.                    | about me                                           |
 | With an A on average in year 1                                                                                         | about me                                           |
-| This page as: Black print, Photo album. In the album only the two names                                                |                                                    |
+| Pick a look: Black print, Photo album. In the album only the two names                                                 |                                                    |
 | Pause the videos, Play the videos                                                                                      |                                                    |
-| Before an action: Press it, then see how it happened.                                                                  |                                                    |
-| The slider of the layers: Assembled, Exploded. On a phone a button: Layers                                             |                                                    |
+| Before an action: Press the button, then see what the app does with it, step by step.                                  |                                                    |
+| The slider of the layers: Assembled, Exploded. On a phone a button: See its layers                                     |                                                    |
 | The layers, their parts and the steps of each action                                                                   | the code of each app, at `commit` in `projects.js` |
 | Pull the Lever, What you see: I designed the pictures, and AI painted them.                                            | about me                                           |
 | **Try it:** Day and night, right now                                                                                   | `src/world/sky/sun.js` in Postcard Earth           |
@@ -21,15 +21,15 @@ Its words stand in `site/index.html`, and those of the projects in `site/black-p
 | **Try it:** The tram plans its whole drive                                                                             | `timing.js` of the scene in Pull the Lever         |
 | ChoreLog: So who took out the trash? Now there is proof.                                                               | the app: everyone sees who did what                |
 | Pull the Lever: One stranger, or your ex’s brand new car? The tram is a toy. The guilt is real.                        | dilemma 10 of the game                             |
-| Measured: the light of one picture takes about 1 ms. For a smooth film the next one must be there in 16 ms.            | README of Postcard Earth, and 60 pictures a second |
+| Measured: the light of one picture takes about 1 ms. A smooth film has 16 ms for each picture, so that is fast.        | README of Postcard Earth, and 60 pictures a second |
 | Tested: with more than 200 tests of the server, on a real database                                                     | profile, README of ChoreLog                        |
 | Tested: with 100 players who vote at once: no vote is lost                                                             | README of Pull the Lever                           |
 | **How I got here**                                                                                                     |                                                    |
 | Journalism, 2017 - 2021. A bachelor’s degree in Kastamonu, Turkey, with an Erasmus exchange in Poland.                 | about me                                           |
 | Cabin crew, 2021 - 2022. Turkish Airlines. First the call center, then 100+ flights. I still know where the exits are. | about me                                           |
-| Learning Norwegian, 2023 - 2024. A new country and a new language: B2 now.                                             | about me                                           |
-| Starbucks, since 2024. Barista. I also tried a staffing plan for my store, for one month.                              | about me                                           |
-| Noroff, 2025 - 2027. Back-end development, with an A on average in year 1.                                             | about me                                           |
+| Learning Norwegian, 2023 - 2024. A new country and a new language. I am at level B2 now.                               | about me                                           |
+| Starbucks, since 2024. Barista. I also tried a staffing plan for my store for one month, made with a Node.js script.   | about me                                           |
+| Noroff, 2025 - 2027. Back-end development.                                                                             | about me                                           |
 | This spot is free, next. For my first job as a developer.                                                              |                                                    |
 
 The page for a wrong address: There is no page here. The address may have a typing mistake. See my projects, Photo album.
@@ -66,17 +66,17 @@ Hello, Postcard Earth, ChoreLog, Pull the Lever, About me. On a phone: Hello, Ea
 
 ## Hello
 
-| Words                                                                                                              | Where it comes from |
-| ------------------------------------------------------------------------------------------------------------------ | ------------------- |
-| Alp Işık                                                                                                           |                     |
-| Under the photo: Ekeberg, Oslo                                                                                     | the photo           |
-| I build full-stack web apps.                                                                                       | profile             |
-| I'm in year 2 of back-end development at Noroff in Oslo, and I'm looking for a position as a full-stack developer. |                     |
-| Card: Write me a line! alp@isik.no, GitHub, LinkedIn, CV                                                           |                     |
-| Above the three prints: My projects                                                                                |                     |
-| Postcard Earth: The world right now, painted. Live, Code                                                           | README              |
-| ChoreLog: Chores at home, in one tap. Code                                                                         | README              |
-| Pull the Lever: A game of hard choices. Code                                                                       | README              |
+| Words                                                                                                             | Where it comes from |
+| ----------------------------------------------------------------------------------------------------------------- | ------------------- |
+| Alp Işık                                                                                                          |                     |
+| Under the photo: Ekeberg, Oslo                                                                                    | the photo           |
+| I build full-stack web apps.                                                                                      | profile             |
+| I study back-end development at Noroff in Oslo, year 2, and I'm looking for a position as a full-stack developer. |                     |
+| Card: Write me a line! alp@isik.no, GitHub, LinkedIn, CV                                                          |                     |
+| Above the three prints: My projects                                                                               |                     |
+| Postcard Earth: The world right now, painted. Live, Code                                                          | README              |
+| ChoreLog: Chores at home, in one tap. Code                                                                        | README              |
+| Pull the Lever: A game of hard choices. Code                                                                      | README              |
 
 ## Postcard Earth
 
@@ -110,7 +110,7 @@ Hello, Postcard Earth, ChoreLog, Pull the Lever, About me. On a phone: Hello, Ea
 
 | Words                                                                                                                       | Where it comes from |
 | --------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| A game of trolley problems in a toy world. Pick a track, then see how many people would do the same.                        | README              |
+| A game of hard choices: who does the tram hit? Pick a track, then see how many people would do the same.                    | README              |
 | The tram is a toy. The guilt is real.                                                                                       |                     |
 | Button: Read the code                                                                                                       |                     |
 | Captions: a stranger, or your ex's car? / Oslo, Istanbul, Lisbon, Melbourne, the countryside / everyone you hit, at the end | the game            |

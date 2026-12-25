@@ -54,7 +54,7 @@ export function makeDoubleLog() {
   const answer = makeWire('answer', 'answer');
   const look = make('li', {}, 'Is this id in the table?');
   const save = make('li', {}, 'No: save it');
-  const find = make('li', {}, 'Yes: take that log');
+  const find = make('li', {}, 'Yes: use the saved one');
   const body = make('tbody', {});
   const count = make('p', { class: 'count-rows' });
   const status = make('p', { class: 'story', role: 'status' }, 'Nothing is sent yet.');
@@ -82,7 +82,7 @@ export function makeDoubleLog() {
       );
     });
     body.replaceChildren(...cells);
-    count.replaceChildren('Arrived ', make('b', {}, String(tries)), ' Rows ', make('b', {}, String(rows.length)));
+    count.replaceChildren('Tries ', make('b', {}, String(tries)), ' Chores saved ', make('b', {}, String(rows.length)));
   }
 
   // What the server does with a log: it saves an id only once, and answers with the log in both cases.

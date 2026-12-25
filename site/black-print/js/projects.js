@@ -29,7 +29,7 @@ export const projects = [
     layers: [
       {
         name: 'What you see',
-        text: 'One painting for each view, made as a summer noon. It lives through the whole year.',
+        text: 'Each view is one painting of a summer noon. The app changes its hour, season and weather.',
         tools: ['JavaScript', 'Vite'],
       },
       {
@@ -82,7 +82,7 @@ export const projects = [
     },
     proof: {
       label: 'Measured',
-      text: 'the light of one picture takes about 1 ms. For a smooth film the next one must be there in 16 ms.',
+      text: 'the light of one picture takes about 1 ms. A smooth film has 16 ms for each picture, so that is fast.',
     },
     action: {
       name: 'Turn the clock to 22:00',
@@ -219,7 +219,7 @@ async function findSentLog(currentUser, taskId, requestId) {
   {
     id: 'pull-the-lever',
     name: 'Pull the Lever',
-    about: 'A game of trolley problems in a toy world. Pick a track, then see how many people would do the same.',
+    about: 'A game of hard choices: who does the tram hit? Pick a track, then see how many people would do the same.',
     film: 'films/pull-the-lever/vote-night.mp4',
     picture: 'img/pull-the-lever/vote-night.webp',
     pictureText: 'A blue toy tram after a vote: 96 percent would do the same',
@@ -297,7 +297,7 @@ export function getDistanceAt(route, seconds) {
     detail: {
       kind: 'drive',
       title: 'The tram plans its whole drive',
-      text: 'Pull the lever, or drag the time. Both wheels stay on the rail, so the tram turns as the line between them.',
+      text: 'Pull the lever, or drag the time. Both wheels stay on the rail, so the tram turns smoothly in the curve.',
     },
     hardPart: {
       problem: 'In my tests, votes at the same moment locked each other and froze the server.',

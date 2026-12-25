@@ -94,7 +94,7 @@ function makeToggle({ id, name }) {
       'aria-expanded': 'false',
       'aria-controls': `layers-${id}`,
     },
-    'Layers',
+    'See its layers',
     makePlus(),
   );
 }
