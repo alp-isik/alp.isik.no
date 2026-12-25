@@ -1,0 +1,136 @@
+/* How he got here: a ruler with a tick for each month, and each part under it as long as it took. Two rows, because some
+   parts ran at the same time. All places are months since January 2017. js/years.js moves "now". */
+.way {
+  --all-months: 132; /* 2017 to 2027 */
+  --now: 120;
+}
+
+.year-ruler {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  height: 54px;
+  margin-top: 16px;
+  border-bottom: 1px solid var(--line);
+  background:
+    repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px calc((100% - 1px) / 11)),
+    repeating-linear-gradient(90deg, var(--line-soft) 0 1px, transparent 1px calc((100% - 1px) / var(--all-months)))
+      bottom / 100% 6px no-repeat;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.year-ruler span {
+  padding-left: 8px;
+}
+
+/* Where he is today: a ring on the line, with the word at its left, under the year */
+.year-ruler b {
+  position: absolute;
+  right: calc(100% - 100% * var(--now) / var(--all-months));
+  bottom: 9px;
+  padding-right: 8px;
+  color: var(--ink);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.year-ruler b::after {
+  content: '';
+  position: absolute;
+  right: -5px;
+  bottom: -14px;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.years {
+  display: grid;
+  grid-template-columns: repeat(var(--all-months), minmax(0, 1fr));
+  gap: 28px 0;
+  padding: 24px 0 0;
+  list-style: none;
+}
+
+/* --room: how many months the text may take, until the next part of the row */
+.years li {
+  grid-row: var(--row);
+  grid-column: calc(var(--from) + 1) / span var(--room);
+  padding-right: 16px;
+}
+
+/* How long it took, as a dimension line: an arrow at both ends, between two posts */
+.years li::before {
+  content: '';
+  display: block;
+  width: calc((100% + 16px) * var(--months) / var(--room));
+  height: 11px;
+  margin-bottom: 8px;
+  border: solid var(--line);
+  border-width: 0 1px;
+  background:
+    conic-gradient(from 65deg at 0 50%, var(--line) 50deg, transparent 0) 0 50% / 9px 9px no-repeat,
+    conic-gradient(from 245deg at 100% 50%, var(--line) 50deg, transparent 0) 100% 50% / 9px 9px no-repeat,
+    linear-gradient(var(--line), var(--line)) 0 50% / 100% 1px no-repeat;
+}
+
+.years h3 {
+  font-size: 1.25rem;
+}
+
+.years p {
+  max-width: 44ch;
+  color: var(--muted);
+}
+
+/* The ruler says when it was. A screen reader hears the years. */
+@media (min-width: 1200px) {
+  .years .date {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* No room for the ruler: one line goes down, with a ring where each part begins, and it goes on at the end */
+@media (max-width: 1199px) {
+  .year-ruler {
+    display: none;
+  }
+  .years {
+    --ring: radial-gradient(circle, var(--paper) 2.5px, var(--line) 3px 4px, transparent 4.5px) 0 0 / 9px 9px no-repeat;
+    --time: linear-gradient(var(--line), var(--line)) 50% 0 / 1px 100% no-repeat;
+    display: block;
+    padding-top: 16px;
+  }
+  .years li {
+    position: relative;
+    padding: 0 0 24px 28px;
+  }
+  .years li::before {
+    position: absolute;
+    top: 8px;
+    bottom: -8px;
+    left: 0;
+    width: 9px;
+    height: auto;
+    margin: 0;
+    border: 0;
+    background: var(--ring), var(--time);
+  }
+  .years li:last-child {
+    padding-bottom: 8px;
+  }
+  .years li:last-child::before {
+    bottom: 0;
+    background:
+      var(--ring),
+      conic-gradient(from 335deg at 50% 100%, var(--line) 50deg, transparent 0) 50% 100% / 9px 9px no-repeat,
+      var(--time);
+  }
+}

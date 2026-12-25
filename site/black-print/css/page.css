@@ -118,6 +118,43 @@ a {
   color: var(--muted);
 }
 
+/* The icon of a button follows from where its link goes. One color, the color of the text. */
+.button:is([href^='mailto:'], [href$='.pdf'], [href*='//github.com/'], [href*='linkedin.com/'])::before {
+  content: '';
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-right: 10px;
+  background: currentcolor;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.button[href^='mailto:'] {
+  --icon: url('../icons/mail.svg');
+}
+
+.button[href$='.pdf'] {
+  --icon: url('../icons/cv.svg');
+}
+
+.button[href*='//github.com/'] {
+  --icon: url('../icons/github.svg');
+}
+
+.button[href*='linkedin.com/'] {
+  --icon: url('../icons/linkedin.svg');
+}
+
+/* A live app shows its own icon */
+.button[href$='/postcard-earth/']::before {
+  content: '';
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0 8px 0 -4px;
+  background: url('../icons/postcard-earth.png') center / contain no-repeat;
+}
+
 @media (hover: hover) {
   .button:hover {
     border-color: var(--line);
