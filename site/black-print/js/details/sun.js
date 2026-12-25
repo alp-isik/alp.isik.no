@@ -1,4 +1,4 @@
-// Where the sun stands, with the same formulas as src/globe/sun.js of Meanwhile: the short ones of the Astronomical
+// Where the sun stands, with the same formulas as src/globe/sky/sun.js of Meanwhile: the short ones of the Astronomical
 // Almanac, page C5, good to 0.01 degrees. All angles are in degrees.
 export const HOUR_MS = 60 * 60 * 1000;
 export const DAY_MS = 24 * HOUR_MS;

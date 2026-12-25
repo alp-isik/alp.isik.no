@@ -26,7 +26,7 @@ export const projects = [
     pictureText: 'The Earth from space: day over America, clouds, and small blue dots for the live cameras',
     screen: { width: 1080, height: 748 },
     links: { live: 'https://meanwhile.isik.no/', code: 'https://github.com/alp-isik/meanwhile' },
-    commit: 'f5f393068b0bd683735592de05d9626c968e417a',
+    commit: '4c6b238a7ce0e0d9fa3b108c92d53ce275e6ee61',
     layers: [
       {
         name: 'What you see',
@@ -48,7 +48,7 @@ export const projects = [
         parts: ['sun', 'moon', 'search', 'weather', 'tour'],
         code: {
           part: 'sun',
-          file: 'src/globe/sun.js',
+          file: 'src/globe/sky/sun.js',
           from: 29,
           why: 'Where is the sun right now? The days since the year 2000 go in, and out comes the place on Earth that has it straight overhead. The day, the night and the city lights of the globe follow from it.',
           text: `export function getSunPoint(date) {
