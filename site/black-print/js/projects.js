@@ -1,7 +1,7 @@
 // All projects of the black print. A new project is one entry here, plus one film and its first picture: its section, its
 // drawing and the link on top follow by themselves. The album has pages of its own.
 //
-//   film      in site/films/, and `picture` in site/img/ is its first frame. `screen` is the size of the
+//   film      in site/films/, and `picture` is its first frame. `screen` is the size of the
 //             app in it, in the pixels that the app itself sees
 //   line      optional: one line with a smile, under what it is
 //   links     live: only when a stranger can open it
@@ -17,101 +17,102 @@
 //   proof     optional: one number, and in its `label` where it comes from
 export const projects = [
   {
-    id: 'postcard-earth',
-    name: 'Postcard Earth',
-    about: 'Painted views of real cities as they are right now, with the true time, light, weather and season.',
-    film: 'films/postcard-earth/big-ben-day.mp4',
-    picture: 'img/postcard-earth/big-ben-day.webp',
-    pictureText: 'Big Ben and the Thames in London, painted, on an autumn morning',
+    id: 'meanwhile',
+    name: 'Meanwhile',
+    about:
+      'The real Earth as it is right now, calm like a screensaver: day and night, the clouds, and more than 900 live cameras.',
+    film: 'films/meanwhile/globe-day.mp4',
+    picture: 'black-print/img/meanwhile/globe-day.webp',
+    pictureText: 'The Earth from space: day over America, clouds, and small blue dots for the live cameras',
     screen: { width: 1080, height: 748 },
-    links: { live: 'https://alp-isik.github.io/postcard-earth/', code: 'https://github.com/alp-isik/postcard-earth' },
-    commit: 'c4bf7bc7465bb040a3d6e5ce9106a7bc5ab0a5f8',
+    links: { live: 'https://meanwhile.isik.no/', code: 'https://github.com/alp-isik/meanwhile' },
+    commit: 'f5f393068b0bd683735592de05d9626c968e417a',
     layers: [
       {
         name: 'What you see',
-        text: 'Each view is one painting of a summer noon. The app changes its hour, season and weather.',
+        text: 'The Earth, with a blue dot for each live camera. After 10 quiet seconds the buttons go away.',
         tools: ['JavaScript', 'Vite'],
       },
       {
         name: 'The light',
-        text: 'The graphics card works out the hour, the snow, the wind and the mist for every pixel.',
-        tools: ['WebGL 2'],
+        text: 'The graphics card works out the day, the night, the clouds and the snow for every pixel.',
+        tools: ['three.js', 'WebGL 2'],
         draw: 'parts',
-        parts: ['light', 'snow', 'wind', 'mist', 'water'],
+        parts: ['day', 'twilight', 'night', 'clouds', 'snow'],
       },
       {
         name: 'The world',
-        text: 'Finds where the sun and the moon stand, and asks for the live weather of the place.',
+        text: 'Finds where the sun and the moon stand, the place you search, and the weather there.',
         tools: ['JavaScript'],
         draw: 'parts',
-        parts: ['sun', 'moon', 'season', 'weather', 'place'],
+        parts: ['sun', 'moon', 'search', 'weather', 'tour'],
         code: {
           part: 'sun',
-          file: 'src/world/sky/almanac.js',
-          from: 73,
-          why: 'Where is the sun over London at 22:00? Three angles go in: the hour, the season and the place. Its height and its direction come out, and the light of every painting follows from them.',
-          text: `export function getPlaceInSky(hourAngle, declination, latitude) {
-  const height = Math.asin(
-    sin(latitude) * sin(declination) + cos(latitude) * cos(declination) * cos(hourAngle),
-  );
-  const azimuth = Math.atan2(
-    -cos(declination) * sin(hourAngle),
-    sin(declination) * cos(latitude) - cos(declination) * sin(latitude) * cos(hourAngle),
-  );
-  return { height: toDegrees(height), azimuth: wrap(toDegrees(azimuth), 360) };
+          file: 'src/globe/sun.js',
+          from: 37,
+          why: 'Is it dark at a camera right now? This tells how high the sun stands there. The tour asks it before each step, and passes by a camera that sees nothing in the dark.',
+          text: `// How high the sun stands over a place, in degrees, and below 0 under the horizon.
+export function getSunHeight(date, { latitude, longitude }) {
+  const sun = getSunPoint(date);
+  const [north, sunNorth] = [latitude * DEGREES, sun.latitude * DEGREES];
+  const apart = (longitude - sun.longitude) * DEGREES;
+  const height =
+    Math.sin(north) * Math.sin(sunNorth) + Math.cos(north) * Math.cos(sunNorth) * Math.cos(apart);
+  return Math.asin(height) / DEGREES;
 }`,
         },
       },
       {
         name: 'The data',
-        text: 'Land and climate of the whole Earth, built once from public maps. So it needs no server of its own.',
-        tools: ['Python'],
+        text: 'Maps and 65,000 places, built once from open data. The cameras and the weather come live, so it needs no server of its own.',
+        tools: ['Node.js', 'Python'],
         draw: 'parts',
-        parts: ['land', 'climate', 'waves', 'globe'],
+        parts: ['earth', 'lights', 'seasons', 'places', 'cameras'],
       },
     ],
     detail: {
       kind: 'globe',
       title: 'Day and night, right now',
-      text: 'Pick a city, turn the globe, drag the hour. The height of the sun decides the light in every painting.',
+      text: 'Pick a city, turn the globe, drag the hour. The height of the sun decides where it is day, as on the globe of the app.',
     },
     hardPart: {
-      problem: 'A painting is flat. It does not know where snow can land, or which window has a lamp behind it.',
+      problem: 'Sharp maps of the whole Earth are heavy, and nobody wants to wait in front of a black screen.',
       answer:
-        'So each view has a map that says what every pixel is, such as leaf, water or window, and how far away it lies. With that, one painting can show any hour, season and weather.',
+        'So a small Earth stands there first. Then the fine one takes its place, the clouds come, and the land gets sharp only where you look.',
     },
     proof: {
       label: 'Measured',
-      text: 'on my desktop PC, the light of one picture takes less than 1 ms. A smooth film has 16 ms for each, so that is fast.',
+      text: 'the first maps weigh 40 KB together. The fine ones weigh 640 KB, and come after them.',
     },
     action: {
-      name: 'Turn the clock to 22:00',
+      name: 'Turn to the night side',
       steps: [
         {
           layer: 1,
-          at: [0.34, 0.5],
-          text: 'It was 08:36 in London, and now it is 22:00. Here is how the painting became night.',
-          later: { film: 'films/postcard-earth/big-ben-night.mp4', picture: 'img/postcard-earth/big-ben-night.webp' },
+          at: [0.47, 0.36],
+          text: 'It is day in America. At the same moment it is night in Europe, and its cities shine. Here is how the globe knows.',
+          later: { film: 'films/meanwhile/globe-night.mp4', picture: 'black-print/img/meanwhile/globe-night.webp' },
         },
         {
           layer: 4,
-          part: 'climate',
-          text: 'The climate of London says which months are autumn, so these trees are yellow.',
+          part: 'lights',
+          text: 'The lights of the cities are a map that NASA made of the Earth at night.',
         },
         {
           layer: 3,
           part: 'sun',
-          text: 'The Earth turns 15 degrees each hour. At 22:00 the sun is far below the horizon.',
+          text: 'From the date and the time, the app works out where the sun stands straight overhead.',
+          code: 'getSunPoint',
         },
         {
           layer: 2,
-          part: 'light',
-          text: 'The graphics card gets the new numbers: how dark it is, and how bright the lamps are.',
+          part: 'night',
+          text: 'The graphics card asks for every pixel: how high is the sun here? Where it is down, the lights come on.',
         },
         {
           layer: 1,
-          at: [0.34, 0.5],
-          text: 'The same painting, with the light of the night. Even Big Ben shows ten.',
+          at: [0.47, 0.36],
+          text: 'The same Earth at the same moment, seen from its other side.',
         },
       ],
     },

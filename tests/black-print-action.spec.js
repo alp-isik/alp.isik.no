@@ -7,10 +7,10 @@ const SIZES = [
   ['small laptop', { width: 1366, height: 657 }],
   ['phone', { width: 390, height: 844 }],
 ];
-const IDS = ['postcard-earth', 'chorelog', 'pull-the-lever'];
+const IDS = ['meanwhile', 'chorelog', 'pull-the-lever'];
 const getProject = (page, id) => page.locator(`#project-${id}`);
 const getDrawing = (project) => project.locator('.drawing');
-const pressClock = (project) => project.getByRole('button', { name: 'Turn the clock to 22:00' }).click();
+const pressNight = (project) => project.getByRole('button', { name: 'Turn to the night side' }).click();
 const getAmount = (project) =>
   project.locator('.drawing').evaluate((one) => getComputedStyle(one).getPropertyValue('--open'));
 
@@ -25,14 +25,14 @@ for (const [name, viewport] of SIZES) {
   test.describe(`on a ${name}`, () => {
     test.use({ viewport });
 
-    test('the clock at 22:00 shows the whole night first, and it stays', async ({ page }) => {
+    test('the night side shows whole first, and it stays', async ({ page }) => {
       const problems = [];
       page.on('pageerror', (error) => problems.push(error.message));
       await page.goto('/');
-      const project = getProject(page, 'postcard-earth');
+      const project = getProject(page, 'meanwhile');
       const night = project.locator('.later');
       await expect(night).toHaveCSS('opacity', '0');
-      await project.getByRole('button', { name: 'Turn the clock to 22:00' }).click();
+      await project.getByRole('button', { name: 'Turn to the night side' }).click();
       await expect(night).toHaveCSS('opacity', '1', { timeout: 2000 });
       await expect(project.locator('.drawing')).toHaveAttribute('data-state', 'closed');
       await expect.poll(() => readShare(night)).toBeGreaterThan(0.99);
@@ -57,12 +57,12 @@ for (const [name, viewport] of SIZES) {
 }
 
 for (const [name, viewport] of SIZES.slice(0, 2)) {
-  test(`on a ${name} the tools, the first project and the top of its painting are in the first view, and each drawing opens by itself`, async ({
+  test(`on a ${name} the tools, the first project and the top of its film are in the first view, and each drawing opens by itself`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
     await page.goto('/');
-    const first = getProject(page, 'postcard-earth');
+    const first = getProject(page, 'meanwhile');
     await expect(page.locator('.tool-groups')).toBeInViewport({ ratio: 1 });
     await expect(first.getByRole('link', { name: 'Open it live' })).toBeInViewport({ ratio: 1 });
     expect(await readShare(first.locator('.pane.screen'))).toBeGreaterThan(0.25);
@@ -117,7 +117,7 @@ test('an action pressed before the drawing opened keeps it whole until the resul
   await page.goto('/');
   // Not the first visit: there the drawing waits longer, for the page that draws itself.
   await page.reload();
-  const project = getProject(page, 'postcard-earth');
+  const project = getProject(page, 'meanwhile');
   // The page itself takes the time, so a slow computer does not matter.
   await project.evaluate((element) => {
     window.times = {};
@@ -127,7 +127,7 @@ test('an action pressed before the drawing opened keeps it whole until the resul
       if (drawing.dataset.state === 'open') window.times.open ??= performance.now();
     }).observe(element, { attributes: true, subtree: true });
   });
-  await pressClock(project);
+  await pressNight(project);
   await expect(getDrawing(project)).toHaveAttribute('data-state', 'open', { timeout: 10_000 });
   const { night, open } = await page.evaluate(() => window.times);
   expect(open - night).toBeGreaterThan(2000);
@@ -140,16 +140,16 @@ for (const [when, wait] of [
   test(`an action pressed ${when} shows its result and goes on`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
-    const project = getProject(page, 'postcard-earth');
+    const project = getProject(page, 'meanwhile');
     await project.evaluate((one) => one.scrollIntoView());
     await wait(getDrawing(project));
-    await pressClock(project);
+    await pressNight(project);
     const night = project.locator('.later');
     await expect(night).toHaveCSS('opacity', '1', { timeout: 2000 });
     await expect(project.locator('.count')).toHaveText('1 of 5');
     await expect.poll(() => readShare(night)).toBeGreaterThan(0.99);
     await expect(project.locator('.count')).toHaveText('2 of 5', { timeout: 10_000 });
-    await expect(project.locator('.part.is-on')).toHaveText('climate');
+    await expect(project.locator('.part.is-on')).toHaveText('lights');
     await expect(project.locator('.lines .light')).toBeVisible();
     expect(Number(await getAmount(project))).toBe(1);
     await expect(night).toHaveCSS('opacity', '1');
@@ -159,12 +159,12 @@ for (const [when, wait] of [
 test('a press on "Assembled" ends the action and brings the day back', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
-  const project = getProject(page, 'postcard-earth');
-  await pressClock(project);
+  const project = getProject(page, 'meanwhile');
+  await pressNight(project);
   await expect(project.locator('.count')).toHaveText('2 of 5', { timeout: 10_000 });
   await project.getByRole('button', { name: 'Assembled' }).click();
   await expect(project.locator('.later')).toHaveCSS('opacity', '0');
-  await expect(project.getByRole('button', { name: 'Turn the clock to 22:00' })).toBeVisible();
+  await expect(project.getByRole('button', { name: 'Turn to the night side' })).toBeVisible();
   await expect.poll(async () => Number(await getAmount(project))).toBe(0);
 });
 
@@ -283,8 +283,8 @@ test('a hand on the slider stops the action, and the layers stay where they are'
 });
 
 test('"Step back" right after "Once more" still shows the night', async ({ page }) => {
-  const project = await openAt(page, 'postcard-earth');
-  await pressClock(project);
+  const project = await openAt(page, 'meanwhile');
+  await pressNight(project);
   for (const next of ['2 of 5', '3 of 5', '4 of 5', '5 of 5']) {
     await project.getByRole('button', { name: 'Next step' }).click();
     await expect(project.locator('.count')).toHaveText(next);

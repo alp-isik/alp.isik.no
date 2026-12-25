@@ -17,7 +17,7 @@ function save(name, film, filter, { start = 0, crf }) {
 }
 
 // A view that never ends: its last second fades into the first one. It starts at second 1, and so does its picture.
-export function encodeLoop(name, film, { seconds = 9, fps = 24, scale = 'null' } = {}) {
+export function encodeLoop(name, film, { seconds = 9, fps = 24, scale = 'null', crf = 27 } = {}) {
   const part = (from, to) => `trim=${from}:${to},setpts=PTS-STARTPTS`;
   const filter = [
     `[0:v]fps=${fps},${scale},split=3[a][b][c]`,
@@ -27,7 +27,7 @@ export function encodeLoop(name, film, { seconds = 9, fps = 24, scale = 'null' }
     `[tail][head]blend=all_expr='A*(1-(N/${fps}))+B*(N/${fps})':shortest=1[fade]`,
     '[middle][fade]concat=n=2:v=1,format=yuv420p[out]',
   ];
-  save(name, film, filter.join(';'), { start: 1, crf: 27 });
+  save(name, film, filter.join(';'), { start: 1, crf });
 }
 
 // Somebody uses an app: it plays once, then its end fades back to the first picture.

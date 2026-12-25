@@ -8,7 +8,7 @@
     <script>
       // The photo album stood at this address first: a link to one of its pages still opens that page.
       const albumPages =
-        /^#(cover|hi|hello|postcard-earth|postcard-earth-2|chorelog|chorelog-2|lever|lever-2|about|next|end)$/;
+        /^#(cover|hi|hello|meanwhile|meanwhile-2|postcard-earth|postcard-earth-2|chorelog|chorelog-2|lever|lever-2|about|next|end)$/;
       if (albumPages.test(location.hash)) location.replace(`album/${location.hash}`);
 
       // On the first visit the page draws itself (black-print/css/first-visit.css).
@@ -22,13 +22,13 @@
     <title>Alp Işık, full-stack web developer</title>
     <meta
       name="description"
-      content="Alp Işık builds full-stack web apps: Postcard Earth, ChoreLog and Pull the Lever."
+      content="Alp Işık builds full-stack web apps: Meanwhile, ChoreLog and Pull the Lever."
     />
     <!-- The first picture of the first film: the largest thing in the first view on a wide screen -->
     <link
       rel="preload"
       as="image"
-      href="img/postcard-earth/big-ben-day.webp"
+      href="black-print/img/meanwhile/globe-day.webp"
       media="(min-width: 1000px)"
       fetchpriority="high"
     />

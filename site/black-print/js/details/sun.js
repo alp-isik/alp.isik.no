@@ -1,5 +1,5 @@
-// Where the sun stands, with the same steps as src/world/sky/almanac.js and sun.js of Postcard Earth: the low precision
-// formulas of the Astronomical Almanac, page C5, good to 0.01 degrees. All angles are in degrees.
+// Where the sun stands, with the same formulas as src/globe/sun.js of Meanwhile: the short ones of the Astronomical
+// Almanac, page C5, good to 0.01 degrees. All angles are in degrees.
 export const HOUR_MS = 60 * 60 * 1000;
 export const DAY_MS = 24 * HOUR_MS;
 const TILT = 23.439;

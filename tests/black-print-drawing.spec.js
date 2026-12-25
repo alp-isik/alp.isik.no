@@ -10,7 +10,7 @@ for (const viewport of [
   }) => {
     await page.setViewportSize(viewport);
     await page.goto('/');
-    for (const id of ['postcard-earth', 'chorelog', 'pull-the-lever']) {
+    for (const id of ['meanwhile', 'chorelog', 'pull-the-lever']) {
       const drawing = page.locator(`#project-${id} .drawing`);
       await drawing.evaluate((one) => one.scrollIntoView({ block: 'center' }));
       await expect(drawing.getByRole('slider')).toHaveValue('1');

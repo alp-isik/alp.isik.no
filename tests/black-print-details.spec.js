@@ -30,14 +30,14 @@ test.describe('the globe', () => {
   test.beforeEach(({ page }) => page.clock.setFixedTime(new Date('2026-12-21T11:15:00Z')));
 
   test('shows the hour and the height of the sun in Oslo, right now', async ({ page }) => {
-    const { detail, problems } = await openDetail(page, 'postcard-earth');
+    const { detail, problems } = await openDetail(page, 'meanwhile');
     await expect(detail.locator('.clock')).toHaveText('12:15');
     await expect(detail.locator('.height')).toHaveText(/^Sun 6\.[67]° above the horizon$/);
     expect(problems).toEqual([]);
   });
 
   test('another city shows its own clock at the same moment', async ({ page }) => {
-    const { detail } = await openDetail(page, 'postcard-earth');
+    const { detail } = await openDetail(page, 'meanwhile');
     const sydney = detail.getByRole('button', { name: 'Sydney' });
     await sydney.click();
     await expect(sydney).toHaveAttribute('aria-pressed', 'true');
@@ -46,7 +46,7 @@ test.describe('the globe', () => {
   });
 
   test('the ruler moves the hour, and "Back to now" brings it back', async ({ page }) => {
-    const { detail } = await openDetail(page, 'postcard-earth');
+    const { detail } = await openDetail(page, 'meanwhile');
     const slider = detail.getByRole('slider', { name: 'The hour of the day' });
     await drag(page, slider, 0);
     await expect(detail.locator('.clock')).toHaveText('00:00');
@@ -56,7 +56,7 @@ test.describe('the globe', () => {
   });
 
   test('a drag turns it, and a click on a point picks that city', async ({ page }) => {
-    const { detail } = await openDetail(page, 'postcard-earth');
+    const { detail } = await openDetail(page, 'meanwhile');
     const canvas = detail.locator('canvas');
     const { x, y, width, height } = await canvas.boundingBox();
     const radius = Math.min(width, height) / 2 - 2;

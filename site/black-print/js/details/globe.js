@@ -1,13 +1,13 @@
-// The detail of Postcard Earth: the globe with the light of this moment, and the way of the sun over one city from
-// midnight to midnight. A drag turns the globe, and the ruler moves the hour. The globe is seen from far away, as in
-// src/world/globe/globe-math.js of the app.
+// The detail of Meanwhile: the globe with the light of this moment, and the way of the sun over one city from midnight to
+// midnight. A drag turns the globe, and the ruler moves the hour. The globe is seen from so far away that half of the Earth
+// shows.
 import { make, prefersCalm } from '../make.js';
 import { circle, line, paint } from '../shapes.js';
 import { makeScale } from './frame.js';
 import { LAND, STEP } from './land.js';
 import { cos, DAY_MS, getSunDay, getSunHeight, getSunPoint, HOUR_MS, sin, toDegrees, toHalfTurn } from './sun.js';
 
-// The cities that the app has painted (src/place/start-city.js).
+// Cities all around the Earth, so at each moment some have day and some have night.
 const CITIES = [
   { name: 'Oslo', latitude: 59.91, longitude: 10.75, timeZone: 'Europe/Oslo' },
   { name: 'London', latitude: 51.51, longitude: -0.13, timeZone: 'Europe/London' },
@@ -17,7 +17,7 @@ const CITIES = [
   { name: 'New York', latitude: 40.71, longitude: -74.01, timeZone: 'America/New_York' },
   { name: 'Sydney', latitude: -33.87, longitude: 151.21, timeZone: 'Australia/Sydney' },
 ];
-// The sky still has light while the sun is less than this under the horizon.
+// The sky still has light while the sun is less than this under the horizon (DUSK_DEGREES in the app).
 const TWILIGHT = 6;
 // A place in the north stands this far above the middle of the ball. In the south the view goes half the way down.
 const ABOVE_MIDDLE = 35;

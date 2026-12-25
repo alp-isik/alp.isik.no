@@ -13,7 +13,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "playwright test",
-    "film:earth": "node --env-file=.env scripts/films/postcard-earth.js",
+    "film:meanwhile": "node --env-file=.env scripts/films/meanwhile.js",
     "film:apps": "node --env-file=.env scripts/films/apps.js",
     "gold": "node scripts/pictures/gold.js"
   },

@@ -174,13 +174,13 @@ a {
 }
 
 /* A live app shows its own icon */
-.button[href$='/postcard-earth/']::before {
+.button[href*='//meanwhile.isik.no/']::before {
   content: '';
   flex: none;
   width: 24px;
   height: 24px;
   margin: 0 8px 0 -4px;
-  background: url('../icons/postcard-earth.png') center / contain no-repeat;
+  background: url('../icons/meanwhile.png') center / contain no-repeat;
 }
 
 /* The minus of an open button is the plus without its line down */
