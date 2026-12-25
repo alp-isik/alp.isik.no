@@ -31,7 +31,7 @@ function makeHardPart({ hardPart, measured }) {
   );
 }
 
-function makeSection(project, index, onStart) {
+function makeSection(project, onStart) {
   const drawing = makeDrawing(project, () => action?.stop());
   const action =
     project.action &&
@@ -61,7 +61,7 @@ function makeSection(project, index, onStart) {
     ),
     ...(action ? [action.element] : []),
     drawing.element,
-    ...(project.detail ? [makeDetail(project, String.fromCharCode(65 + index))] : []),
+    ...(project.detail ? [makeDetail(project)] : []),
     ...(project.hardPart ? [makeHardPart(project)] : []),
   );
   return { element, drawing };
@@ -74,7 +74,7 @@ export function showProjects(list, names, projects) {
     if (running !== action) running?.pause();
     running = action;
   };
-  const sections = projects.map((project, index) => makeSection(project, index, onStart));
+  const sections = projects.map((project) => makeSection(project, onStart));
   list.replaceChildren(...sections.map(({ element }) => element));
   names.append(...projects.map(({ id, name }) => make('li', {}, make('a', { href: `#project-${id}` }, name))));
 

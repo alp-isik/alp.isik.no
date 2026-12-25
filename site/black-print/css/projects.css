@@ -72,8 +72,9 @@
   scroll-margin-top: 16px;
 }
 
+/* A link to a project lands on its name, not on the line above it */
 .project + .project {
-  margin-top: 88px;
+  scroll-margin-top: calc(16px - var(--apart));
 }
 
 .project-head {
@@ -133,9 +134,6 @@
 }
 
 @media (max-width: 999px) {
-  .project + .project {
-    margin-top: 56px;
-  }
   .project-head {
     grid-template-columns: minmax(0, 1fr);
     padding-bottom: 12px;

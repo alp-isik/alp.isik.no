@@ -1,16 +1,9 @@
 /* The tools, in a column for each kind. The years above them have a file of their own: years.css. */
-.way,
-.parts {
-  margin-top: 64px;
-}
-
 .tool-groups {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: 24px 40px;
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line-soft);
+  margin-top: 24px;
 }
 
 .tool-groups dt {
@@ -24,10 +17,6 @@
 }
 
 @media (max-width: 599px) {
-  .way,
-  .parts {
-    margin-top: 48px;
-  }
   .tool-groups {
     gap: 8px;
   }

@@ -167,8 +167,8 @@ async function findSentLog(currentUser, taskId, requestId) {
     ],
     detail: {
       kind: 'double-log',
-      title: 'The hard\u00a0part: a\u00a0lost\u00a0answer',
-      text: 'Cut the answer, then log a chore. The app cannot know if it was saved, so each new try sends the same id.',
+      title: 'A chore is never logged twice',
+      text: 'Cut the answer, then log a chore. The hard part: the app cannot know if it was saved, so each new try sends the same id.',
     },
     measured: 'more than 200 tests of the server, on a real database',
     action: {
@@ -276,7 +276,7 @@ export function getDistanceAt(route, seconds) {
     ],
     detail: {
       kind: 'drive',
-      title: 'A drive, planned to the end',
+      title: 'The tram plans its whole drive',
       text: 'Pull the lever, or drag the time. Both wheels stay on the rail, so the tram turns as the line between them.',
     },
     hardPart: {
