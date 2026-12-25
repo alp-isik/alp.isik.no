@@ -34,6 +34,14 @@ What the album does on purpose, and why.
 - **The puzzle cube can be solved, and nothing of it loads before the click on it.** Most visitors never pick it up, so they do not pay for it. It has no counter, timer or best score. The one on the desk is made of painted tiles, and the page lays them in a new order, so it lies there the way a visitor left it.
 - **The things lie tidy:** level, in line, with even spaces.
 
+## The details of the black print
+
+- **Each project has one detail to play with**, like the enlarged part of a technical drawing. It shows how one hard thing works, with the rules and the numbers of the real app, and never something the app does not do. When an app changes that rule, change its file in `site/black-print/js/details/` too.
+- **On the globe the city stays in view and the light moves over it.** In the app it is the other way round: the light stands still. Here the line between day and night must cross the city when the sun crosses the horizon in the picture next to it.
+- **The land is one bit for each dot** (3 KB), from the world map of Postcard Earth, whose coasts are from Natural Earth (public domain): `scripts/globe/make-land.py`.
+- **Only the answer can be cut, not the log on its way there.** A log that never arrives is the easy case: nothing was saved.
+- **A detail out of view draws nothing.**
+
 ## The words
 
 - **Plain and short.** A line that needs a second read goes.

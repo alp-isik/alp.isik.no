@@ -103,12 +103,15 @@ function getDrive(side) {
     if (left <= RAMP_SECONDS) return way.length - (POWER * left * left) / 2;
     return RAMP_DISTANCE + TOP_SPEED * (seconds - RAMP_SECONDS);
   };
-  const samples = Array.from({ length: SAMPLES + 1 }, (_, index) => delay + (driveSeconds * index) / SAMPLES);
+  const samples = Array.from({ length: SAMPLES + 1 }, (_, index) => {
+    const time = delay + (driveSeconds * index) / SAMPLES;
+    const distance = getDistance(time);
+    return { time, place: getPlaceAt(way, distance), turn: getPose(way, distance).turn };
+  });
   return {
     end: delay + driveSeconds,
     corners: [0, RAMP_SECONDS, RAMP_SECONDS + cruiseSeconds, driveSeconds].map((time) => time + delay),
     samples,
-    places: samples.map((time) => getPlaceAt(way, getDistance(time))),
     getSpeed,
     getPose: (time) => getPose(way, getDistance(time)),
   };
@@ -207,9 +210,9 @@ export function makeDrive() {
     const room = foot - 28;
     const toX = (at) => (at / LONGEST) * width;
     const toSpeedPoint = (at) => [toX(at), foot - (drive.getSpeed(at) / TOP_SPEED) * room];
-    const toTurnPoint = (at) => [toX(at), foot - (drive.getPose(at).turn / MOST_TURN) * room];
-    const inCurve = drive.samples.filter((at) => drive.getPose(at).turn > 0);
-    const here = [toSpeedPoint(now), toTurnPoint(now)];
+    const toTurnPoint = ({ time, turn }) => [toX(time), foot - (turn / MOST_TURN) * room];
+    const inCurve = drive.samples.filter(({ turn }) => turn > 0);
+    const here = [toSpeedPoint(now), toTurnPoint({ time: now, turn: drive.getPose(now).turn })];
     paint(graph, [
       line('assembly', inCurve.length ? inCurve.map(toTurnPoint) : [[0, foot]]),
       line('strong', drive.corners.map(toSpeedPoint)),
@@ -223,11 +226,11 @@ export function makeDrive() {
     ]);
     const middle = toX((drive.corners[1] + drive.corners[2]) / 2);
     speedWord.style.left = `${middle}px`;
-    const mostTurn = Math.max(...drive.samples.map((at) => drive.getPose(at).turn));
-    const peak = drive.samples.find((at) => drive.getPose(at).turn === mostTurn);
-    turnWord.style.left = `${toX(peak)}px`;
-    turnWord.style.top = `${toTurnPoint(peak)[1]}px`;
-    turnWord.hidden = mostTurn < 1;
+    const peak = drive.samples.reduce((most, sample) => (sample.turn > most.turn ? sample : most));
+    const [peakX, peakY] = toTurnPoint(peak);
+    turnWord.style.left = `${peakX}px`;
+    turnWord.style.top = `${peakY}px`;
+    turnWord.hidden = peak.turn === 0;
   }
 
   function setTime(value) {
@@ -259,7 +262,7 @@ export function makeDrive() {
     leverWord.textContent = side === 'side' ? 'Put it back' : 'Pull the lever';
     for (const [name, track] of Object.entries(tracks)) track.toggleAttribute('data-taken', name === side);
     // One dot for each step: where the middle of the tram is then.
-    steps.setAttribute('d', drive.places.map(([x, y]) => `M${x.toFixed(1)} ${y.toFixed(1)}h0`).join(''));
+    steps.setAttribute('d', drive.samples.map(({ place: [x, y] }) => `M${x.toFixed(1)} ${y.toFixed(1)}h0`).join(''));
   }
 
   lever.addEventListener('click', () => {

@@ -167,7 +167,7 @@ async function findSentLog(currentUser, taskId, requestId) {
     ],
     detail: {
       kind: 'double-log',
-      title: 'The hard part: a\u00a0lost\u00a0answer',
+      title: 'The hard\u00a0part: a\u00a0lost\u00a0answer',
       text: 'Cut the answer, then log a chore. The app cannot know if it was saved, so each new try sends the same id.',
     },
     measured: 'more than 200 tests of the server, on a real database',

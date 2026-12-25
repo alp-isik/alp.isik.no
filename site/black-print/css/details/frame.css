@@ -115,6 +115,15 @@
   white-space: nowrap;
 }
 
+/* The words at the ends stay on the sheet, also when the visitor has large text */
+.scale-words span:first-child {
+  transform: translateX(max(-50%, -24px));
+}
+
+.scale-words span:last-child {
+  transform: translateX(calc(-100% + min(50%, 24px)));
+}
+
 @media (max-width: 999px) {
   .detail {
     margin-top: 24px;

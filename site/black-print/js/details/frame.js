@@ -47,7 +47,12 @@ export function makeDetail({ id, detail, hardPart, measured }, letter) {
     make(
       'header',
       { class: 'detail-head' },
-      make('h4', { id: titleId }, make('span', { class: 'detail-letter' }, letter), detail.title),
+      make(
+        'h4',
+        { id: titleId },
+        make('span', { class: 'detail-letter', 'aria-hidden': 'true' }, letter),
+        detail.title,
+      ),
       make('p', {}, detail.text),
       ...(measured && !hardPart ? [makeMeasured(measured)] : []),
     ),

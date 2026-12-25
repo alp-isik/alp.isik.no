@@ -222,6 +222,7 @@
   border-bottom: 1px solid var(--line-soft);
   font-weight: 400;
   text-align: left;
+  overflow-wrap: anywhere;
 }
 
 .double-log tr > :first-child {
