@@ -1,4 +1,4 @@
-// The slider under a drawing of the black print: free in the hand, and at rest only in a dent.
+// The slider over a drawing of the black print: free in the hand, and at rest only in a dent.
 // Each dent pulls one more layer out from behind the app.
 import { expect, test } from '@playwright/test';
 

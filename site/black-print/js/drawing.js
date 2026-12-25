@@ -1,7 +1,7 @@
 // The layers of one app as a stack that comes apart. One number, --open, says how far: at 0 the app faces you in the middle
 // and its layers lie behind it, at 1 it stands at the front right and the layers stand apart behind it. In between they
-// come out one after the other. css/drawing.css makes the place of each layer from it. The visitor drags it on a ruler
-// with a dent for each layer, and it always comes to rest in one. On a phone the layers stand below each other, app first,
+// come out one after the other. css/drawing.css makes the place of each layer from it. The visitor drags it on a line
+// over the drawing, with a dent for each layer that only the hand feels, and it always comes to rest in one. On a phone the layers stand below each other, app first,
 // and a button opens and closes them.
 import { openCode } from './code-box.js';
 import { findFile, make, makePlus, prefersCalm } from './make.js';
@@ -99,7 +99,7 @@ function makeToggle({ id, name }) {
   );
 }
 
-// The ruler under the drawing, with a slider on it. A press on it, or on a word at its end, brings the layers there.
+// The line over the drawing, with a slider on it. A press on it, or on a word at its end, brings the layers there.
 function makeRuler({ name }) {
   const makeEnd = (text) =>
     make('button', { class: 'ruler-end', type: 'button', 'aria-label': `${text}: ${name}` }, text);
@@ -197,10 +197,10 @@ export function makeDrawing(project, onClose) {
   const element = make(
     'div',
     { class: 'drawing', style: `--ratio:${ratio};--gaps:${gaps}` },
+    ruler,
     under,
     make('ol', { class: 'layers-across', id: `layers-${project.id}` }, ...layers),
     over,
-    ruler,
   );
   let getTrace = () => null;
   let latestMove = 0;

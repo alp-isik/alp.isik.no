@@ -27,7 +27,7 @@ Then open http://127.0.0.1:5320/.
 ## How the black print works
 
 - **One file holds the projects:** [projects.js](site/black-print/js/projects.js). A new project is one entry there, with its layers, its steps and its lines of code. Its section, its drawing and its link follow by themselves.
-- **One number, `--open`, says how far the layers stand apart.** CSS works out the place of each layer from it, and the slider under the drawing changes it: [drawing.css](site/black-print/css/drawing.css) and [drawing.js](site/black-print/js/drawing.js).
+- **One number, `--open`, says how far the layers stand apart.** CSS works out the place of each layer from it, and the slider over the drawing changes it: [drawing.css](site/black-print/css/drawing.css) and [drawing.js](site/black-print/js/drawing.js).
 - **An action, such as logging a chore, is a list of steps.** The first one shows the whole result. Then a light goes the same way again from layer to layer, and one line says what happens there: [action.js](site/black-print/js/action.js).
 - **Each project has one detail to play with**, made from the rules of the real app: [a globe with the real sun](site/black-print/js/details/globe.js), [a log that is sent twice](site/black-print/js/details/double-log.js) and [the drive of a tram](site/black-print/js/details/drive.js).
 

@@ -2,7 +2,7 @@
    its layers lie behind it, large and near the top of the paper, so it is in the first view of a laptop. At 1 it stands
    at the front right and the layers stand apart behind it, with the same room left and right of them all. In between they
    come out one after the other. All sizes are parts of the paper (--unit, 48 across), so the drawing is the same in every
-   window. The texts and the ruler stand on the columns of the layers. */
+   window. The slider stands in a strip at the top of the paper, and the texts under it stand on the columns of the layers. */
 @property --open {
   syntax: '<number>';
   inherits: true;
@@ -195,7 +195,8 @@
 
 @media (min-width: 1000px) {
   .drawing {
-    --paper-tall: 20; /* in units, like all numbers here */
+    --strip: 2; /* the room of the slider at the top, in units, like all numbers here */
+    --paper-tall: calc(20 + var(--strip));
     /* How many layers are out from behind the app */
     --out: calc(var(--open) * var(--gaps));
     --step: calc(var(--span) / var(--gaps));
@@ -206,7 +207,7 @@
     --rise: calc(sin(var(--turn)) * sin(var(--tilt)));
     --drop: calc(var(--step) * cos(var(--turn)) * sin(var(--tilt)) / sin(var(--turn)));
     /* As tall as the open stack has room for: one unit stays free above and below it */
-    --tall: calc((var(--paper-tall) - 2 - var(--gaps) * var(--drop)) / (1 + var(--ratio) * var(--rise)));
+    --tall: calc((var(--paper-tall) - var(--strip) - 2 - var(--gaps) * var(--drop)) / (1 + var(--ratio) * var(--rise)));
     --wide: calc(var(--tall) * var(--ratio));
     /* Where the open stack starts: half of the room that it leaves */
     --start: calc((48 - var(--span) - var(--wide) * var(--along)) / 2);
@@ -217,7 +218,7 @@
   .layers-across {
     /* Closed: how large the app stands, and how far each layer looks out behind the one before it */
     --closed-tall: 16;
-    --closed-above: 1.4;
+    --closed-above: calc(var(--strip) + 1);
     --peek: 0.35;
     --grow: calc(var(--closed-tall) / var(--tall));
     display: grid;
@@ -316,8 +317,8 @@
 /* A low window, such as a small laptop: a smaller picture, so most of it is in the first view */
 @media (min-width: 1100px) and (max-height: 759px) {
   .layers-across {
-    --closed-tall: 14;
-    --closed-above: 1;
+    --closed-tall: 13;
+    --closed-above: calc(var(--strip) + 0.5);
   }
 }
 
@@ -336,17 +337,21 @@
   color: var(--muted);
 }
 
-/* The ruler is the lower edge of the paper. It starts at the second column and ends at the last one, and 1px more on each
-   side for half a tick. The words stand on the edge too, and cut it. */
+/* The slider stands in the middle of the top of the paper, and its line runs through the first row of dots. The words have
+   the same width, so the line itself is in the middle too. */
 .ruler {
-  --small: 12;
   position: absolute;
   z-index: 2;
-  top: calc(var(--paper-tall) * var(--unit) - 22px);
-  left: calc(var(--start) * var(--unit) + 1px); /* 1px: the border of the layers, whose lines come down on the ticks */
+  inset: calc(var(--unit) - 22px) 0 auto;
   display: grid;
-  grid-template-columns: calc(var(--span) / 3 * var(--unit)) calc(var(--span) / 1.5 * var(--unit)) auto;
+  grid-template-columns: 7.5rem calc(9 * var(--unit)) 7.5rem;
+  justify-content: center;
   height: 44px;
+  pointer-events: none; /* the empty paper next to it lets a press through */
+}
+
+.ruler > * {
+  pointer-events: auto;
 }
 
 .ruler-end {
@@ -354,7 +359,7 @@
   margin: 0 12px;
   padding: 0 8px;
   border: 0;
-  background: linear-gradient(var(--paper), var(--paper)) center / 100% 4px no-repeat;
+  background: linear-gradient(var(--paper), var(--paper)) center / 100% 6px no-repeat; /* no dots behind the word */
   color: var(--muted);
   font: inherit;
   cursor: pointer;
@@ -369,12 +374,16 @@
   position: relative;
 }
 
-/* A long tick at each dent, and --small steps from one to the next */
+/* The line, 0.5px longer on each side for half a tick */
 .scale::before {
   content: '';
   position: absolute;
   inset: 12px -0.5px 21px;
   border-bottom: 1px solid var(--line);
+}
+
+/* On the ruler of a detail: a long tick at each dent, and --small steps from one to the next */
+.detail-ruler .scale::before {
   background:
     repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px calc((100% - 1px) / var(--gaps))),
     repeating-linear-gradient(
@@ -385,8 +394,8 @@
       bottom / 100% 6px no-repeat;
 }
 
-/* The dents: a ring on the line at each long tick, 9px wide */
-.scale::after {
+/* A ring on the line at each long tick, 9px wide */
+.detail-ruler .scale::after {
   content: '';
   position: absolute;
   inset: 18px -4.5px 17px;
@@ -394,7 +403,7 @@
     calc((100% - 9px) / var(--gaps)) 100% repeat-x;
 }
 
-/* The middle of the handle stands on the first tick and on the last one */
+/* The middle of the handle stands on the first end of the line and on the last one */
 .scale input {
   position: absolute;
   z-index: 1; /* over the dents */

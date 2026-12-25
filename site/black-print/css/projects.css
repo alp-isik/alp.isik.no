@@ -12,9 +12,8 @@
   padding: 8px 0;
 }
 
-.projects-head .aside {
+.projects-head .quiet {
   margin-left: auto;
-  color: var(--muted);
 }
 
 /* The list has its room while its script loads. When it does not come in 3 seconds, or never, the page says so. */
@@ -174,14 +173,5 @@
   .projects-head nav {
     order: 1;
     width: 100%;
-  }
-  /* Right under the words that it belongs to */
-  .projects-head .aside {
-    order: -1;
-    width: 100%;
-    margin: 0 0 8px;
-  }
-  .projects-head .quiet {
-    margin-left: auto;
   }
 }
