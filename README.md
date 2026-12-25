@@ -76,7 +76,7 @@ A push to `main` that changes `site/` puts it on GitHub Pages ([deploy.yml](.git
 | `python scripts/pictures/desk.py`   | The desk and the things on it                             | Python with Pillow and NumPy                            |
 | `python scripts/pictures/book.py`   | The covers, the pages and the edges of the book           | The same                                                |
 | `npm run gold`                      | The gold print of the covers. Run `book.py` after it      | Chrome                                                  |
-| `npm run film:earth`                | The films and pictures of Postcard Earth                  | ffmpeg, and a `.env` as in [.env.example](.env.example) |
+| `npm run film:meanwhile`            | The films of Meanwhile, and their first pictures          | ffmpeg, and a `.env` as in [.env.example](.env.example) |
 | `npm run film:apps`                 | The films and pictures of ChoreLog and Pull the Lever     | The same                                                |
 | `python scripts/globe/make-land.py` | The land of the globe, from the map of Postcard Earth     | Python with Pillow                                      |
 | `python scripts/pictures/prints.py` | The prints, from what the two film scripts left in `raw/` | Python with Pillow                                      |

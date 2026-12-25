@@ -6,10 +6,11 @@
     <meta name="darkreader-lock" />
     <meta name="theme-color" content="#0c0e11" />
     <script>
-      // The photo album stood at this address first: a link to one of its pages still opens that page.
-      const albumPages =
-        /^#(cover|hi|hello|meanwhile|meanwhile-2|postcard-earth|postcard-earth-2|chorelog|chorelog-2|lever|lever-2|about|next|end)$/;
-      if (albumPages.test(location.hash)) location.replace(`album/${location.hash}`);
+      // The photo album stood at this address first: a link to one of its pages still opens that page. The pages of
+      // Meanwhile had the name of the app before it.
+      const albumPages = /^#(cover|hi|hello|meanwhile|meanwhile-2|chorelog|chorelog-2|lever|lever-2|about|next|end)$/;
+      const page = location.hash.replace('postcard-earth', 'meanwhile');
+      if (albumPages.test(page)) location.replace(`album/${page}`);
 
       // On the first visit the page draws itself (black-print/css/first-visit.css).
       try {

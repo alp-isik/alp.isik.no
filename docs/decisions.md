@@ -15,7 +15,7 @@ What the site does on purpose, and why.
 
 - **Everything is drawn in one color.** The only color is in the apps, in my photo and in the things on my road, so the eye goes there.
 - **The drawings are the signature of the page, so every project shows its own, and none is hidden.** On a wide screen each one opens by itself once, a moment after it came into view: the app is seen whole first, and nobody has to find out that it opens. A drawing that the visitor closed stays closed. With less motion all are open from the start.
-- **An action shows its result first, then how it happened.** A press on "Turn the clock to 22:00" gives the whole night within a second. Only then the layers come apart and the light goes through them. The other way round the page looked broken: boxes came, and the night only at the end. The screen of the app never gets darker, and it keeps its result to the last step. So a drawing that did not open yet waits for the action, not for the scroll.
+- **An action shows its result first, then how it happened.** A press on "Turn to the night side" gives the whole night within a second. Only then the layers come apart and the light goes through them. The other way round the page looked broken: boxes came, and the night only at the end. The screen of the app never gets darker, and it keeps its result to the last step. So a drawing that did not open yet waits for the action, not for the scroll.
 - **The visitor always wins over an action.** A hand on the slider pauses it, a scroll by hand is never pulled back, and out of view it waits. It also waits for its film on a slow line, so the words never run ahead of the picture.
 - **A stand-in font with the widths of Jost** shows until Jost is here (`page.css`). With a plain fallback, everything under the name moved 74 px on a phone.
 - **Only the way to the current step has a line.** It leaves a part on the side of the next layer, and goes behind the layers in between, so it crosses no words.
@@ -30,10 +30,11 @@ What the site does on purpose, and why.
 ### Its details
 
 - **Each project has one detail to play with**, under the words "Try it". It shows how one hard thing works, with the rules and the numbers of the real app, and never something the app does not do. When an app changes that rule, change its file in `site/black-print/js/details/` too.
-- **On the globe the city stays in view and the light moves over it.** In the app it is the other way round: the light stands still. Here the line between day and night must cross the city when the sun crosses the horizon in the picture next to it.
-- **The land is one bit for each dot** (3 KB), from the world map of Postcard Earth, whose coasts are from Natural Earth (public domain): `scripts/globe/make-land.py`.
+- **On the globe the city stays in view and the light moves over it.** In the app the light is always the one of now, and only the globe turns. Here the hour can move, and the line between day and night must cross the city when the sun crosses the horizon in the picture next to it.
+- **The land is one bit for each dot** (3 KB), from the world map of Postcard Earth, an older app of mine, whose coasts are from Natural Earth (public domain): `scripts/globe/make-land.py`.
 - **Only the answer can get lost, not the log on its way there.** A log that never arrives is the easy case: nothing was saved.
 - **A detail out of view draws nothing.**
+- **The films of Meanwhile show only its globe, both at the same moment:** day in America, night in Europe. The pictures of the cameras belong to their owners, so none is in a film. The app runs with its saved answers, so a new film looks the same.
 
 ## The book of the album
 

@@ -233,7 +233,7 @@ test('the keys turn the cube and not the pages of the album', async ({ page }) =
   await page.keyboard.press('Escape');
   await expect(box(page)).toBeHidden();
   await page.keyboard.press('ArrowRight');
-  await expect(page).toHaveURL(/#postcard-earth$/);
+  await expect(page).toHaveURL(/#meanwhile$/);
 });
 
 test('it closes with Escape, the button and a click beside it, and stays as it was', async ({ page }) => {
@@ -324,7 +324,7 @@ test('the cube adds no step to the history: Back with it open goes to the page b
   await page.goto('/album/#hello');
   await page.waitForFunction(() => !('loading' in document.documentElement.dataset));
   await page.keyboard.press('ArrowRight');
-  await expect(page.locator('html')).toHaveAttribute('data-open', 'postcard-earth');
+  await expect(page.locator('html')).toHaveAttribute('data-open', 'meanwhile');
   const steps = await page.evaluate(() => history.length);
   await cubeOnDesk(page).click();
   await expect(box(page)).toHaveClass(/is-up/);

@@ -30,7 +30,7 @@ export const projects = [
     layers: [
       {
         name: 'What you see',
-        text: 'The Earth, with a blue dot for each live camera. After 10 quiet seconds the buttons go away.',
+        text: 'The Earth, with blue dots where the live cameras stand. After 10 quiet seconds the buttons go away.',
         tools: ['JavaScript', 'Vite'],
       },
       {
@@ -49,16 +49,14 @@ export const projects = [
         code: {
           part: 'sun',
           file: 'src/globe/sun.js',
-          from: 37,
-          why: 'Is it dark at a camera right now? This tells how high the sun stands there. The tour asks it before each step, and passes by a camera that sees nothing in the dark.',
-          text: `// How high the sun stands over a place, in degrees, and below 0 under the horizon.
-export function getSunHeight(date, { latitude, longitude }) {
-  const sun = getSunPoint(date);
-  const [north, sunNorth] = [latitude * DEGREES, sun.latitude * DEGREES];
-  const apart = (longitude - sun.longitude) * DEGREES;
-  const height =
-    Math.sin(north) * Math.sin(sunNorth) + Math.cos(north) * Math.cos(sunNorth) * Math.cos(apart);
-  return Math.asin(height) / DEGREES;
+          from: 29,
+          why: 'Where is the sun right now? The days since the year 2000 go in, and out comes the place on Earth that has it straight overhead. The day, the night and the city lights of the globe follow from it.',
+          text: `export function getSunPoint(date) {
+  const days = getDays(date);
+  const meanLongitude = 280.46 + 0.9856474 * days;
+  const anomaly = (357.528 + 0.9856003 * days) * DEGREES;
+  const along = meanLongitude + 1.915 * Math.sin(anomaly) + 0.02 * Math.sin(2 * anomaly);
+  return getPointUnder(date, along, 0);
 }`,
         },
       },
