@@ -37,7 +37,7 @@ What the site does on purpose, and why.
 - **Every page has a small number at its foot, and the number turns the page.** The corners of the paper lie flat.
 - **A click turns the page only on empty paper**, next to the page numbers and the arrow keys. A drag from the outer edge turns it too. A click on a picture, a caption, a label or a text stays on the page: it should not take the visitor away.
 - **On a phone a tap on the page turns it, with no arrow buttons:** the left side goes back, the rest goes on, also on a picture, because there is hardly any empty paper. A swipe does the same. Links and buttons do their own work. The first page says it once, in handwriting. There is no bar and no page number at the foot: the page gets the room.
-- **Back closes the open puzzle cube** and stays on the page: on a phone that is what people press to get out of something. Closing it in another way leaves no step in the history.
+- **The browser's Back button only does its own job:** it goes to the page before, also with the puzzle cube or the code box open. A page never changes what the buttons of the browser do. The cube and the box have a Close button and Escape.
 - **The picture comes first, then the buttons**, on every page of an app.
 - **The tabs stand at the side of the book**, and a far tab flips through all the pages on the way.
 

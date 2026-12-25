@@ -1011,7 +1011,6 @@ addEventListener(
 // Without data-loading this script came too late: Hello shows already (index.html).
 const opensItself = 'loading' in root.dataset && !location.hash && !calm.matches && !wasOpened();
 show(placeOf(location.hash));
-if (history.state?.cube) history.back(); // a reload with the cube open
 history.replaceState({ place: here, one: onePage.matches }, '');
 const opening = opensItself && prepareOpening();
 setTheme(root.dataset.theme);

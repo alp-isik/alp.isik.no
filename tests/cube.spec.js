@@ -320,56 +320,21 @@ test('a second Escape shuts it at once, and it stays open the next time', async 
   await shows(page, atFirst());
 });
 
-test('Back closes it and stays on the page, and Forward opens it again', async ({ page }) => {
-  await openCube(page, '/#postcard-earth');
-  await page.keyboard.press('r');
-  await page.goBack();
-  await expect(box(page)).toBeHidden();
-  await expect(page).toHaveURL(/#postcard-earth$/);
-  await expect(page.locator('html')).toHaveAttribute('data-open', 'postcard-earth');
-  await expect(cubeOnDesk(page)).toBeFocused();
-  await page.goForward();
-  await expect(box(page)).toHaveClass(/is-up/);
-  await shows(page, play(atFirst(), 'R'));
-  await page.goBack();
-  await expect(box(page)).toBeHidden();
-  await expect(page).toHaveURL(/#postcard-earth$/);
-});
-
-test('after Escape, also when it opens and closes fast, one Back goes to the page before', async ({ page }) => {
+test('the cube adds no step to the history: Back with it open goes to the page before', async ({ page }) => {
   await page.goto('/album/#hello');
   await page.waitForFunction(() => !('loading' in document.documentElement.dataset));
   await page.keyboard.press('ArrowRight');
   await expect(page.locator('html')).toHaveAttribute('data-open', 'postcard-earth');
+  const steps = await page.evaluate(() => history.length);
   await cubeOnDesk(page).click();
   await expect(box(page)).toHaveClass(/is-up/);
-  const steps = await page.evaluate(() => history.length);
-  for (let i = 0; i < 3; i++) {
-    await page.keyboard.press('Escape');
-    await page.keyboard.press('Escape');
-    await expect(box(page)).toBeHidden();
-    await openAgain(page);
-  }
-  expect(await page.evaluate(() => history.length)).toBe(steps);
   await page.keyboard.press('Escape');
   await expect(box(page)).toBeHidden();
+  await openAgain(page);
+  expect(await page.evaluate(() => history.length)).toBe(steps);
   await page.goBack();
+  await expect(box(page)).toBeHidden();
   await expect(page).toHaveURL(/#hello$/);
-  await expect(page.locator('html')).toHaveAttribute('data-open', 'hello');
-  await expect(box(page)).toBeHidden();
-});
-
-test('after a reload with the cube open, one Back goes to the page before', async ({ page }) => {
-  await page.goto('/album/#hello');
-  await page.waitForFunction(() => !('loading' in document.documentElement.dataset));
-  await page.keyboard.press('ArrowRight');
-  await expect(page.locator('html')).toHaveAttribute('data-open', 'postcard-earth');
-  await cubeOnDesk(page).click();
-  await expect(box(page)).toHaveClass(/is-up/);
-  await page.reload();
-  await page.waitForFunction(() => !('loading' in document.documentElement.dataset));
-  await expect(box(page)).toBeHidden();
-  await page.goBack();
   await expect(page.locator('html')).toHaveAttribute('data-open', 'hello');
 });
 
@@ -522,7 +487,6 @@ test('with reduced motion it opens, turns and closes at once', async ({ page }) 
   await page.getByRole('button', { name: 'Mix' }).click();
   await page.keyboard.press('Escape');
   expect(await box(page).isVisible()).toBe(false);
-  await page.waitForFunction(() => !history.state.cube);
   await expect(cubeOnDesk(page)).toBeFocused();
 });
 

@@ -1,5 +1,4 @@
 // The real code behind one part: a few lines from the project, why they are there, and the way to them on GitHub.
-// The open box is a step in the history of the browser, so Back closes it and stays on the page.
 import { make } from './make.js';
 
 const dialog = document.querySelector('#code');
@@ -29,10 +28,6 @@ export function openCode(project, code) {
     ),
   );
   dialog.showModal();
-  if (!history.state?.code) history.pushState({ code: true }, '');
 }
 
 dialog.addEventListener('click', ({ target }) => target === dialog && dialog.close());
-dialog.addEventListener('close', () => history.state?.code && history.back());
-addEventListener('popstate', () => !history.state?.code && dialog.close());
-if (history.state?.code) history.back(); // a reload, or a way back from GitHub, while the box was open
