@@ -98,7 +98,7 @@ export function makeGlobe() {
   const clock = make('p', { class: 'clock' });
   const heightText = make('p', { class: 'height' });
   const now = make('button', { class: 'quiet', type: 'button' }, 'Back to now');
-  const graph = make('svg', { class: 'lines sun-way', 'aria-hidden': 'true' });
+  const graph = make('svg', { class: 'lines', 'aria-hidden': 'true' });
   const rise = make('span', { class: 'rise' });
   const set = make('span', { class: 'set' });
   const heightWords = HEIGHTS.map((height) =>
@@ -327,7 +327,7 @@ export function makeGlobe() {
         [width, horizon],
       ]),
       line('assembly', way.map(toPoint)),
-      line('sun-up', hasSunrise ? day : [[0, 0]]),
+      line('strong', hasSunrise ? day : [[0, 0]]),
       line('leader', [
         [x, height],
         [x, y],

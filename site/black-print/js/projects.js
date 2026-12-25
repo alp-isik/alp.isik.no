@@ -274,6 +274,11 @@ export function getDistanceAt(route, seconds) {
         parts: ['dilemmas', 'options', 'votes', 'suggestions', 'reports'],
       },
     ],
+    detail: {
+      kind: 'drive',
+      title: 'A drive, planned to the end',
+      text: 'Pull the lever, or drag the time. Both wheels stay on the rail, so the tram turns as the line between them.',
+    },
     hardPart: {
       problem: 'In my tests, votes at the same moment locked each other and froze the server.',
       answer:

@@ -5,7 +5,7 @@
 
 .detail-head {
   display: grid;
-  grid-template-columns: minmax(0, calc(var(--second) - var(--between))) minmax(0, 1fr);
+  grid-template-columns: calc(var(--second) - var(--edge) * var(--unit) - var(--between)) minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--between);
   padding: 14px calc(var(--edge) * var(--unit)) 14px calc(var(--edge) * var(--unit) - 1px);
@@ -21,9 +21,15 @@
   font-size: 1.25rem;
   font-weight: 500;
   line-height: 1.3;
+  text-wrap: balance;
 }
 
-.detail-head p {
+.detail-head .measured {
+  width: calc((48 - var(--span) - 2 * var(--edge)) * var(--unit)); /* the last column */
+  line-height: 1.4;
+}
+
+.detail-head p:not(.measured) {
   max-width: 72ch;
   text-wrap: balance;
   font-size: 1.125rem;
@@ -54,6 +60,37 @@
 
 .lines .ring {
   fill: var(--paper);
+}
+
+.graph {
+  position: relative;
+}
+
+.graph .lines {
+  position: absolute;
+  height: 100%;
+}
+
+.lines .strong {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+
+.lines .faint {
+  stroke-opacity: 0.16;
+}
+
+.graph span {
+  position: absolute;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The line of the ruler is the lower edge of the graph over it */
+.graph + .detail-ruler {
+  margin-top: -22px;
 }
 
 .detail-ruler .scale {
@@ -88,8 +125,11 @@
     padding: 16px 0;
     border-width: 1px 0 0;
   }
-  .detail-head p {
+  .detail-head p:not(.measured) {
     font-size: 1.0625rem;
+  }
+  .detail-head .measured {
+    width: auto;
   }
   .detail-paper {
     padding: 16px;

@@ -1,7 +1,7 @@
 // The projects, one wide section for each: what it is, the drawing of its layers, one action that runs through them, a
 // detail to play with, and the hard part.
 import { makeAction } from './action.js';
-import { makeDetail } from './details/frame.js';
+import { makeDetail, makeMeasured } from './details/frame.js';
 import { makeDrawing, PHONE } from './drawing.js';
 import { make, prefersCalm } from './make.js';
 
@@ -25,8 +25,9 @@ function makeHardPart({ hardPart, measured }) {
   return make(
     'div',
     { class: 'hard-part' },
-    ...(hardPart ? [make('h4', {}, 'The hard part'), make('p', {}, `${hardPart.problem} ${hardPart.answer}`)] : []),
-    ...(measured ? [make('p', { class: 'measured' }, make('span', {}, 'Measured'), measured)] : []),
+    make('h4', {}, 'The hard part'),
+    make('p', {}, `${hardPart.problem} ${hardPart.answer}`),
+    ...(measured ? [makeMeasured(measured)] : []),
   );
 }
 
@@ -61,7 +62,7 @@ function makeSection(project, index, onStart) {
     ...(action ? [action.element] : []),
     drawing.element,
     ...(project.detail ? [makeDetail(project, String.fromCharCode(65 + index))] : []),
-    ...(project.hardPart || project.measured ? [makeHardPart(project)] : []),
+    ...(project.hardPart ? [makeHardPart(project)] : []),
   );
   return { element, drawing };
 }

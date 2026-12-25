@@ -95,36 +95,13 @@
   font-variant-numeric: tabular-nums;
 }
 
-.graph {
-  position: relative;
+.globe .graph {
   grid-column: 1 / -1;
   min-height: 150px;
   margin-top: 8px;
 }
 
-.graph .sun-way {
-  position: absolute;
-  height: 100%;
-}
-
-.lines .sun-up {
-  stroke: var(--ink);
-  stroke-width: 2.5;
-}
-
-.lines .faint {
-  stroke-opacity: 0.16;
-}
-
 /* When the sun crosses the horizon: outside of the day, over the line, where the way of the sun never is */
-.graph span {
-  position: absolute;
-  color: var(--muted);
-  font-size: 0.9375rem;
-  line-height: 1.4;
-  font-variant-numeric: tabular-nums;
-}
-
 .graph .rise,
 .graph .set {
   bottom: 50%;
@@ -149,7 +126,6 @@
 
 .sun-side .detail-ruler {
   grid-column: 1 / -1;
-  margin-top: -18px; /* the line of the ruler is the lower edge of the graph */
 }
 
 @media (max-width: 999px) {

@@ -8,7 +8,7 @@
 .detail-paper.double-log {
   display: grid;
   grid-template-columns:
-    calc(9.5 * var(--unit)) calc(7.6 * var(--unit)) calc(9.5 * var(--unit)) calc(3 * var(--unit))
+    calc(9.5 * var(--unit)) calc(7.6 * var(--unit)) calc(9.5 * var(--unit)) calc(5.5 * var(--unit))
     minmax(0, 1fr);
   padding: calc(1.5 * var(--unit)) calc(var(--edge) * var(--unit)) calc(0.8 * var(--unit));
 }
@@ -261,6 +261,12 @@
   font-size: 1.125rem;
 }
 
+@media (max-width: 1199px) {
+  .double-log table {
+    font-size: 0.8125rem;
+  }
+}
+
 @media (max-width: 999px) {
   .detail-paper.double-log {
     grid-template-columns: minmax(0, 1fr);
@@ -344,9 +350,6 @@
     justify-self: center;
     width: 1px;
     height: 32px;
-  }
-  .double-log table {
-    font-size: 0.8125rem;
   }
   /* Next to the button: the end of the drawing is out of sight then */
   .story {

@@ -115,3 +115,62 @@ test.describe('the double log', () => {
     expect(first).not.toBe(second);
   });
 });
+
+test.describe('the drive of the tram', () => {
+  const read = async (detail) => (await detail.locator('.readings dd').allTextContents()).join(', ');
+
+  test('the lever sends the tram down the side track, and it stops at the end', async ({ page }) => {
+    const { detail, problems } = await openDetail(page, 'pull-the-lever');
+    expect(await read(detail)).toBe('0.00 s, 0 px/s, 0°');
+    await detail.getByRole('button', { name: 'Pull the lever' }).click();
+    await expect(detail.getByRole('button', { name: 'Put it back' })).toBeVisible();
+    // It waits 0.4 seconds for the lever, and needs half a second to speed up and to brake.
+    await expect(detail.locator('.readings')).toContainText('900 px/s');
+    await expect.poll(() => read(detail)).toMatch(/^2\.6\d s, 0 px\/s, 0°$/);
+    expect(problems).toEqual([]);
+  });
+
+  test('the ruler goes to any moment of the drive', async ({ page }) => {
+    const { detail } = await openDetail(page, 'pull-the-lever');
+    const slider = detail.getByRole('slider', { name: 'The time of the drive' });
+    // 1800 px/s faster in a second: 450 after a quarter of one.
+    await slider.evaluate((element) => {
+      element.value = 0.25;
+      element.dispatchEvent(new Event('input'));
+    });
+    await expect(slider).toHaveAttribute('aria-valuetext', '0.25 s, 450 px/s, 0°');
+    await drag(page, slider, 1.5);
+    await expect(slider).toHaveAttribute('aria-valuetext', /^1\.\d\d s, 900 px\/s, 0°$/);
+    await slider.focus();
+    await page.keyboard.press('End');
+    await expect(slider).toHaveAttribute('aria-valuetext', '3.00 s, 0 px/s, 0°');
+  });
+
+  test('with less motion the tram is at the end at once', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const { detail } = await openDetail(page, 'pull-the-lever');
+    await detail.getByRole('button', { name: 'Pull the lever' }).click();
+    expect(await read(detail)).toMatch(/^2\.6\d s, 0 px\/s, 0°$/);
+  });
+});
+
+for (const width of [320, 390, 700, 1000]) {
+  test(`no detail is wider than a screen of ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/');
+    await expect(page.locator('.detail')).toHaveCount(3);
+    const wide = await page.locator('.detail').evaluateAll((details) =>
+      details.flatMap((detail) => {
+        const { left, right } = detail.getBoundingClientRect();
+        return (
+          [...detail.querySelectorAll('button, p, h4, h5, li, td, th, dd, .scale-words span, .graph span')]
+            // What does not show has no box.
+            .filter((one) => [...one.getClientRects()].some((box) => box.left < left - 1 || box.right > right + 1))
+            .map((one) => one.textContent)
+        );
+      }),
+    );
+    expect(wide).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}

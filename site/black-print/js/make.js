@@ -1,6 +1,6 @@
 // Makes one element: make("p", { class: "line" }, "text", anotherElement). Texts are only ever set as text.
 const SVG = 'http://www.w3.org/2000/svg';
-const SVG_TAGS = new Set(['svg', 'path', 'circle']);
+const SVG_TAGS = new Set(['svg', 'g', 'path', 'circle']);
 
 export function make(tag, attributes = {}, ...children) {
   const element = SVG_TAGS.has(tag) ? document.createElementNS(SVG, tag) : document.createElement(tag);
