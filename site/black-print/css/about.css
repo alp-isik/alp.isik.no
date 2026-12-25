@@ -37,3 +37,20 @@
     align-items: baseline;
   }
 }
+
+/* A low window, such as a small laptop: less air, so the first picture still shows */
+@media (min-width: 1100px) and (max-height: 759px) {
+  .parts,
+  .parts + .projects {
+    margin-top: 10px;
+  }
+  .parts + .projects {
+    padding-top: 0;
+  }
+  .tool-groups {
+    margin-top: 0;
+  }
+  .tool-groups dt {
+    font-size: 1.125rem;
+  }
+}

@@ -57,11 +57,15 @@ for (const [name, viewport] of SIZES) {
 }
 
 for (const [name, viewport] of SIZES.slice(0, 2)) {
-  test(`on a ${name} the painting is whole in the first view, and each drawing opens by itself`, async ({ page }) => {
+  test(`on a ${name} the tools, the first project and the top of its painting are in the first view, and each drawing opens by itself`, async ({
+    page,
+  }) => {
     await page.setViewportSize(viewport);
     await page.goto('/');
     const first = getProject(page, 'postcard-earth');
-    expect(await readShare(first.locator('.pane.screen'))).toBeGreaterThan(0.6);
+    await expect(page.locator('.tool-groups')).toBeInViewport({ ratio: 1 });
+    await expect(first.getByRole('link', { name: 'Open it live' })).toBeInViewport({ ratio: 1 });
+    expect(await readShare(first.locator('.pane.screen'))).toBeGreaterThan(0.25);
     expect(Number(await getAmount(first))).toBe(0);
     for (const id of IDS) {
       const project = getProject(page, id);
