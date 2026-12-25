@@ -265,16 +265,10 @@
     position: absolute;
     inset: 0;
     grid-row: 1 / 2;
-    background-image:
-      linear-gradient(var(--grid-strong) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grid-strong) 1px, transparent 1px),
-      linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-    background-size:
-      calc(var(--unit) * 4) calc(var(--unit) * 4),
-      calc(var(--unit) * 4) calc(var(--unit) * 4),
-      var(--unit) var(--unit),
-      var(--unit) var(--unit);
-    box-shadow: inset 0 0 0 1px var(--grid-strong);
+    /* A dot on each corner of the squares: a tile has its dot in the middle, so it starts half a square earlier */
+    background: radial-gradient(circle, var(--dot) 1px, transparent 1.5px) calc(var(--unit) / -2)
+      calc(var(--unit) / -2) / var(--unit) var(--unit);
+    box-shadow: inset 0 0 0 1px var(--frame);
   }
   .layers-across li {
     z-index: calc(var(--gaps) - var(--index) + 1);
@@ -372,7 +366,7 @@
     border-color: var(--line-soft);
   }
   .part {
-    border-color: var(--grid-strong);
+    border-color: var(--frame);
     background: #0e1114;
     color: var(--muted);
   }

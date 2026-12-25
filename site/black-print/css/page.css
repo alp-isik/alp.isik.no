@@ -26,8 +26,8 @@
   --muted: #a3afb7;
   --line: #cfdae1;
   --line-soft: rgb(207 218 225 / 30%);
-  --grid: rgb(190 212 225 / 9%);
-  --grid-strong: rgb(190 212 225 / 17%);
+  --dot: rgb(190 212 225 / 30%);
+  --frame: rgb(190 212 225 / 17%);
   --margin: clamp(16px, 2.2vw, 40px);
   --calm: cubic-bezier(0.2, 0, 0, 1);
 }
