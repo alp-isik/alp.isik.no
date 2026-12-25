@@ -99,7 +99,7 @@
 /* The film of the app at the left, while its drawing is closed */
 .project-head.has-film {
   grid-template:
-    'film name links' 1fr
+    'film name links' auto
     'film about about' auto
     'film line line' 1fr / auto minmax(0, 1fr) auto;
   gap: 8px 40px;
@@ -108,7 +108,6 @@
 
 .has-film h3 {
   grid-area: name;
-  align-self: end;
 }
 
 .has-film .about {
@@ -117,11 +116,11 @@
 
 .has-film .links {
   grid-area: links;
-  align-self: end;
 }
 
 .project-head .punchline {
   grid-area: line;
+  align-self: start;
   max-width: 40ch;
   margin-top: 12px;
   color: var(--ink);
@@ -247,7 +246,7 @@
   .hard-part {
     grid-template-columns: minmax(0, 1fr);
     gap: 4px;
-    margin-top: 0;
+    margin-top: 24px;
     padding: 0;
     border-top: 0;
   }
