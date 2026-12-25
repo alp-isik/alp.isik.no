@@ -230,7 +230,7 @@ async function findSentLog(currentUser, taskId, requestId) {
     layers: [
       {
         name: 'What you see',
-        text: 'A painted toy world, with trams, people and your ex’s car.',
+        text: 'A painted toy world, with trams, people and your ex’s car. I designed the pictures, and AI painted them.',
         tools: ['React', 'Tailwind CSS'],
       },
       {
