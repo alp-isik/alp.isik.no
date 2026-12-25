@@ -192,6 +192,11 @@ const deskPictures = [...document.querySelectorAll('.desk img[data-day]')];
 // Only the things that this layout shows: a phone has no desk.
 const loadDesk = () => Promise.all(deskPictures.filter((img) => img.getClientRects().length).map(setPicture));
 addEventListener('resize', loadDesk);
+// What failed without a network loads again.
+addEventListener('online', () => {
+  loadDesk();
+  loadPictures();
+});
 const readChoice = () => {
   try {
     return localStorage.getItem('album-theme');
@@ -228,6 +233,7 @@ async function changeTheme(theme) {
       new Promise((r) => setTimeout(r, 200)),
     ]);
   });
+  light.ready.catch(() => {}); // the next press may end it early
 }
 
 // While the light changes, the browser gives each click to the root: end the change, and give the click to what lies there.
@@ -671,31 +677,35 @@ function visit(place) {
   return goTo(place);
 }
 
+const hasFocus = () => document.activeElement !== document.body;
+
 addEventListener('popstate', (e) => {
   const saved = e.state?.one === onePage.matches ? e.state.place : undefined;
-  goTo(saved ?? placeOf(location.hash));
+  const hadFocus = hasFocus();
+  goTo(saved ?? placeOf(location.hash)).then(() => hadFocus && keepFocus());
 });
 
-// The link may be on a page that is closed now: the keyboard goes on from the new page.
-function keepFocus(click) {
+// The focus may be on a page that is closed now: the keyboard goes on from the new page.
+function keepFocus() {
   const { activeElement } = document;
   const isLost = activeElement === document.body || !activeElement.checkVisibility({ visibilityProperty: true });
-  if (click.detail === 0 && isLost) spreads[spreadOf(here)].focus({ preventScroll: true });
+  if (isLost) spreads[spreadOf(here)].focus({ preventScroll: true });
 }
 
 // Everything that lies on the paper. On a desktop a click on it does not turn the page.
 const ON_PAPER = 'a, button, img, figure, address, h1, h2, h3, h4, p, .tags li, .kit li, .date, .card-note';
 
 document.addEventListener('click', (e) => {
+  const isKeyboard = e.detail === 0;
   const link = e.target.closest('a[href^="#"]');
   if (link && !e.ctrlKey && !e.metaKey) {
     e.preventDefault();
     const target = placeOf(link.hash);
-    visit(target).then(() => keepFocus(e));
+    visit(target).then(() => isKeyboard && keepFocus());
     return;
   }
   const turn = e.target.closest('[data-turn]');
-  if (turn) return void visit(aim + Number(turn.dataset.turn)).then(() => keepFocus(e));
+  if (turn) return void visit(aim + Number(turn.dataset.turn)).then(() => isKeyboard && keepFocus());
   if (!e.target.closest('.stage') || String(getSelection())) return;
   // On a phone a tap turns the page, also on a picture: there is hardly any empty paper. Most of the page goes on, its left side goes back.
   if (onePage.matches) {
@@ -732,7 +742,8 @@ addEventListener('keydown', (e) => {
   e.preventDefault();
   const way = { PageDown: 1, PageUp: -1 }[e.key];
   if (way && scrollPage(way)) return;
-  visit(to);
+  const hadFocus = hasFocus();
+  visit(to).then(() => hadFocus && keepFocus());
 });
 
 /* ---- Turning by hand: the page follows the finger, or the mouse at the outer edge ---- */

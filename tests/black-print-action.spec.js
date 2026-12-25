@@ -103,7 +103,7 @@ test('on a phone a drawing waits for a tap on "Layers"', async ({ page }) => {
     // Longer than a drawing waits before it opens, also on the first visit
     await page.waitForTimeout(2500);
     await expect(project.getByRole('heading', { name: 'The data' })).toBeHidden();
-    await project.getByRole('button', { name: 'Layers of' }).click();
+    await project.getByRole('button', { name: 'See its layers' }).click();
     await expect(project.getByRole('heading', { name: 'The data' })).toBeVisible();
   }
 });
@@ -194,7 +194,7 @@ test('no line of code is cut off on a laptop or on a phone', async ({ page }) =>
     await page.goto('/');
     for (const id of IDS) {
       const project = getProject(page, id);
-      await project.getByRole('button', { name: /^(Exploded|Layers of)/ }).click();
+      await project.getByRole('button', { name: /^(Exploded|See its layers)/ }).click();
       for (const part of await project.locator('.has-code').all()) {
         await part.click();
         const code = page.locator('#code pre');
@@ -203,4 +203,110 @@ test('no line of code is cut off on a laptop or on a phone', async ({ page }) =>
       }
     }
   }
+});
+
+const openAt = async (page, id, media = {}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia(media);
+  await page.goto('/');
+  return getProject(page, id);
+};
+const pressAction = (project, name) => project.locator('.action').getByRole('button', { name }).click();
+
+for (const [id, action, result] of [
+  ['chorelog', 'Log a chore', 3],
+  ['pull-the-lever', 'Vote once', 4],
+]) {
+  test(`${id}: with less motion the picture of the result shows too`, async ({ page }) => {
+    const project = await openAt(page, id, { reducedMotion: 'reduce' });
+    await pressAction(project, action);
+    const read = () =>
+      project.locator('.pane video').evaluate(({ readyState, currentTime }) => [readyState, currentTime]);
+    await expect.poll(async () => (await read())[0]).toBeGreaterThanOrEqual(2);
+    expect((await read())[1]).toBeCloseTo(result, 1);
+  });
+}
+
+test('on a slow line an action waits for its film before it goes on', async ({ page }) => {
+  let sendFilm;
+  const isSent = new Promise((resolve) => (sendFilm = resolve));
+  await page.route('**/*.mp4', async (route) => {
+    await isSent;
+    await route.continue();
+  });
+  const project = await openAt(page, 'chorelog');
+  await pressAction(project, 'Log a chore');
+  await expect(project.locator('.count')).toHaveText(/^1 of/);
+  // Longer than the first step stays
+  await page.waitForTimeout(4500);
+  await expect(project.locator('.count')).toHaveText(/^1 of/);
+  sendFilm();
+  await expect(project.locator('.count')).toHaveText(/^2 of/, { timeout: 10_000 });
+});
+
+for (const [when, isThere] of [
+  ['between two steps', (project) => expect(project.locator('.part.is-on')).toBeVisible({ timeout: 10_000 })],
+  ['while the light moves', (project) => expect(project.locator('.part.is-on')).toBeHidden({ timeout: 10_000 })],
+]) {
+  test(`an action waits when the visitor scrolls away ${when}, and does not pull the page back`, async ({ page }) => {
+    const project = await openAt(page, 'chorelog');
+    await pressAction(project, 'Log a chore');
+    await expect(project.locator('.count')).toHaveText(/^2 of/, { timeout: 10_000 });
+    await expect(project.locator('.part.is-on')).toBeVisible();
+    await isThere(project);
+    await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+    await expect(project.locator('.action').getByRole('button', { name: 'Go on' })).toBeAttached();
+    const place = await page.evaluate(() => scrollY);
+    // Longer than a step stays
+    await page.waitForTimeout(3500);
+    expect(await page.evaluate(() => scrollY)).toBe(place);
+  });
+}
+
+test('a hand on the slider stops the action, and the layers stay where they are', async ({ page }) => {
+  const project = await openAt(page, 'chorelog');
+  await pressAction(project, 'Log a chore');
+  await expect(project.locator('.count')).toHaveText(/^2 of/, { timeout: 10_000 });
+  await expect(getDrawing(project)).not.toHaveAttribute('data-moving');
+  const box = await getDrawing(project).getByRole('slider').boundingBox();
+  await page.mouse.move(box.x + box.width - 8, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 5 });
+  await page.waitForTimeout(3500);
+  expect(Number(await getAmount(project))).toBeCloseTo(0.5, 1);
+  await page.mouse.up();
+  await expect(project.locator('.action').getByRole('button', { name: 'Go on' })).toBeVisible();
+});
+
+test('"Step back" right after "Once more" still shows the night', async ({ page }) => {
+  const project = await openAt(page, 'postcard-earth');
+  await pressClock(project);
+  for (const next of ['2 of 5', '3 of 5', '4 of 5', '5 of 5']) {
+    await project.getByRole('button', { name: 'Next step' }).click();
+    await expect(project.locator('.count')).toHaveText(next);
+  }
+  await project.getByRole('button', { name: 'Once more' }).click();
+  await project.getByRole('button', { name: 'Step back' }).click();
+  await expect(project.locator('.count')).toHaveText('4 of 5');
+  await expect(project.locator('.later')).toHaveCSS('opacity', '1');
+});
+
+test('a selection of code that ends outside the box leaves it open, and a click outside closes it', async ({
+  page,
+}) => {
+  const project = await openAt(page, 'chorelog');
+  await project.getByRole('button', { name: 'Exploded' }).click();
+  await project.locator('.has-code').first().click();
+  const box = page.locator('#code');
+  const code = await box.locator('pre').boundingBox();
+  const { x } = await box.boundingBox();
+  await page.mouse.move(code.x + 200, code.y + 40);
+  await page.mouse.down();
+  await page.mouse.move(x - 60, code.y + 40, { steps: 5 });
+  await page.mouse.up();
+  await expect(box).toBeVisible();
+  await page.mouse.click(x + 6, code.y + 40);
+  await expect(box).toBeVisible();
+  await page.mouse.click(x - 60, code.y + 40);
+  await expect(box).toBeHidden();
 });

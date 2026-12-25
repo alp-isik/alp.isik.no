@@ -2,7 +2,8 @@
 const road = document.querySelector('.road');
 road.setAttribute('data-waiting', '');
 const starter = new IntersectionObserver(
-  ([{ isIntersecting }]) => {
+  (entries) => {
+    const { isIntersecting } = entries.at(-1); // the newest one
     if (!isIntersecting) return;
     starter.disconnect();
     road.removeAttribute('data-waiting');

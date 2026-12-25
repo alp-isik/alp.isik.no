@@ -18,6 +18,15 @@
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
     U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
+/* Shows until Jost is here, with the widths and the height of Jost, so nothing moves when it comes */
+@font-face {
+  font-family: 'Jost stand-in';
+  src: local('Arial'), local('Roboto'), local('Liberation Sans');
+  size-adjust: 95.5%;
+  ascent-override: 112%;
+  descent-override: 40%;
+  line-gap-override: 0%;
+}
 
 :root {
   color-scheme: dark;
@@ -28,6 +37,7 @@
   --faint: #78838a; /* the dashes of the road */
   --line: #cfdae1;
   --line-soft: rgb(207 218 225 / 30%);
+  --line-button: rgb(207 218 225 / 48%); /* 3:1 on the paper */
   --dot: rgb(190 212 225 / 30%);
   --frame: rgb(190 212 225 / 17%);
   --margin: clamp(16px, 2.2vw, 40px);
@@ -49,7 +59,7 @@ body {
   color: var(--ink);
   font:
     400 1.0625rem/1.5 Jost,
-    'Century Gothic',
+    'Jost stand-in',
     sans-serif;
   overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
@@ -114,7 +124,7 @@ a {
   justify-content: center;
   min-height: 44px;
   padding: 0 18px;
-  border: 1px solid var(--line-soft);
+  border: 1px solid var(--line-button);
   background: var(--paper);
   color: var(--ink);
   font: inherit;
@@ -227,4 +237,24 @@ footer {
 
 footer .button {
   font-size: 1.0625rem;
+}
+
+/* High contrast in Windows takes every background away. What is picked or lit, and the lines that are backgrounds, keep
+   theirs, in the colors of the visitor. */
+@media (forced-colors: active) {
+  :root {
+    --paper: Canvas;
+    --ink: CanvasText;
+    --muted: CanvasText;
+    --line: CanvasText;
+  }
+  .is-on,
+  .happens b,
+  .looks [aria-current]::before,
+  .cities [aria-pressed='true']::before,
+  .track,
+  .track::after,
+  .link {
+    forced-color-adjust: none;
+  }
 }

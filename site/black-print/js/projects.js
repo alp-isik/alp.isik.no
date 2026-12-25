@@ -82,7 +82,7 @@ export const projects = [
     },
     proof: {
       label: 'Measured',
-      text: 'the light of one picture takes about 1 ms. A smooth film has 16 ms for each picture, so that is fast.',
+      text: 'on my desktop PC, the light of one picture takes less than 1 ms. A smooth film has 16 ms for each, so that is fast.',
     },
     action: {
       name: 'Turn the clock to 22:00',
@@ -93,7 +93,11 @@ export const projects = [
           text: 'It was 08:36 in London, and now it is 22:00. Here is how the painting became night.',
           later: { film: 'films/postcard-earth/big-ben-night.mp4', picture: 'img/postcard-earth/big-ben-night.webp' },
         },
-        { layer: 4, part: 'climate', text: 'The climate of London says which season it is: autumn.' },
+        {
+          layer: 4,
+          part: 'climate',
+          text: 'The climate of London says which months are autumn, so these trees are yellow.',
+        },
         {
           layer: 3,
           part: 'sun',
@@ -146,7 +150,7 @@ export const projects = [
           part: 'services',
           file: 'backend/services/completion.js',
           from: 154,
-          why: 'On a bad connection the app sends the same chore twice. This finds the first one, so it counts once. Do two tries come at the same moment? Then the database itself refuses the second one: that is the code of “completions”.',
+          why: 'On a bad connection the same chore can arrive twice. This finds the first one, so it counts once. Do two tries come at the same moment? Then the database itself refuses the second one: that is the code of “completions”.',
           text: `// The log this person sent before with the same requestId: its answer got
 // lost, and the app tries again. null when there is none.
 async function findSentLog(currentUser, taskId, requestId) {
@@ -182,7 +186,7 @@ async function findSentLog(currentUser, taskId, requestId) {
     detail: {
       kind: 'double-log',
       title: 'A chore is never logged twice',
-      text: 'Lose the signal, then log a chore. It is saved, but the phone never hears it. So the phone tries again with the same id, and the chore counts once.',
+      text: 'Lose the signal, then log a chore. It is saved, but the phone never hears it. Press “Try again”: the phone sends the same id, and the chore counts once.',
     },
     proof: { label: 'Tested', text: 'with more than 200 tests of the server, on a real database' },
     action: {
@@ -302,7 +306,7 @@ export function getDistanceAt(route, seconds) {
     hardPart: {
       problem: 'In my tests, votes at the same moment locked each other and froze the server.',
       answer:
-        'Now each vote is one simple write, and a unique key in the database stops a second one. No vote waits for another, and none counts twice.',
+        'Now each vote is one simple write, and a unique key in the database stops a second one. Votes no longer lock each other.',
     },
     proof: { label: 'Tested', text: 'with 100 players who vote at once: no vote is lost' },
     action: {

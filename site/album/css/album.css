@@ -2715,6 +2715,14 @@ button.thing:active > img:first-child {
     translate: var(--shut) 0;
   }
 }
+@media (max-width: 339px) {
+  .tags {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tags :is(li, b) {
+    font-size: 1rem;
+  }
+}
 @media (forced-colors: active) {
   .page.left,
   .page.right {

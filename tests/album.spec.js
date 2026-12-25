@@ -647,6 +647,18 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
   });
 }
 
+test('a key or Back that turns the page takes the keyboard focus along', async ({ page }) => {
+  await page.setViewportSize(WIDE);
+  await start(page, '/album/#chorelog');
+  await page.locator('#chorelog a').first().focus();
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => openPage(page)).toBe('chorelog-2');
+  await expect(page.locator('#chorelog-2')).toBeFocused();
+  await page.goBack();
+  await expect.poll(() => openPage(page)).toBe('chorelog');
+  await expect(page.locator('#chorelog')).toBeFocused();
+});
+
 test('phone: Page Down reads a long page to its end before it turns', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await page.emulateMedia({ reducedMotion: 'reduce' });

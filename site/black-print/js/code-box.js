@@ -30,4 +30,13 @@ export function openCode(project, code) {
   dialog.showModal();
 }
 
-dialog.addEventListener('click', ({ target }) => target === dialog && dialog.close());
+// A click outside the box closes it. The press must start there too: a selection of code may end outside.
+let startedOutside = false;
+function isOutside({ clientX, clientY }) {
+  const { left, right, top, bottom } = dialog.getBoundingClientRect();
+  return clientX < left || clientX > right || clientY < top || clientY > bottom;
+}
+dialog.addEventListener('pointerdown', (event) => (startedOutside = isOutside(event)));
+dialog.addEventListener('click', (event) => {
+  if (event.target === dialog && startedOutside && isOutside(event)) dialog.close();
+});

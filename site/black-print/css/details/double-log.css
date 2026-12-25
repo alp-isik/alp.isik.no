@@ -95,10 +95,11 @@
 .wire-name {
   position: absolute;
   bottom: 18px;
-  left: 0;
-  width: 100%;
+  left: 50%;
+  width: max-content;
+  background: var(--paper); /* no dot of the paper behind a letter */
   color: var(--muted);
-  text-align: center;
+  transform: translateX(-50%);
 }
 
 .track {
@@ -173,7 +174,6 @@
   left: 50%;
   width: 142px;
   padding: 0;
-  border-color: var(--line);
   transform: translateX(-50%);
 }
 
@@ -236,6 +236,10 @@
 .double-log tr.is-on {
   background: var(--ink);
   color: var(--paper);
+}
+
+.count-rows span {
+  white-space: nowrap;
 }
 
 .count-rows {
@@ -308,7 +312,7 @@
     top: 8px;
     bottom: auto;
     left: 10px;
-    width: max-content;
+    transform: none;
   }
   .track::after,
   .answer .track::after {
@@ -358,5 +362,12 @@
     min-height: 5.25rem;
     margin-top: 0;
     font-size: 1.0625rem;
+  }
+}
+
+@media (max-width: 359px) {
+  .double-log :is(th, td) {
+    padding-right: 4px;
+    font-size: 0.75rem;
   }
 }

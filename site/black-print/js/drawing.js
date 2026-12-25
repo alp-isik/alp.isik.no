@@ -90,7 +90,7 @@ function makeToggle({ id, name }) {
     {
       class: 'button toggle',
       type: 'button',
-      'aria-label': `Layers of ${name}`,
+      'aria-label': `See its layers: ${name}`,
       'aria-expanded': 'false',
       'aria-controls': `layers-${id}`,
     },
@@ -179,8 +179,8 @@ function drawTrace(corners, panes, { steps, share }) {
   };
 }
 
-// onClose runs when the visitor closes the drawing.
-export function makeDrawing(project, onClose) {
+// onClose runs when the visitor closes the drawing, onHand when a hand or a key moves its slider.
+export function makeDrawing(project, { onClose, onHand }) {
   const layers = project.layers.map((layer, index) => makeLayer(project, layer, index));
   const panes = layers.map((layer) => layer.firstChild);
   const texts = layers.map((layer) => layer.lastChild);
@@ -206,6 +206,7 @@ export function makeDrawing(project, onClose) {
   let latestMove = 0;
   let amount = 0; // where the layers are, or where they move to
   let shown = 0; // where the layers are at this moment
+  let hand = null; // the pointer that holds the slider
   let held = null; // what the pointer pressed: the "handle", or the "scale" next to it
 
   function draw() {
@@ -290,15 +291,18 @@ export function makeDrawing(project, onClose) {
     draw();
   }
 
-  function press({ clientX, button }) {
-    if (button !== 0) return;
+  function press({ clientX, button, pointerId }) {
+    if (button !== 0 || held) return;
+    hand = pointerId;
+    onHand();
     const { left, width } = slider.getBoundingClientRect();
     const middle = left + HANDLE / 2 + slider.valueAsNumber * (width - HANDLE);
     held = Math.abs(clientX - middle) <= HANDLE / 2 ? 'handle' : 'scale';
     if (held === 'handle') followHand();
   }
 
-  function letGo() {
+  function letGo({ pointerId }) {
+    if (pointerId !== hand) return;
     if (held === 'handle') glideTo(findDent(amount));
     held = null;
   }
@@ -314,6 +318,7 @@ export function makeDrawing(project, onClose) {
   // the scale or a key it goes back, and glides to its dent.
   function handleInput() {
     if (held === 'handle') return followHand();
+    onHand();
     const value = slider.valueAsNumber;
     const dent = held === 'scale' ? findDent(value) : findNextDent(value);
     slider.value = shown;

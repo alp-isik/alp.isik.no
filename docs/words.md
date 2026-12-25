@@ -6,31 +6,31 @@ The texts of the two looks, and where their facts can be checked: the README of 
 
 Its words stand in `site/index.html`, and those of the projects in `site/black-print/js/projects.js`. The school, the links and the line about each project are the same as in the album (`tests/two-looks.spec.js` checks it). This is only here:
 
-| Words                                                                                                                                    | Where it comes from                                |
-| ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| I studied journalism, flew 100+ flights as cabin crew, and now I build web apps from front to back.                                      | about me                                           |
-| With an A on average in year 1                                                                                                           | about me                                           |
-| Pick a look: Black print, Photo album. In the album only the two names                                                                   |                                                    |
-| Pause the videos, Play the videos                                                                                                        |                                                    |
-| Before an action: Press the button, then see what the app does with it, step by step.                                                    |                                                    |
-| The slider of the layers: Assembled, Exploded. On a phone a button: See its layers                                                       |                                                    |
-| The layers, their parts and the steps of each action                                                                                     | the code of each app, at `commit` in `projects.js` |
-| Pull the Lever, What you see: I designed the pictures, and AI painted them.                                                              | about me                                           |
-| **Try it:** Day and night, right now                                                                                                     | `src/world/sky/sun.js` in Postcard Earth           |
-| **Try it:** A chore is never logged twice. Buttons: Lose the signal, Fix the signal                                                      | `backend/services/completion.js` in ChoreLog       |
-| **Try it:** The tram plans its whole drive                                                                                               | `timing.js` of the scene in Pull the Lever         |
-| ChoreLog: So who took out the trash? Now there is proof.                                                                                 | the app: everyone sees who did what                |
-| Pull the Lever: One stranger, or your ex’s brand new car? The tram is a toy. The guilt is real.                                          | dilemma 10 of the game                             |
-| Measured: the light of one picture takes about 1 ms. A smooth film has 16 ms for each picture, so that is fast.                          | README of Postcard Earth, and 60 pictures a second |
-| Tested: with more than 200 tests of the server, on a real database                                                                       | profile, README of ChoreLog                        |
-| Tested: with 100 players who vote at once: no vote is lost                                                                               | README of Pull the Lever                           |
-| **How I got here**                                                                                                                       |                                                    |
-| Journalism, 2017 - 2021. A bachelor’s degree in Kastamonu, Turkey, with an Erasmus exchange in Poland.                                   | about me                                           |
-| Cabin crew, 2021 - 2022. First the call center of Turkish Airlines, then 100+ flights with SunExpress. I still know where the exits are. | CV                                                 |
-| Learning Norwegian, 2023 - 2024. A new country and a new language. I speak it at level B2 now.                                           | about me                                           |
-| Starbucks, since 2024. Barista. I also tried a staffing plan for my store for one month, made with a Node.js script.                     | about me                                           |
-| Noroff, 2025 - 2027. Back-end development.                                                                                               | about me                                           |
-| This spot is free, next. For my first job as a developer.                                                                                |                                                    |
+| Words                                                                                                                                    | Where it comes from                                                                                      |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| I studied journalism, flew 100+ flights as cabin crew, and now I build web apps from front to back.                                      | about me                                                                                                 |
+| With an A on average in year 1                                                                                                           | about me                                                                                                 |
+| Pick a look: Black print, Photo album. In the album only the two names                                                                   |                                                                                                          |
+| Pause the videos, Play the videos                                                                                                        |                                                                                                          |
+| Before an action: Press the button, then see what the app does with it, step by step.                                                    |                                                                                                          |
+| The slider of the layers: Assembled, Exploded. On a phone a button: See its layers                                                       |                                                                                                          |
+| The layers, their parts and the steps of each action                                                                                     | the code of each app, at `commit` in `projects.js`                                                       |
+| Pull the Lever, What you see: I designed the pictures, and AI painted them.                                                              | about me                                                                                                 |
+| **Try it:** Day and night, right now                                                                                                     | `src/world/sky/sun.js` in Postcard Earth                                                                 |
+| **Try it:** A chore is never logged twice. Buttons: Lose the signal, Fix the signal                                                      | `backend/services/completion.js` in ChoreLog                                                             |
+| **Try it:** The tram plans its whole drive                                                                                               | `timing.js` of the scene in Pull the Lever                                                               |
+| ChoreLog: So who took out the trash? Now there is proof.                                                                                 | the app: everyone sees who did what                                                                      |
+| Pull the Lever: One stranger, or your ex’s brand new car? The tram is a toy. The guilt is real.                                          | dilemma 10 of the game                                                                                   |
+| Measured: on my desktop PC, the light of one picture takes less than 1 ms. A smooth film has 16 ms for each, so that is fast.            | the timer of the graphics card (WebGL2): 0.15 ms at 1920 x 1080 on an RTX 5080, and 60 pictures a second |
+| Tested: with more than 200 tests of the server, on a real database                                                                       | profile, README of ChoreLog                                                                              |
+| Tested: with 100 players who vote at once: no vote is lost                                                                               | README of Pull the Lever                                                                                 |
+| **How I got here**                                                                                                                       |                                                                                                          |
+| Journalism, 2017 - 2021. A bachelor’s degree in Kastamonu, Turkey, with an Erasmus exchange in Poland.                                   | about me                                                                                                 |
+| Cabin crew, 2021 - 2022. First the call center of Turkish Airlines, then 100+ flights with SunExpress. I still know where the exits are. | CV                                                                                                       |
+| Learning Norwegian, 2023 - 2024. A new country and a new language. I speak it at level B2 now.                                           | about me                                                                                                 |
+| Starbucks, since 2024. Barista. I also tried a staffing plan for my store for one month, made with a Node.js script.                     | about me                                                                                                 |
+| Noroff, 2025 - 2027. Back-end development.                                                                                               | about me                                                                                                 |
+| This spot is free, next. For my first job as a developer.                                                                                |                                                                                                          |
 
 The page for a wrong address: There is no page here. The address may have a typing mistake. See my projects, Photo album.
 
@@ -89,7 +89,7 @@ Hello, Postcard Earth, ChoreLog, Pull the Lever, About me. On a phone: Hello, Ea
 | Under the big picture: a painted fjord, the Thames in London, the Akerselva in Oslo, Aker Brygge in Oslo, Damstredet in Oslo | the app                         |
 | **Painted in summer, shown all year**                                                                                        | README                          |
 | Each place is painted as a summer noon. The snow, the rain, the wind and the night are code.                                 | README, `docs/painted-views.md` |
-| The graphics card works out the light of every pixel, in about 1 ms a frame.                                                 | README                          |
+| The graphics card works out the light of every pixel, in less than 1 ms a frame on my desktop PC.                            | the same timer                  |
 | Label: Made with plain JavaScript, WebGL 2, Vite, Vitest and Playwright. No framework.                                       | README                          |
 | Under the big print: an autumn morning, a summer afternoon, rain at seven, snow at noon, eleven at night                     | the pictures                    |
 
@@ -115,7 +115,7 @@ Hello, Postcard Earth, ChoreLog, Pull the Lever, About me. On a phone: Hello, Ea
 | Button: Read the code                                                                                                       |                     |
 | Captions: a stranger, or your ex's car? / Oslo, Istanbul, Lisbon, Melbourne, the countryside / everyone you hit, at the end | the game            |
 | **A hundred votes at once**                                                                                                 | README              |
-| When many people voted at the same moment, SQLite made them block each other.                                               | README              |
+| In my first test, votes at the same moment blocked each other in SQLite.                                                    | README              |
 | Now a unique key in the database stops a second vote. In my test, 100 players vote at once and no vote is lost.             | README              |
 | Label: Made with React, Tailwind CSS, Express, Sequelize, SQLite and the Web Animations API                                 | README              |
 

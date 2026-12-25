@@ -31,7 +31,8 @@ export function makeDetail({ id, detail, hardPart, proof }) {
   const { parts, draw, onShow, onHide } = DETAILS[detail.kind]();
   const paper = make('div', { class: `detail-paper ${detail.kind}` }, ...parts);
   let isInView = false;
-  new IntersectionObserver(([{ isIntersecting }]) => {
+  new IntersectionObserver((entries) => {
+    const { isIntersecting } = entries.at(-1); // the newest one
     if (isIntersecting === isInView) return;
     isInView = isIntersecting;
     if (!isInView) return onHide?.();

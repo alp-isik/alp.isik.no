@@ -19,10 +19,12 @@
   white-space: normal;
 }
 
-/* The button keeps the width of its longest text, so the line next to it stays in place */
-.action .main::after {
-  content: attr(data-widest);
-  height: 0;
+.action .main > * {
+  grid-area: 1 / 1;
+  align-self: center;
+}
+
+.widest {
   visibility: hidden;
 }
 
@@ -114,6 +116,12 @@
     line-height: 1.5rem;
   }
   .count {
-    min-width: 0;
+    min-width: 3.25rem;
+  }
+  .steps {
+    gap: 4px;
+  }
+  .action .main {
+    padding-inline: 8px;
   }
 }

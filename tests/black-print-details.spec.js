@@ -130,6 +130,14 @@ test.describe('the drive of the tram', () => {
     expect(problems).toEqual([]);
   });
 
+  test('a drive that the visitor scrolls away from is over when they come back', async ({ page }) => {
+    const { detail } = await openDetail(page, 'pull-the-lever');
+    await detail.getByRole('button', { name: 'Pull the lever' }).click();
+    await expect(detail.locator('.readings')).toContainText('900 px/s');
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await expect.poll(() => read(detail)).toMatch(/^2\.6\d s, 0 px\/s, 0°$/);
+  });
+
   test('the ruler goes to any moment of the drive', async ({ page }) => {
     const { detail } = await openDetail(page, 'pull-the-lever');
     const slider = detail.getByRole('slider', { name: 'The time of the drive' });

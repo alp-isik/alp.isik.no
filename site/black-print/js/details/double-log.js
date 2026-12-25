@@ -82,7 +82,8 @@ export function makeDoubleLog() {
       );
     });
     body.replaceChildren(...cells);
-    count.replaceChildren('Tries ', make('b', {}, String(tries)), ' Chores saved ', make('b', {}, String(rows.length)));
+    const makeCount = (name, number) => make('span', {}, `${name} `, make('b', {}, String(number)));
+    count.replaceChildren(makeCount('Tries', tries), ' ', makeCount('Chores saved', rows.length));
   }
 
   // What the server does with a log: it saves an id only once, and answers with the log in both cases.

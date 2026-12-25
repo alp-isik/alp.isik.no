@@ -9,6 +9,8 @@ const PIECE_MS = 300;
 const REST_MS = { least: 800, perLetter: 24 };
 // How long the screen takes to go back to how it was: --change in css/drawing.css.
 const CHANGE_MS = 700;
+// How long a step waits for its film on a slow line, before it goes on without it.
+const FILM_WAIT_MS = 8000;
 
 const INVITE = 'Press the button, then see what the app does with it, step by step.';
 
@@ -20,6 +22,13 @@ function makeStepButton(name, path) {
 }
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Is done when the film has a picture to show, when it cannot load, or after the longest wait.
+function waitForFilm(film) {
+  if (film.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) return Promise.resolve();
+  const comes = (event) => new Promise((resolve) => film.addEventListener(event, resolve, { once: true }));
+  return Promise.race([comes('loadeddata'), comes('error'), wait(FILM_WAIT_MS)]);
+}
 
 // The screen of the app after the action, over its film. It plays only while it shows.
 function makeLater({ film, picture }) {
@@ -43,7 +52,14 @@ function makeLater({ film, picture }) {
 export function makeAction(project, panes, { onStart, onOpen, onMove, onLight }) {
   const { name, steps } = project.action;
   const widest = [name, 'Once more'].sort((a, b) => b.length - a.length)[0];
-  const start = make('button', { class: 'button main', type: 'button', 'data-widest': widest }, name);
+  // The widest word stands under the label and never shows: it gives the button its size, so nothing next to it moves.
+  const label = make('span', {}, name);
+  const start = make(
+    'button',
+    { class: 'button main', type: 'button' },
+    make('span', { class: 'widest', 'aria-hidden': 'true' }, widest),
+    label,
+  );
   const back = makeStepButton('Step back', 'M14.5 5l-7 7 7 7');
   const next = makeStepButton('Next step', 'M9.5 5l7 7-7 7');
   const count = make('p', { class: 'count' });
@@ -73,7 +89,7 @@ export function makeAction(project, panes, { onStart, onOpen, onMove, onLight })
   const getLayer = () => (current <= 0 || isLast() ? null : steps[current].layer - 1);
 
   function showButtons() {
-    start.textContent = isRunning ? 'Pause' : current < 0 ? name : isLast() ? 'Once more' : 'Go on';
+    label.textContent = isRunning ? 'Pause' : current < 0 ? name : isLast() ? 'Once more' : 'Go on';
     // A button that is really disabled would lose the keyboard focus.
     back.setAttribute('aria-disabled', current <= 0);
     next.setAttribute('aria-disabled', isLast());
@@ -97,6 +113,7 @@ export function makeAction(project, panes, { onStart, onOpen, onMove, onLight })
     cancelAnimationFrame(filmFrame);
     film.dataset.held = '';
     if (prefersCalm()) {
+      film.preload = 'auto'; // it never played, so nothing of it is there yet
       film.pause();
       film.currentTime = to;
       return;
@@ -122,6 +139,13 @@ export function makeAction(project, panes, { onStart, onOpen, onMove, onLight })
     return Math.max(REST_MS.least + REST_MS.perLetter * text.length, (part[1] - part[0]) * 1000);
   }
 
+  // The next step comes when this one was seen: its film first, then the time to read its line.
+  async function rest(step) {
+    const run = latestRun;
+    if (step.film) await waitForFilm(film);
+    if (run === latestRun) timer = setTimeout(() => go(current + 1), getRest(step));
+  }
+
   function arrive() {
     const step = steps[current];
     share = 1;
@@ -134,10 +158,10 @@ export function makeAction(project, panes, { onStart, onOpen, onMove, onLight })
       ...(step.code ? [' ', make('code', {}, step.code)] : []),
     );
     count.textContent = `${current + 1} of ${steps.length}`;
-    if (current === 0) showLater(true);
+    showLater(true);
     if (step.film) playFilm(step.film);
     if (isLast()) isRunning = false;
-    if (isRunning) timer = setTimeout(() => go(current + 1), getRest(step));
+    if (isRunning) rest(step);
     showButtons();
   }
 

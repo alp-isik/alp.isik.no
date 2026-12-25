@@ -188,6 +188,7 @@ export function makeDrive() {
   let drive = getDrive(side);
   let now = 0; // seconds after the lever
   let frame = 0;
+  let isPlaying = false;
 
   function draw() {
     const pose = drive.getPose(now);
@@ -244,13 +245,20 @@ export function makeDrive() {
     draw();
   }
 
-  function play() {
+  function stopPlaying() {
     cancelAnimationFrame(frame);
+    isPlaying = false;
+  }
+
+  function play() {
+    stopPlaying();
     if (prefersCalm()) return setTime(drive.end);
+    isPlaying = true;
     const began = performance.now();
     const step = (at) => {
       setTime(Math.min(drive.end, Math.max(0, at - began) / 1000));
       if (now < drive.end) frame = requestAnimationFrame(step);
+      else isPlaying = false;
     };
     frame = requestAnimationFrame(step);
   }
@@ -270,7 +278,7 @@ export function makeDrive() {
     play();
   });
   slider.addEventListener('input', () => {
-    cancelAnimationFrame(frame);
+    stopPlaying();
     setTime(slider.valueAsNumber);
   });
 
@@ -289,6 +297,11 @@ export function makeDrive() {
       make('div', { class: 'over-time' }, make('div', { class: 'graph' }, graph, speedWord, turnWord), ruler),
     ],
     draw,
-    onHide: () => cancelAnimationFrame(frame),
+    // A drive that nobody sees any more is over.
+    onHide() {
+      if (!isPlaying) return;
+      stopPlaying();
+      setTime(drive.end);
+    },
   };
 }

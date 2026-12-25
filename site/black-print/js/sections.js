@@ -43,8 +43,12 @@ function makeHead(project, id) {
   );
 }
 
+// An action brings its layers into view, until the visitor scrolls away by hand.
+let followsAction = true;
+for (const event of ['wheel', 'touchmove']) addEventListener(event, () => (followsAction = false), { passive: true });
+
 function makeSection(project, onStart) {
-  const drawing = makeDrawing(project, () => action?.stop());
+  const drawing = makeDrawing(project, { onClose: () => action?.stop(), onHand: () => action?.pause() });
   const action =
     project.action &&
     makeAction(project, drawing.panes, {
@@ -59,10 +63,13 @@ function makeSection(project, onStart) {
       onMove: drawing.draw,
       onLight: (lit, at) => {
         drawing.light(lit);
-        if (at !== undefined) drawing.show(at);
+        if (at !== undefined && followsAction) drawing.show(at);
       },
     });
-  if (action) drawing.follow(action.getTrace);
+  if (action) {
+    drawing.follow(action.getTrace);
+    action.element.addEventListener('click', () => (followsAction = true), { capture: true });
+  }
   // Not only the id: the old addresses of the album have the same names (index.html).
   const id = `project-${project.id}`;
   const inside = make('div', { class: 'inside' }, ...(action ? [action.element] : []), drawing.element);
@@ -74,7 +81,7 @@ function makeSection(project, onStart) {
     ...(project.detail ? [makeDetail(project)] : []),
     ...(project.hardPart ? [makeHardPart(project)] : []),
   );
-  return { element, drawing };
+  return { element, drawing, action };
 }
 
 export function showProjects(list, names, projects) {
@@ -112,6 +119,18 @@ export function showProjects(list, names, projects) {
     }
   };
   watch();
+  // Out of view an action waits, so it does not go on where nobody sees it.
+  const pauser = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting) continue;
+      const { action } = sections.find(({ element }) => element === target);
+      if (action && action === running) {
+        followsAction = false;
+        action.pause();
+      }
+    }
+  });
+  for (const { element } of sections) pauser.observe(element);
   PHONE.addEventListener('change', watch);
 
   const sizes = new ResizeObserver((entries) => {

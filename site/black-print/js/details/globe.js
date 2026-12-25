@@ -367,19 +367,22 @@ export function makeGlobe() {
   }
 
   canvas.addEventListener('pointerdown', (event) => {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || turnStart) return; // one finger turns it
     cancelAnimationFrame(glide);
     canvas.setPointerCapture(event.pointerId);
-    turnStart = { x: event.clientX, y: event.clientY, view };
+    turnStart = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, view };
   });
-  canvas.addEventListener('pointermove', (event) => turnStart && turn(event));
+  const isTurning = ({ pointerId }) => turnStart?.pointerId === pointerId;
+  canvas.addEventListener('pointermove', (event) => isTurning(event) && turn(event));
   canvas.addEventListener('pointerup', (event) => {
-    if (!turnStart) return;
+    if (!isTurning(event)) return;
     const moved = Math.hypot(event.clientX - turnStart.x, event.clientY - turnStart.y);
     turnStart = null;
     if (moved < CLICK) pickNearest(event);
   });
-  canvas.addEventListener('pointercancel', () => (turnStart = null));
+  canvas.addEventListener('pointercancel', (event) => {
+    if (isTurning(event)) turnStart = null;
+  });
 
   slider.addEventListener('input', () => {
     isLive = false;
