@@ -218,11 +218,10 @@ a {
 }
 
 footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px 24px;
-  padding-block: 32px 16px;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding-bottom: calc(var(--apart) - var(--margin)); /* the same room under it as over it */
   font-size: 1.75rem;
 }
 
