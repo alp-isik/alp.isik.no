@@ -1,9 +1,20 @@
-/* The tools, in a column for each kind. The road above them has a file of its own: road.css. */
+/* The tools, in a column for each kind, right under the title block. */
+.parts {
+  margin-top: 24px;
+}
+
+/* Less room than between two projects, so the first one stays on the first screen */
+.parts + .projects {
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
 .tool-groups {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-  gap: 24px 40px;
-  margin-top: 24px;
+  gap: 16px 40px;
+  margin-top: 8px;
 }
 
 .tool-groups dt {

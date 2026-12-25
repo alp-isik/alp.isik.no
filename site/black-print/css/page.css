@@ -71,10 +71,9 @@ body {
   padding: var(--margin);
 }
 
-/* One line divides the page into its parts: each project, the road, the tools and the foot */
+/* One line divides the page into its parts: each project, the road and the foot */
 .project + .project,
 .how-i-got-here,
-.parts,
 footer {
   margin-top: var(--apart);
   padding-top: var(--apart);

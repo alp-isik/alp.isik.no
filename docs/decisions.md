@@ -71,7 +71,7 @@ What the site does on purpose, and why.
 
 - **Plain and short.** A line that needs a second read goes.
 - **One code link for each app: "Read the code".** Only the black print also links to single files: from the lines of code that it shows, at the commit they are from. Its text and that of the file must be the same, to the letter.
-- **"What I work with" is four plain lists.**
+- **"What I work with" is four plain lists**, right under the name. Why: a recruiter reads what he can do first, and then sees the projects that prove it.
 - **In the album, handwriting only on the pictures.** The text on the pages is Fraunces in its roundest cut (SOFT 100): easy to read.
 
 ## The code
