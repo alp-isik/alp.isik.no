@@ -6,31 +6,31 @@ The texts of the two looks, and where their facts can be checked: the README of 
 
 Its words stand in `site/index.html`, and those of the projects in `site/black-print/js/projects.js`. The school, the links and the line about each project are the same as in the album (`tests/two-looks.spec.js` checks it). This is only here:
 
-| Words                                                                                                                                    | Where it comes from                                                                                      |
-| ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| I studied journalism, flew 100+ flights as cabin crew, and now I build web apps from front to back.                                      | about me                                                                                                 |
-| With an A on average in year 1                                                                                                           | about me                                                                                                 |
-| Pick a look: Black print, Photo album. In the album only the two names                                                                   |                                                                                                          |
-| Pause the videos, Play the videos                                                                                                        |                                                                                                          |
-| Before an action: Press the button, then see what the app does with it, step by step.                                                    |                                                                                                          |
-| The slider of the layers: Assembled, Exploded. On a phone a button: See its layers                                                       |                                                                                                          |
-| The layers, their parts and the steps of each action                                                                                     | the code of each app, at `commit` in `projects.js`                                                       |
-| Pull the Lever, What you see: I designed the pictures, and AI painted them.                                                              | about me                                                                                                 |
-| **Try it:** Day and night, right now                                                                                                     | `src/world/sky/sun.js` in Postcard Earth                                                                 |
-| **Try it:** A chore is never logged twice. Buttons: Lose the signal, Fix the signal                                                      | `backend/services/completion.js` in ChoreLog                                                             |
-| **Try it:** The tram plans its whole drive                                                                                               | `timing.js` of the scene in Pull the Lever                                                               |
-| ChoreLog: So who took out the trash? Now there is proof.                                                                                 | the app: everyone sees who did what                                                                      |
-| Pull the Lever: One stranger, or your ex’s brand new car? The tram is a toy. The guilt is real.                                          | dilemma 10 of the game                                                                                   |
-| Measured: on my desktop PC, the light of one picture takes less than 1 ms. A smooth film has 16 ms for each, so that is fast.            | the timer of the graphics card (WebGL2): 0.15 ms at 1920 x 1080 on an RTX 5080, and 60 pictures a second |
-| Tested: with more than 200 tests of the server, on a real database                                                                       | profile, README of ChoreLog                                                                              |
-| Tested: with 100 players who vote at once: no vote is lost                                                                               | README of Pull the Lever                                                                                 |
-| **How I got here**                                                                                                                       |                                                                                                          |
-| Journalism, 2017 - 2021. A bachelor’s degree in Kastamonu, Turkey, with an Erasmus exchange in Poland.                                   | about me                                                                                                 |
-| Cabin crew, 2021 - 2022. First the call center of Turkish Airlines, then 100+ flights with SunExpress. I still know where the exits are. | CV                                                                                                       |
-| Learning Norwegian, 2023 - 2024. A new country and a new language. I speak it at level B2 now.                                           | about me                                                                                                 |
-| Starbucks, since 2024. Barista. I also tried a staffing plan for my store for one month, made with a Node.js script.                     | about me                                                                                                 |
-| Noroff, 2025 - 2027. Back-end development.                                                                                               | about me                                                                                                 |
-| This spot is free, next. For my first job as a developer.                                                                                |                                                                                                          |
+| Words                                                                                                                                    | Where it comes from                                |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| I studied journalism, flew 100+ flights as cabin crew, and now I build web apps from front to back.                                      | about me                                           |
+| With an A on average in year 1                                                                                                           | about me                                           |
+| Pick a look: Black print, Photo album. In the album only the two names                                                                   |                                                    |
+| Pause the videos, Play the videos                                                                                                        |                                                    |
+| Before an action: Press the button, then see what the app does with it, step by step.                                                    |                                                    |
+| The slider of the layers: Assembled, Exploded. On a phone a button: See its layers                                                       |                                                    |
+| The layers, their parts and the steps of each action                                                                                     | the code of each app, at `commit` in `projects.js` |
+| Pull the Lever, What you see: I designed the pictures, and AI painted them.                                                              | about me                                           |
+| **Try it:** Day and night, right now                                                                                                     | `src/globe/sun.js` in Meanwhile                    |
+| **Try it:** A chore is never logged twice. Buttons: Lose the signal, Fix the signal                                                      | `backend/services/completion.js` in ChoreLog       |
+| **Try it:** The tram plans its whole drive                                                                                               | `timing.js` of the scene in Pull the Lever         |
+| ChoreLog: So who took out the trash? Now there is proof.                                                                                 | the app: everyone sees who did what                |
+| Pull the Lever: One stranger, or your ex’s brand new car? The tram is a toy. The guilt is real.                                          | dilemma 10 of the game                             |
+| Measured: the first maps weigh 40 KB together. The fine ones weigh 640 KB, and come after them.                                          | the files in `public/globe` of Meanwhile           |
+| Tested: with more than 200 tests of the server, on a real database                                                                       | profile, README of ChoreLog                        |
+| Tested: with 100 players who vote at once: no vote is lost                                                                               | README of Pull the Lever                           |
+| **How I got here**                                                                                                                       |                                                    |
+| Journalism, 2017 - 2021. A bachelor’s degree in Kastamonu, Turkey, with an Erasmus exchange in Poland.                                   | about me                                           |
+| Cabin crew, 2021 - 2022. First the call center of Turkish Airlines, then 100+ flights with SunExpress. I still know where the exits are. | CV                                                 |
+| Learning Norwegian, 2023 - 2024. A new country and a new language. I speak it at level B2 now.                                           | about me                                           |
+| Starbucks, since 2024. Barista. I also tried a staffing plan for my store for one month, made with a Node.js script.                     | about me                                           |
+| Noroff, 2025 - 2027. Back-end development.                                                                                               | about me                                           |
+| This spot is free, next. For my first job as a developer.                                                                                |                                                    |
 
 The page for a wrong address: There is no page here. The address may have a typing mistake. See my projects, Photo album.
 
@@ -43,7 +43,7 @@ Its words stand in `site/album/index.html`.
 | Words                                                                                                                    | Where it comes from |
 | ------------------------------------------------------------------------------------------------------------------------ | ------------------- |
 | Alp Işık, full-stack web developer                                                                                       | profile             |
-| Description: Alp Işık builds full-stack web apps: Postcard Earth, ChoreLog and Pull the Lever.                           | profile             |
+| Description: Alp Işık builds full-stack web apps: Meanwhile, ChoreLog and Pull the Lever.                                | profile             |
 | Each page has its own title: its name - Alp Işık. The last pages: About Alp Işık, What I work with, The end of the album |                     |
 
 ## The cover
@@ -62,7 +62,7 @@ The book is a button. Its name for a screen reader: Open the album.
 
 ## Tabs
 
-Hello, Postcard Earth, ChoreLog, Pull the Lever, About me. On a phone: Hello, Earth, ChoreLog, Lever, About.
+Hello, Meanwhile, ChoreLog, Pull the Lever, About me. On a phone: Hello, Meanwhile, ChoreLog, Lever, About.
 
 ## Hello
 
@@ -74,24 +74,26 @@ Hello, Postcard Earth, ChoreLog, Pull the Lever, About me. On a phone: Hello, Ea
 | I study back-end development at Noroff in Oslo, year 2, and I'm looking for a position as a full-stack developer. |                     |
 | Card: Write me a line! alp@isik.no, GitHub, LinkedIn, CV                                                          |                     |
 | Above the three prints: My projects                                                                               |                     |
-| Postcard Earth: The world right now, painted. Live, Code                                                          | README              |
+| Meanwhile: The real Earth, right now. Live, Code                                                                  | README              |
 | ChoreLog: Chores at home, in one tap. Code                                                                        | README              |
 | Pull the Lever: A game of hard choices. Code                                                                      | README              |
 
-## Postcard Earth
+## Meanwhile
 
-| Words                                                                                                                        | Where it comes from             |
-| ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| Painted views of real cities as they are right now, with the true time, light, weather and season.                           | README                          |
-| It's also a clock. The light tells you what time it is there.                                                                | README                          |
-| Buttons: Open it live, Read the code                                                                                         |                                 |
-| Oslo, the same view as in my photo                                                                                           |                                 |
-| Under the big picture: a painted fjord, the Thames in London, the Akerselva in Oslo, Aker Brygge in Oslo, Damstredet in Oslo | the app                         |
-| **Painted in summer, shown all year**                                                                                        | README                          |
-| Each place is painted as a summer noon. The snow, the rain, the wind and the night are code.                                 | README, `docs/painted-views.md` |
-| The graphics card works out the light of every pixel, in less than 1 ms a frame on my desktop PC.                            | the same timer                  |
-| Label: Made with plain JavaScript, WebGL 2, Vite, Vitest and Playwright. No framework.                                       | README                          |
-| Under the big print: an autumn morning, a summer afternoon, rain at seven, snow at noon, eleven at night                     | the pictures                    |
+| Words                                                                                                                                                          | Where it comes from                                                                                           |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| The real Earth as it is right now, calm like a screensaver: day and night, the clouds, and more than 900 live cameras.                                         | README, and the count at the top right of the app                                                             |
+| Search a place, and see its local time and its weather.                                                                                                        | README                                                                                                        |
+| Buttons: Open it live, Read the code                                                                                                                           |                                                                                                               |
+| each blue dot is a live camera                                                                                                                                 | README                                                                                                        |
+| Under the big picture: Africa and Europe from space / Italy, the Alps and the sea / Norway, Sweden and Finland / the Nile / Istanbul                           | the app                                                                                                       |
+| **From space down to a city**                                                                                                                                  | the app                                                                                                       |
+| The sun, the moon and the line between day and night stand where they really are at this moment.                                                               | `src/globe/sun.js`, `moon.js`                                                                                 |
+| Zoom in, down to about 190 km over the ground. At night the lights of a town lie along its streets.                                                            | `NEAREST` in `src/globe/view.js`, `streetsAt` in `earth-shader.js`                                            |
+| It grew out of Postcard Earth, my painted clock of the world.                                                                                                  | `devlog/README.md`                                                                                            |
+| Label: Made with plain JavaScript, three.js, Vite and Vitest. No server.                                                                                       | `package.json`, `PLAN.md`                                                                                     |
+| Small: Earth, clouds, lights and moon: NASA. Land from near: EOxCloudless by EOX, CC BY 4.0, contains modified Copernicus Sentinel data 2016.                  | the credit in the app: the licenses ask for it                                                                |
+| Under the big print: evening comes to Europe / the same line from nearer / the lights of Japan / London at ten in the evening / the full moon of December 2026 | the pictures: the app at 2026-12-25 16:30, 2026-09-22 17:15, 2026-12-25 13:00 and 22:00, 2026-12-24 18:30 UTC |
 
 ## ChoreLog
 

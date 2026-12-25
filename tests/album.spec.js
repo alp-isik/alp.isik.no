@@ -6,7 +6,7 @@ const PHONE = { width: 390, height: 844 };
 
 // What stands in the address after each turn. On a phone a part with two pages shows up twice.
 const WIDE_PAGES = [
-  ...['cover', 'hi', 'hello', 'postcard-earth', 'postcard-earth-2', 'chorelog', 'chorelog-2'],
+  ...['cover', 'hi', 'hello', 'meanwhile', 'meanwhile-2', 'chorelog', 'chorelog-2'],
   ...['lever', 'lever-2', 'about', 'next', 'end'],
 ];
 const PHONE_PAGES = WIDE_PAGES.flatMap((page) => (['hello', 'about', 'next'].includes(page) ? [page, page] : page));
@@ -95,7 +95,7 @@ test('four fast presses turn four pages, also when the pictures are slow', async
   await page.setViewportSize(WIDE);
   await start(page, '/album/#lever-2');
   for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowLeft');
-  await expect.poll(() => openPage(page)).toBe('postcard-earth-2');
+  await expect.poll(() => openPage(page)).toBe('meanwhile-2');
 });
 
 // While a page turns, a copy of it moves. Where the copy differs from the page, the text jumps when the page lies down.
@@ -239,6 +239,14 @@ test('the lamp turns the night on, and the choice stays', async ({ page }) => {
   await expect(lamp).toBeChecked();
 });
 
+test('an old address of Postcard Earth opens the page of Meanwhile', async ({ page }) => {
+  for (const name of ['', '-2']) {
+    await page.goto('about:blank');
+    await start(page, `/album/#postcard-earth${name}`);
+    expect(await openPage(page)).toBe(`meanwhile${name}`);
+  }
+});
+
 /* ---- Turning by hand ---- */
 
 const inTurn = (page) => page.evaluate(() => 'turning' in document.documentElement.dataset);
@@ -261,12 +269,12 @@ async function grabPage(page) {
 
 test('a page that is dragged over turns, and one that falls back leaves the place as it was', async ({ page }) => {
   await page.setViewportSize(WIDE);
-  await start(page, '/album/#postcard-earth');
+  await start(page, '/album/#meanwhile');
   const at = await grabPage(page);
   await page.mouse.move(at.x - 700, at.y, { steps: 6 });
   await page.mouse.up();
   await isStill(page);
-  expect(await seen(page)).toEqual(['postcard-earth-2', '#postcard-earth-2']);
+  expect(await seen(page)).toEqual(['meanwhile-2', '#meanwhile-2']);
 
   await grabPage(page);
   await page.mouse.move(at.x - 100, at.y, { steps: 3 });
@@ -320,18 +328,18 @@ test('the first tap after a swipe works', async ({ browser }) => {
 
 test('a page that is dragged back to its start lies down at once', async ({ page }) => {
   await page.setViewportSize(WIDE);
-  await start(page, '/album/#postcard-earth');
+  await start(page, '/album/#meanwhile');
   const at = await grabPage(page);
   await page.mouse.move(at.x + 60, at.y, { steps: 4 });
   await page.mouse.up();
   expect(await inTurn(page)).toBe(false);
-  expect(await seen(page)).toEqual(['postcard-earth', '#postcard-earth']);
+  expect(await seen(page)).toEqual(['meanwhile', '#meanwhile']);
 });
 
 test('phone: back to a page that was scrolled, its copy stands where the page stands', async ({ page }) => {
   await page.setViewportSize(PHONE);
-  await start(page, '/album/#postcard-earth');
-  const scrolled = await page.locator('#postcard-earth .page.left').evaluate((e) => {
+  await start(page, '/album/#meanwhile');
+  const scrolled = await page.locator('#meanwhile .page.left').evaluate((e) => {
     e.scrollTop = 300;
     return e.scrollTop;
   });
@@ -361,7 +369,7 @@ test('phone: zoomed in, a finger does not turn the page', async ({ browser }) =>
 for (const width of [320, 360, 390]) {
   test(`phone, ${width} px wide: the five small prints of a row are in sight`, async ({ page }) => {
     await page.setViewportSize({ width, height: 740 });
-    for (const id of ['postcard-earth', 'lever-2']) {
+    for (const id of ['meanwhile', 'lever-2']) {
       await start(page, '/album/#cover');
       await start(page, `/album/#${id}`);
       const { edge, boxes } = await page.locator(`#${id} .page.left > .row`).evaluate((row) => ({
@@ -387,7 +395,7 @@ test('a click on a picture or its words stays on the page, and one on empty pape
   }
   const { x, y, width } = await page.locator('#hello .page.right').boundingBox();
   await page.mouse.click(x + width / 2, y + 12);
-  await expect.poll(() => seen(page)).toEqual(['postcard-earth', '#postcard-earth']);
+  await expect.poll(() => seen(page)).toEqual(['meanwhile', '#meanwhile']);
 });
 
 /* ---- The opening, the layouts and the light ---- */
@@ -402,12 +410,12 @@ test('a window that gets narrow in the opening still works', async ({ page }) =>
   await page.goto('/album/');
   await isOpening(page);
   await page.setViewportSize({ width: 1000, height: 900 });
-  await expect(page.locator('#postcard-earth .page.left > .row')).toBeAttached(); // a narrow page holds its pictures too
+  await expect(page.locator('#meanwhile .page.left > .row')).toBeAttached(); // a narrow page holds its pictures too
   expect(await page.evaluate(() => 'opening' in document.documentElement.dataset)).toBe(false);
   await page.setViewportSize(WIDE);
-  await expect(page.locator('#postcard-earth .page.right > .row')).toBeAttached();
+  await expect(page.locator('#meanwhile .page.right > .row')).toBeAttached();
   await press(page, 'ArrowRight');
-  expect(await openPage(page)).toBe('postcard-earth');
+  expect(await openPage(page)).toBe('meanwhile');
 });
 
 test('a click on a tab in the opening goes to its page', async ({ page }) => {
@@ -546,7 +554,7 @@ test.describe('Hello shows, with its mail and links,', () => {
     await expect(page.locator('.tabs').first()).toBeVisible();
     await expect(page.locator('html')).not.toHaveAttribute('data-opening');
     await press(page, 'ArrowRight');
-    expect(await openPage(page)).toBe('postcard-earth');
+    expect(await openPage(page)).toBe('meanwhile');
   });
 
   test('when scripts are off', async ({ browser }) => {
@@ -585,7 +593,7 @@ for (const [name, audio] of [
     await page.locator('.speaker').click();
     await expect(page.locator('.speaker')).not.toBeChecked();
     await press(page, 'ArrowRight');
-    expect(await openPage(page)).toBe('postcard-earth');
+    expect(await openPage(page)).toBe('meanwhile');
     await page.locator('.lamp').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'night');
     expect(problems).toEqual([]);
@@ -662,22 +670,20 @@ test('a key or Back that turns the page takes the keyboard focus along', async (
 test('phone: Page Down reads a long page to its end before it turns', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await start(page, '/album/#postcard-earth');
+  await start(page, '/album/#meanwhile');
   const rest = () =>
-    page
-      .locator('#postcard-earth .page.left')
-      .evaluate((e) => Math.round(e.scrollHeight - e.clientHeight - e.scrollTop));
+    page.locator('#meanwhile .page.left').evaluate((e) => Math.round(e.scrollHeight - e.clientHeight - e.scrollTop));
   let before = await rest();
   expect(before).toBeGreaterThan(100);
   while (before > 1) {
     await page.keyboard.press('PageDown');
-    expect(await openPage(page)).toBe('postcard-earth');
+    expect(await openPage(page)).toBe('meanwhile');
     const now = await rest();
     expect(now).toBeLessThan(before);
     before = now;
   }
   await page.keyboard.press('PageDown');
-  await expect.poll(() => openPage(page)).toBe('postcard-earth-2');
+  await expect.poll(() => openPage(page)).toBe('meanwhile-2');
 });
 
 test('on a phone a tap turns the page, on a picture too, and a link stays a link', async ({ browser }) => {

@@ -458,7 +458,7 @@ p {
 .tabs a > span {
   padding: 0.1em 0 0.28em;
   margin-bottom: -0.18em;
-  max-width: 5.6rem;
+  max-width: 6.1rem; /* the longest word (Meanwhile), and "Pull the Lever" in two lines */
   -webkit-mask: url(../img/paper/ink.png) 0 0 / 9rem;
   mask: url(../img/paper/ink.png) 0 0 / 9rem;
 }
@@ -927,6 +927,13 @@ h3 {
 }
 .typed b {
   font-weight: 700;
+}
+/* Who made the pictures inside a picture: small, and under all else */
+.credit {
+  margin-top: 1.4rem;
+  max-width: 23rem;
+  font-size: 0.95rem;
+  line-height: 1.4;
 }
 /* The last words lie on the back cover, on a card */
 .card-note {
@@ -2249,9 +2256,9 @@ button.thing:active > img:first-child {
     width: auto;
     height: 100%;
     margin: 0 !important;
-    padding: 0 0.2rem;
+    padding: 0 0.12rem;
     justify-content: center;
-    font-size: min(0.86rem, 3.45vw);
+    font-size: min(0.86rem, 3.1vw);
     border-radius: 0;
     transform: none;
     clip-path: none;
