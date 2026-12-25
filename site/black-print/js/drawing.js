@@ -149,11 +149,13 @@ function findWay(panes, from, to) {
   return [from, through, { ...through, x: to.x }, to];
 }
 
-// The lines on which the layers slide out, from each corner to the same corner of the next layer.
+// The lines on which the layers slide out, from the upper right and the lower left corner to the same corner of the next
+// layer. The lines of the other two corners would run behind a layer and come out at the middle of its side.
 function drawAssembly(corners) {
-  return corners
-    .slice(1)
-    .flatMap((pane, index) => pane.map((point, corner) => line('assembly', [corners[index][corner], point])));
+  return corners.slice(1).flatMap(([, upperRight, , lowerLeft], index) => {
+    const [, upperRightBefore, , lowerLeftBefore] = corners[index];
+    return [line('assembly', [upperRightBefore, upperRight]), line('assembly', [lowerLeftBefore, lowerLeft])];
+  });
 }
 
 // From the lower left corner of each layer to its text. It stands straight when the layers are all the way apart.
