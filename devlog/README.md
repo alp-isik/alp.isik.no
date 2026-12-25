@@ -21,3 +21,13 @@ The puzzle cube was only a painting. Now a click takes it up from the desk, and 
 Before the site went live, a review of all of it found about 35 bugs. Most were two things at the same moment, such as a key during a page drag. And when the script did not load, a visitor saw an empty desk: now the first page always shows, with its links. On a phone the arrow buttons went away, a tap turns the page, and the page got their room.
 
 ![The album now](../docs/album.webp)
+
+## The black print (December 25)
+
+The album shows what my projects look like, but not how they work. So the front page is new: a blueprint on black paper. Each app stands apart in its layers, from the screen down to the data. Press "Log a chore", and a light follows that one tap through the server to the new row in the database, and back.
+
+The layers were the hard part. First they lay under each other, then flat next to each other, and both were hard to read. Now they are one stack, turned to the side, and a slider pulls it apart. Each project also has one thing to play with, with the rules of the real app: a globe with the real sun, a wire to cut while a chore is on its way, and a lever for the tram.
+
+The album is still there. A small switch goes from one look to the other.
+
+![One tap on its way through the layers of ChoreLog](2026-12-25-black-print.webp)

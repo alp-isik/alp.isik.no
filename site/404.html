@@ -5,72 +5,47 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="darkreader-lock" />
+    <meta name="theme-color" content="#0c0e11" />
     <meta name="robots" content="noindex" />
     <title>Page not found, Alp Işık</title>
-    <link rel="icon" type="image/png" href="/icon.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="stylesheet" href="/black-print/css/page.css" />
     <style>
-      @font-face {
-        font-family: 'Fraunces';
-        src: url(/fonts/fraunces-latin.woff2);
-        font-weight: 400 700;
-        font-display: swap;
-      }
-      :root {
-        color-scheme: light dark;
-        --table: url(/img/desk/oak-day.webp);
-        --wood: #b8833f;
-        --paper: #f8f4ec;
-        --ink: #2a2623;
-        --link: #1d4f7c;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --table: url(/img/desk/oak-night.webp);
-          --wood: #2a1b10;
-          --paper: #1f1a16;
-          --ink: #f2e4cd;
-          --link: #8db6d4;
-        }
-      }
       body {
         display: grid;
         place-items: center;
         min-height: 100dvh;
-        margin: 0;
-        background: var(--wood) var(--table) center / cover;
-        color: var(--ink);
-        font:
-          440 1.32rem / 1.5 'Fraunces',
-          serif;
-        font-variation-settings: 'SOFT' 100;
+        padding: var(--margin);
+        background: radial-gradient(circle, var(--dot) 1px, transparent 1.5px) 0 0 / 32px 32px var(--paper);
       }
       main {
-        box-sizing: border-box;
-        max-width: min(30rem, 100vw - 2rem);
-        padding: 2.5rem;
+        padding: 32px;
+        border: 1px solid var(--line-soft);
         background: var(--paper);
-        box-shadow: 0.4rem 0.8rem 1.6rem rgb(0 0 0 / 0.45);
       }
       h1 {
-        margin: 0;
-        font-size: 2rem;
-        font-weight: 500;
-        line-height: 1.2;
+        font-size: 2.25rem;
       }
-      a {
-        color: var(--link);
+      p {
+        margin: 8px 0 24px;
+        color: var(--muted);
       }
-      a:focus-visible {
-        outline: 3px solid;
-        outline-offset: 4px;
+      .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
       }
     </style>
   </head>
   <body>
     <main>
-      <h1>This page is not in the album.</h1>
+      <h1>There is no page here</h1>
       <p>The address may have a typing mistake.</p>
-      <a href="/">Open the album</a>
+      <div class="links">
+        <a class="button main" href="/">See my projects</a>
+        <a class="button" href="/album/">Photo album</a>
+      </div>
     </main>
   </body>
 </html>

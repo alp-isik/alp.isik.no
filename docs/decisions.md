@@ -1,8 +1,32 @@
 # Decisions
 
-What the album does on purpose, and why.
+What the site does on purpose, and why.
 
-## The book
+## Two looks
+
+- **The black print is the front page, the photo album is one click away.** The black print shows how the apps work inside, and that is what a developer looks for. The album shows the same projects as a story.
+- **The switch stands next to the ways to reach me, on the first page of each look**, with the same words. The look that is open has a small square.
+- **Old addresses still work.** The album stood at `/` first, so `/#lever` opens that page of the album. The black print stood at `/black-print/` for a short time, so that leads to the front page.
+- **Each look has its own files, and both show the same films and pictures.** A fact that stands in both must be the same: `tests/two-looks.spec.js` compares them.
+
+## The black print
+
+- **Everything is drawn in one color.** The only color is in the apps and in my photo, so the eye goes there.
+- **The layers come apart one after the other**, and the slider always comes to rest at a whole layer. There is one view of it for everybody: a drag does not turn it.
+- **On a phone the layers stand below each other**, and stay closed until a tap: the page is long enough.
+- **One line divides the page into its parts**, with the same room above and below it. It is brighter than the lines inside a project.
+- **The line of years is to scale**, so it shows what ran at the same time. What did not run at the time of the handle goes out of the light, but its words stay easy to read.
+- **It is dark by day too.** A blueprint has one color of paper.
+
+### Its details
+
+- **Each project has one detail to play with**, under the words "How it works". It shows how one hard thing works, with the rules and the numbers of the real app, and never something the app does not do. When an app changes that rule, change its file in `site/black-print/js/details/` too.
+- **On the globe the city stays in view and the light moves over it.** In the app it is the other way round: the light stands still. Here the line between day and night must cross the city when the sun crosses the horizon in the picture next to it.
+- **The land is one bit for each dot** (3 KB), from the world map of Postcard Earth, whose coasts are from Natural Earth (public domain): `scripts/globe/make-land.py`.
+- **Only the answer can be cut, not the log on its way there.** A log that never arrives is the easy case: nothing was saved.
+- **A detail out of view draws nothing.**
+
+## The book of the album
 
 - **The shut album is seen from right above.** Only a little of its thickness looks out at the open side, nothing at the foot.
 - **The shut album lies in the middle of the screen, with nothing next to it.** The book itself is the button. It slides over while its cover turns, so the open book is in the middle too.
@@ -17,13 +41,13 @@ What the album does on purpose, and why.
 - **The picture comes first, then the buttons**, on every page of an app.
 - **The tabs stand at the side of the book**, and a far tab flips through all the pages on the way.
 
-## What moves
+## What moves in the album
 
 - **Only the real apps move.** The pencil drawings are part of the paper: they never draw themselves, fade in or load late.
 - **Only `transform` and `opacity` change while a page turns.** The site must be smooth on a normal laptop and phone, so there is no video that follows the scroll.
 - **Reduced motion is respected:** no turns, no slides, and the films wait for a click.
 
-## The desk
+## The desk of the album
 
 - **Everything has its real size.** One scale for the whole desk comes from the height of the shut album (36 cm), and the real sizes stand in one table in `scripts/pictures/desk.py`. A new thing gets one line there. A big thing may lie partly outside of the window, but nothing covers the book, a tab, a switch or another thing. The tabs lie over the edge of the saucer: next to them the window would cut the cup in half.
 - **A phone and an upright tablet show only the album.** There is no room next to it, and tiny things would look wrong.
@@ -37,14 +61,15 @@ What the album does on purpose, and why.
 ## The words
 
 - **Plain and short.** A line that needs a second read goes.
-- **One code link for each app: "Read the code".** No links to single files, tests or docs.
+- **One code link for each app: "Read the code".** Only the black print also links to single files: from the lines of code that it shows, at the commit they are from.
 - **"What I work with" is four plain lists.**
-- **Handwriting only on the pictures.** The text on the pages is Fraunces in its roundest cut (SOFT 100): easy to read.
+- **In the album, handwriting only on the pictures.** The text on the pages is Fraunces in its roundest cut (SOFT 100): easy to read.
 
 ## The code
 
-- **No framework and no build step.** It is one page, so plain files are the simplest thing that works.
-- **Without its script the page still shows Hello**, with the mail and the links: also when the script breaks at its start or takes longer than 6 seconds. The rest needs the script, so it stays away.
+- **No framework and no build step.** It is two pages, so plain files are the simplest thing that works.
+- **Without its script the black print shows everything but the projects**, and says where their code is.
+- **Without its script the album still shows Hello**, with the mail and the links: also when the script breaks at its start or takes longer than 6 seconds. The rest needs the script, so it stays away.
 - **It is live on GitHub Pages.** The site is only files, so it needs no server of its own.
-- **All pages are in one HTML file**, so a screen reader and a search engine find every word.
+- **All pages of the album are in one HTML file**, so a screen reader and a search engine find every word.
 - **The pictures of the book and the desk come from scripts.** Never edit one by hand: change the script or the painting, and run it again.

@@ -1,6 +1,6 @@
 // The puzzle cube as a visitor uses it: with the mouse, the keyboard and a finger. What it shows is read from the picture on the screen.
 import { expect, test } from '@playwright/test';
-import { onScreen } from '../site/js/cube-draw.js';
+import { onScreen } from '../site/album/js/cube-draw.js';
 import {
   FACES,
   colorsOf,
@@ -12,7 +12,7 @@ import {
   solved,
   turn,
   turnOf,
-} from '../site/js/cube-state.js';
+} from '../site/album/js/cube-state.js';
 
 const WIDE = { width: 1440, height: 900 };
 const LOOK = multiply(rotation(0, -26), rotation(1, -32)); // how it lies in the hand after it opened
@@ -21,7 +21,7 @@ const SEEN = ['U', 'F', 'R'];
 const cubeOnDesk = (page) => page.getByRole('button', { name: 'Pick up the puzzle cube' });
 const box = (page) => page.getByRole('dialog', { name: 'Puzzle cube' });
 
-async function openCube(page, address = '/#hello') {
+async function openCube(page, address = '/album/#hello') {
   await page.goto(address);
   await page.waitForFunction(() => !('loading' in document.documentElement.dataset));
   await cubeOnDesk(page).click();
@@ -112,7 +112,7 @@ test('nothing of the cube loads before the click', async ({ page }) => {
     'request',
     (request) => /cube[^/]*\.(js|css)$/.test(request.url()) && asked.push(request.url().split('/').pop()),
   );
-  await page.goto('/#hello');
+  await page.goto('/album/#hello');
   await page.waitForLoadState('networkidle');
   await cubeOnDesk(page).hover();
   await page.waitForTimeout(300);
@@ -337,7 +337,7 @@ test('Back closes it and stays on the page, and Forward opens it again', async (
 });
 
 test('after Escape, also when it opens and closes fast, one Back goes to the page before', async ({ page }) => {
-  await page.goto('/#hello');
+  await page.goto('/album/#hello');
   await page.waitForFunction(() => !('loading' in document.documentElement.dataset));
   await page.keyboard.press('ArrowRight');
   await expect(page.locator('html')).toHaveAttribute('data-open', 'postcard-earth');
@@ -360,7 +360,7 @@ test('after Escape, also when it opens and closes fast, one Back goes to the pag
 });
 
 test('after a reload with the cube open, one Back goes to the page before', async ({ page }) => {
-  await page.goto('/#hello');
+  await page.goto('/album/#hello');
   await page.waitForFunction(() => !('loading' in document.documentElement.dataset));
   await page.keyboard.press('ArrowRight');
   await expect(page.locator('html')).toHaveAttribute('data-open', 'postcard-earth');
@@ -515,7 +515,7 @@ test('an arrow in the slow turn of a solved cube takes one step from there', asy
 
 test('with reduced motion it opens, turns and closes at once', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/#hello');
+  await page.goto('/album/#hello');
   await cubeOnDesk(page).click();
   await expect(box(page)).toBeVisible();
   expect(await page.locator('.cube-box canvas').evaluate((e) => e.style.transform)).toBe('');
@@ -527,7 +527,7 @@ test('with reduced motion it opens, turns and closes at once', async ({ page }) 
 });
 
 test('when its files do not come, the next click tries again', async ({ page }) => {
-  await page.goto('/#hello');
+  await page.goto('/album/#hello');
   for (const file of ['cube.js', 'cube.css']) {
     await page.route(`**/${file}`, (route) => route.abort());
     const failed = page.waitForEvent('requestfailed');

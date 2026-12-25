@@ -1,8 +1,8 @@
 """Makes the desk of the album: python scripts/pictures/desk.py
 
 Oak by day and by night, and each thing on it, cut out of its painting (art/desk) with its shadow in the picture:
-a contact shadow under it, and a soft one away from the light. The pictures go to site/img/desk, their sizes into
-site/index.html. By day the light comes from a window at the upper left, at night from the lamp at the upper right.
+a contact shadow under it, and a soft one away from the light. The pictures go to site/album/img/desk, their sizes into
+site/album/index.html. By day the light comes from a window at the upper left, at night from the lamp at the upper right.
 """
 
 import pathlib
@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = pathlib.Path(__file__).parents[2]
 ART = ROOT / "art" / "desk"
-OUT = ROOT / "site" / "img" / "desk"
+OUT = ROOT / "site" / "album" / "img" / "desk"
 
 # The real size of everything on the desk, in cm. The page takes one scale from the album (--cm in album.css), so a new
 # thing only needs its line here. The width is that of the painted thing, as it lies on the desk.
@@ -311,7 +311,7 @@ def stacked_cube():
 
 
 def write_sizes():
-    page = ROOT / "site" / "index.html"
+    page = ROOT / "site" / "album" / "index.html"
     html = page.read_text(encoding="utf8")
     for name, (width, height, pad) in sizes.items():
         style = f"--iw: {width}; --ih: {height}; --p: {pad}"

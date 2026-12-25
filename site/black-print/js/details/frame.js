@@ -27,7 +27,7 @@ export const makeMeasured = (measured) => make('p', { class: 'measured' }, make(
 // A detail gives { parts }, and when it needs them draw, which runs when its size changes, onShow and onHide: nothing is drawn
 // while it is out of view.
 // measured stands in the head when no hard part follows it.
-export function makeDetail({ id, detail, hardPart, measured }, letter) {
+export function makeDetail({ id, detail, hardPart, measured }) {
   const { parts, draw, onShow, onHide } = DETAILS[detail.kind]();
   const paper = make('div', { class: `detail-paper ${detail.kind}` }, ...parts);
   let isInView = false;
@@ -47,12 +47,7 @@ export function makeDetail({ id, detail, hardPart, measured }, letter) {
     make(
       'header',
       { class: 'detail-head' },
-      make(
-        'h4',
-        { id: titleId },
-        make('span', { class: 'detail-letter', 'aria-hidden': 'true' }, letter),
-        detail.title,
-      ),
+      make('div', {}, make('p', { class: 'detail-label' }, 'How it works'), make('h4', { id: titleId }, detail.title)),
       make('p', {}, detail.text),
       ...(measured && !hardPart ? [makeMeasured(measured)] : []),
     ),
