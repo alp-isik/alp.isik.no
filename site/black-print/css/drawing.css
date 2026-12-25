@@ -1,5 +1,6 @@
 /* The layers of a project on drawing paper. --open says how far they are apart: at 0 the app faces you in the middle and
-   its layers lie behind it, at 1 it stands at the front right and the layers stand apart behind it. All sizes are parts of
+   its layers lie behind it, at 1 it stands at the front right and the layers stand apart behind it. In between they come out
+   one after the other. All sizes are parts of
    the paper (--unit, 48 across), so the drawing is the same in every window. The texts, the bar, the ruler and the hard
    part stand on the same columns. */
 @property --open {
@@ -182,8 +183,8 @@
 }
 
 /* What lies closed is out of reach, also for the keyboard. It goes when the layers have arrived. */
-.drawing:not([data-parts]) .pane .part,
-.drawing:not([data-state='open']) li:not(:first-child) .layer-text {
+.layers-across li:not([data-out]) .pane .part,
+.layers-across li:not(:first-child, [data-out]) .layer-text {
   visibility: hidden;
 }
 
@@ -194,6 +195,8 @@
 @media (min-width: 1000px) {
   .drawing {
     --paper-tall: 20; /* in units, like all numbers here */
+    /* How many layers are out from behind the app */
+    --out: calc(var(--open) * var(--gaps));
   }
   .drawing[data-moving] {
     transition: --open var(--move-time) var(--calm);
@@ -241,33 +244,33 @@
     left: 0;
     width: calc(var(--wide) * var(--unit));
     height: calc(var(--tall) * var(--unit));
-    /* From its place closed to its place open, in a straight line */
+    /* The app and all its layers turn together, while the first layer comes out. The others hide behind that one, and
+       slide on until each has its own place. */
+    --turned: min(1, var(--out));
+    --place: min(var(--index), max(1, var(--out)));
+    --hidden: calc(var(--index) - var(--place));
     --closed-left: calc((48 - var(--wide) * var(--grow)) / 2 - var(--behind) * var(--peek));
     --closed-top: calc((var(--paper-tall) - var(--closed-tall)) / 2 - var(--behind) * var(--peek));
-    --open-left: calc(var(--edge) + (var(--gaps) - var(--index)) * var(--step));
-    --open-top: calc(var(--paper-tall) - 1 - var(--tall) - var(--index) * var(--drop));
-    --left: calc(var(--closed-left) + (var(--open-left) - var(--closed-left)) * var(--open));
-    --top: calc(var(--closed-top) + (var(--open-top) - var(--closed-top)) * var(--open));
+    --open-left: calc(var(--edge) + (var(--gaps) - var(--place)) * var(--step) - var(--hidden) * var(--peek));
+    --open-top: calc(var(--paper-tall) - 1 - var(--tall) - var(--place) * var(--drop) - var(--hidden) * var(--peek));
+    --left: calc(var(--closed-left) + (var(--open-left) - var(--closed-left)) * var(--turned));
+    --top: calc(var(--closed-top) + (var(--open-top) - var(--closed-top)) * var(--turned));
     transform: translate(calc(var(--left) * var(--unit)), calc(var(--top) * var(--unit)))
       matrix(
-        calc(var(--grow) + (var(--along) - var(--grow)) * var(--open)),
-        calc(-1 * var(--rise) * var(--open)),
+        calc(var(--grow) + (var(--along) - var(--grow)) * var(--turned)),
+        calc(-1 * var(--rise) * var(--turned)),
         0,
-        calc(var(--grow) + (1 - var(--grow)) * var(--open)),
+        calc(var(--grow) + (1 - var(--grow)) * var(--turned)),
         0,
         0
       );
     transform-origin: 0 0;
   }
-  /* The parts keep to the side that the layer in front leaves in view, also on the way */
+  /* The parts keep to the side that the layer in front leaves in view */
   .pane:not(.screen) {
-    --in-view: calc(
-      (var(--peek) + (var(--step) - var(--peek)) * var(--open)) /
-        (var(--grow) + (var(--along) - var(--grow)) * var(--open))
-    );
     gap: calc(0.25 * var(--unit));
     padding: calc(0.35 * var(--unit));
-    padding-right: calc(max(0, var(--wide) - var(--in-view)) * var(--unit) + 0.35 * var(--unit));
+    padding-right: calc(max(0, var(--wide) - var(--step) / var(--along)) * var(--unit) + 0.35 * var(--unit));
   }
   .pane .part {
     padding: 0 4px;
@@ -280,18 +283,22 @@
   .pane[data-draw='path'] .part:has(+ .part)::after {
     height: calc(0.25 * var(--unit) + 1px);
   }
-  /* The parts fade in from the second dent to the third: before that the layer in front cuts their words off */
-  .pane .part {
-    opacity: clamp(0, 3 * var(--open) - 1, 1);
+  /* The parts of a layer, its text and the line to it fade in at the end of its way: before that the layer in front cuts
+     the words off. The text of the app comes with the first layer. The room of the texts is always there. */
+  .layers-across li,
+  .lines :is(.leader, .dot) {
+    --shown: clamp(0, 2.5 * (var(--out) - max(0, var(--index) - 1)) - 1.5, 1);
   }
-  /* The texts and their lines come from the third dent to the last one. Their room is always there. */
+  .pane .part {
+    opacity: var(--shown);
+  }
   .layer-text {
     padding: 18px calc(1.2 * var(--unit)) 0 0;
   }
   .drawing :is(.layer-text, .leader, .dot) {
-    opacity: clamp(0, 3 * var(--open) - 2, 1);
+    opacity: var(--shown);
   }
-  .drawing:not([data-state='open']) .layer-text {
+  .layers-across li:not([data-out]) .layer-text {
     visibility: hidden;
   }
   .drawing[data-moving] .layer-text {
@@ -349,16 +356,16 @@
   position: relative;
 }
 
-/* 36 small ticks, and a long one at each dent */
+/* A long tick at each dent, and 12 small steps from one to the next */
 .scale::before {
   content: '';
   position: absolute;
   inset: 12px -0.5px 21px;
   border-bottom: 1px solid var(--line);
   background:
-    repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px calc((100% - 1px) / 3)),
-    repeating-linear-gradient(90deg, var(--line-soft) 0 1px, transparent 1px calc((100% - 1px) / 36)) bottom / 100% 6px
-      no-repeat;
+    repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px calc((100% - 1px) / var(--gaps))),
+    repeating-linear-gradient(90deg, var(--line-soft) 0 1px, transparent 1px calc((100% - 1px) / 12 / var(--gaps)))
+      bottom / 100% 6px no-repeat;
 }
 
 /* The dents: a ring on the line at each long tick, 9px wide */
@@ -367,7 +374,7 @@
   position: absolute;
   inset: 18px -4.5px 17px;
   background: radial-gradient(circle at 4.5px 50%, var(--paper) 2.5px, var(--line) 3px 4px, transparent 4.5px) 0 0 /
-    calc((100% - 9px) / 3) 100% repeat-x;
+    calc((100% - 9px) / var(--gaps)) 100% repeat-x;
 }
 
 /* The middle of the handle stands on the first tick and on the last one */

@@ -1,7 +1,7 @@
 // The layers of one app as a stack that comes apart. One number, --open, says how far: at 0 the app faces you in the middle
-// and its layers lie behind it, at 1 it stands at the front right and the layers stand apart behind it. css/drawing.css
-// makes the place of each layer from it. The visitor drags it on a ruler with dents in it, and it always comes to rest in
-// one. On a phone the layers stand below each other, app first, and a button opens and closes them.
+// and its layers lie behind it, at 1 it stands at the front right and the layers stand apart behind it. In between they
+// come out one after the other. css/drawing.css makes the place of each layer from it. The visitor drags it on a ruler
+// with a dent for each layer, and it always comes to rest in one. On a phone the layers stand below each other, app first, and a button opens and closes them.
 import { openCode } from './code-box.js';
 import { make, prefersCalm } from './make.js';
 import { circle, cutLine, line, paint, readCorners, toPoint } from './shapes.js';
@@ -15,15 +15,10 @@ const BESIDE = 8;
 const BORDER = 1;
 // The places of the corners in the list of a layer.
 const [UPPER_RIGHT, LOWER_RIGHT, LOWER_LEFT] = [1, 2, 3];
-// From one dent of the ruler to the next one. Each dent shows more: the app, its layers, the parts in them, the texts.
-// The long ticks and what fades in between two dents (css/drawing.css) go by the same thirds.
-const DENT = 1 / 3;
 // How wide the handle of the slider is, in pixels: --handle in css/drawing.css.
 const HANDLE = 16;
 // How long the layers need for no way at all, and for all of it.
-const MOVE_MS = { least: 250, most: 900 };
-
-const findDent = (amount) => Math.round(amount / DENT) * DENT;
+const MOVE_MS = { least: 250, most: 1200 };
 
 function makeScreen({ film, picture, pictureText }) {
   const video = make('video', {
@@ -117,18 +112,11 @@ function makeRuler({ name }) {
     step: 'any',
     value: 0,
     'aria-label': `Layers of ${name}`,
-    'aria-valuetext': sayAmount(0),
   });
   const assembled = makeEnd('Assembled');
   const exploded = makeEnd('Exploded');
   const ruler = make('div', { class: 'ruler' }, assembled, make('div', { class: 'scale' }, slider), exploded);
   return { ruler, slider, assembled, exploded };
-}
-
-function sayAmount(amount) {
-  if (amount === 0) return 'Assembled';
-  if (amount === 1) return 'Exploded';
-  return amount < 0.5 ? 'A little apart' : 'Almost exploded';
 }
 
 // Where a step stands: on the screen, or at the edge of a part where the light comes in, so it does not cover the word.
@@ -173,7 +161,9 @@ function drawLeaders(corners, texts, origin) {
   return corners.flatMap(([, , , corner], index) => {
     const text = texts[index].getBoundingClientRect();
     const end = [text.left - origin.left + BORDER, text.top - origin.top + 13];
-    return [line('leader', [corner, end]), circle('dot', corner, 3)];
+    const leader = [line('leader', [corner, end]), circle('dot', corner, 3)];
+    // It shows together with the text of its layer.
+    return leader.map(([tag, attributes]) => [tag, { ...attributes, style: `--index:${index}` }]);
   });
 }
 
@@ -200,11 +190,13 @@ export function makeDrawing(project, onClose) {
   const under = make('svg', { class: 'lines', 'aria-hidden': 'true' });
   const over = make('svg', { class: 'lines over', 'aria-hidden': 'true' });
   const ratio = project.screen.width / project.screen.height;
+  // One dent for the app alone, and one for each layer that comes out from behind it.
+  const gaps = layers.length - 1;
+  const findDent = (value) => Math.round(value * gaps) / gaps;
   // data-state: "waiting" until it came into view, then "closed" at 0 and "open" from there on.
-  // data-parts: the parts in the layers show, so their buttons can be used.
   const element = make(
     'div',
-    { class: 'drawing', 'data-state': 'waiting', style: `--ratio:${ratio};--gaps:${layers.length - 1}` },
+    { class: 'drawing', 'data-state': 'waiting', style: `--ratio:${ratio};--gaps:${gaps}` },
     under,
     make('ol', { class: 'layers-across', id: `layers-${project.id}` }, ...layers),
     over,
@@ -229,13 +221,19 @@ export function makeDrawing(project, onClose) {
     paint(over, [...(stands && trace ? [trace.way] : []), ...(trace ? trace.light : [])]);
   }
 
+  function sayAmount() {
+    if (amount === 0) return 'Assembled';
+    return amount === 1 ? 'Exploded' : `Open to: ${project.layers[Math.ceil(amount * gaps)].name}`;
+  }
+
   function setAmount(value) {
     amount = value;
     element.style.setProperty('--open', amount);
     element.dataset.state = amount > 0 ? 'open' : 'closed';
-    element.toggleAttribute('data-parts', amount > DENT);
+    // Only what is out can be used. The text of the app comes with the first layer.
+    layers.forEach((layer, index) => layer.toggleAttribute('data-out', amount * gaps > Math.max(0, index - 1)));
     toggle.setAttribute('aria-expanded', amount > 0);
-    slider.setAttribute('aria-valuetext', sayAmount(amount));
+    slider.setAttribute('aria-valuetext', sayAmount());
   }
 
   // Moves by itself, and is done when all layers stand still. The lines and the slider follow the layers.
@@ -258,6 +256,9 @@ export function makeDrawing(project, onClose) {
     await Promise.allSettled(moving.map(({ finished }) => finished));
     if (move === latestMove) element.removeAttribute('data-moving');
   }
+
+  setAmount(0);
+  element.dataset.state = 'waiting';
 
   let opening = null;
   function glideTo(value) {
@@ -301,7 +302,7 @@ export function makeDrawing(project, onClose) {
   // A key goes one dent further. Home and End go all the way.
   function findNextDent(value) {
     if (value === 0 || value === 1) return value;
-    const next = findDent(amount + (value > shown ? DENT : -DENT));
+    const next = findDent(amount + (value > shown ? 1 : -1) / gaps);
     return Math.min(1, Math.max(0, next));
   }
 

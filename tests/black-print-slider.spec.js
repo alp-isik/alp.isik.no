@@ -1,4 +1,5 @@
-// The slider under a drawing of the black print: free in the hand, and at rest only in one of its four dents.
+// The slider under a drawing of the black print: free in the hand, and at rest only in a dent.
+// Each dent pulls one more layer out from behind the app.
 import { expect, test } from '@playwright/test';
 
 test.use({ viewport: { width: 1600, height: 900 } });
@@ -61,12 +62,12 @@ test('a key goes one dent further, Home and End go all the way', async ({ page }
   const { slider } = await openDrawing(page);
   await slider.focus();
   for (const [key, dent, words] of [
-    ['ArrowLeft', 2 / 3, 'Almost exploded'],
-    ['ArrowDown', 1 / 3, 'A little apart'],
-    ['ArrowRight', 2 / 3, 'Almost exploded'],
+    ['ArrowLeft', 2 / 3, 'Open to: The server'],
+    ['ArrowDown', 1 / 3, 'Open to: The logic'],
+    ['ArrowRight', 2 / 3, 'Open to: The server'],
     ['Home', 0, 'Assembled'],
     ['ArrowLeft', 0, 'Assembled'],
-    ['ArrowUp', 1 / 3, 'A little apart'],
+    ['ArrowUp', 1 / 3, 'Open to: The logic'],
     ['End', 1, 'Exploded'],
     ['ArrowRight', 1, 'Exploded'],
   ]) {
@@ -92,14 +93,29 @@ test('with less motion it is in the dent at once', async ({ page }) => {
   await expectRest(slider, 1 / 3);
 });
 
-test('a part that does not show cannot be reached', async ({ page }) => {
+test('each dent shows one layer more, and the rest cannot be reached', async ({ page }) => {
   const { drawing, slider } = await openDrawing(page);
-  const code = drawing.locator('button.has-code').first();
+  const parts = { logic: 'Points', server: 'middleware', data: 'users' };
+  const texts = ['What you see', 'The logic', 'The server', 'The data'];
   await slider.focus();
-  await page.keyboard.press('ArrowLeft');
-  await expectRest(slider, 2 / 3);
-  await expect(code).toBeVisible();
-  await page.keyboard.press('ArrowLeft');
-  await expectRest(slider, 1 / 3);
-  await expect(code).toBeHidden();
+  for (const [dent, out] of [
+    [1, 3],
+    [2 / 3, 2],
+    [1 / 3, 1],
+    [0, 0],
+  ]) {
+    if (dent < 1) await page.keyboard.press('ArrowLeft');
+    await expectRest(slider, dent);
+    for (const [index, name] of Object.values(parts).entries()) {
+      const part = drawing.locator(`.part[data-name="${name}"]`);
+      await expect(part).toBeVisible({ visible: index < out });
+      // The browser rounds: 0.999997 is all of it.
+      const opacity = Number(await part.evaluate((element) => getComputedStyle(element).opacity));
+      expect(opacity).toBeCloseTo(index < out ? 1 : 0, 3);
+    }
+    for (const [index, name] of texts.entries()) {
+      // The text of the app comes with the first layer.
+      await expect(drawing.getByRole('heading', { name })).toBeVisible({ visible: Math.max(1, index) <= out });
+    }
+  }
 });
