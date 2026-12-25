@@ -1557,6 +1557,43 @@ h1 > img {
   outline-color: #14436e;
 }
 
+/* The switch of looks, next to the ways to reach him, as on the black print. In the book it stands beside the postcard */
+.looks {
+  position: absolute;
+  bottom: 2.4rem;
+  left: 25.3rem;
+  color: var(--plain);
+  font-size: 1.08rem;
+  line-height: 1.2;
+}
+.looks ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.looks li > * {
+  display: flex;
+  align-items: center;
+  min-height: 2.2rem;
+  color: inherit;
+  white-space: nowrap;
+}
+.looks a {
+  text-underline-offset: 0.25em;
+  text-decoration-thickness: 1px;
+}
+.looks a:hover {
+  color: var(--ink);
+  text-decoration-thickness: 2px;
+}
+.looks [aria-current]::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.4rem;
+  background: currentcolor;
+}
+
 /* ---- About me ---- */
 .me {
   width: 15.6rem;
@@ -2560,6 +2597,18 @@ button.thing:active > img:first-child {
     aspect-ratio: auto;
     min-height: 12.6rem;
   }
+  .looks {
+    position: static;
+    margin: -0.4rem 0 0;
+    font-size: 1.12rem;
+  }
+  .looks ul {
+    display: flex;
+    gap: 1.6rem;
+  }
+  .looks li > * {
+    min-height: max(44px, 2.75rem);
+  }
   .note {
     font-size: 1.35rem;
     text-wrap: balance;
@@ -2734,5 +2783,14 @@ button.thing:active > img:first-child {
   .stamp {
     height: 2.7rem !important;
     width: 3.6rem !important;
+  }
+}
+/* The shortest phones: a smaller photo leaves the switch of looks its room */
+@media (max-width: 599px) and (max-height: 660px) {
+  .photo {
+    width: 8.2rem;
+  }
+  h1 {
+    max-width: 10.5rem;
   }
 }

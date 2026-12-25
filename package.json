@@ -2,7 +2,7 @@
   "name": "alp.isik.no",
   "version": "1.0.0",
   "private": true,
-  "description": "My portfolio: a photo album on a desk, with my projects in it.",
+  "description": "My portfolio in two looks: the black print, a drawing of each project in its layers, and a photo album on a desk.",
   "type": "module",
   "engines": {
     "node": ">=22"

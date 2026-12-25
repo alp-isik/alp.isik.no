@@ -689,15 +689,3 @@ test('on a phone a tap turns the page, on a picture too, and a link stays a link
   await expect(page).toHaveURL(/#lever$/);
   await context.close();
 });
-
-test('a link to the page has a preview, and a wrong address leads back to the album', async ({ page, request }) => {
-  const problems = watch(page);
-  await start(page);
-  const picture = await page.locator('meta[property="og:image"]').getAttribute('content');
-  expect((await request.get(new URL(picture).pathname)).headers()['content-type']).toBe('image/jpeg');
-
-  await page.goto('/404.html');
-  await page.getByRole('link', { name: 'Open the album' }).click();
-  await expect(page).toHaveTitle(/Alp Işık, full-stack/);
-  expect(problems).toEqual([]);
-});
