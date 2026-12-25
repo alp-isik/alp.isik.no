@@ -10,6 +10,7 @@
 //   action    optional: one thing a person does, step by step through the layers (1 is the top). A step stands on a
 //             `part`, or on the screen `at` a place (0 to 1 across, 0 to 1 down). `film` plays from one second to
 //             another, `picture` takes the place of the film, and `code` is the real name or address of the step
+//   detail    optional: one hard thing to play with, drawn by the file of its `kind` in details/
 //   hardPart  optional: a real problem, and how it was solved
 //   measured  optional: one number that was measured
 export const projects = [
@@ -67,6 +68,11 @@ export function getSunPlace(hour, sunTimes) {
         parts: ['land', 'climate', 'waves', 'globe'],
       },
     ],
+    detail: {
+      kind: 'globe',
+      title: 'Day and night, right now',
+      text: 'Pick a city, turn the globe, drag the hour. The height of the sun decides the light in every painting.',
+    },
     hardPart: {
       problem: 'A painting is flat. It does not know where snow can land, or which window has a lamp behind it.',
       answer:

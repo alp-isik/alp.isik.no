@@ -45,12 +45,18 @@
     <link rel="stylesheet" href="black-print/css/projects.css" />
     <link rel="stylesheet" href="black-print/css/drawing.css" />
     <link rel="stylesheet" href="black-print/css/action.css" />
+    <link rel="stylesheet" href="black-print/css/details/frame.css" />
+    <link rel="stylesheet" href="black-print/css/details/globe.css" />
     <link rel="stylesheet" href="black-print/css/code-box.css" />
     <link rel="stylesheet" href="black-print/css/about.css" />
     <link rel="stylesheet" href="black-print/css/years.css" />
     <link rel="stylesheet" href="black-print/css/first-visit.css" />
     <link rel="modulepreload" href="black-print/js/action.js" />
     <link rel="modulepreload" href="black-print/js/code-box.js" />
+    <link rel="modulepreload" href="black-print/js/details/frame.js" />
+    <link rel="modulepreload" href="black-print/js/details/globe.js" />
+    <link rel="modulepreload" href="black-print/js/details/land.js" />
+    <link rel="modulepreload" href="black-print/js/details/sun.js" />
     <link rel="modulepreload" href="black-print/js/drawing.js" />
     <link rel="modulepreload" href="black-print/js/films.js" />
     <link rel="modulepreload" href="black-print/js/make.js" />
@@ -111,57 +117,59 @@
       </section>
 
       <section class="way" aria-labelledby="way-title">
-        <h2 id="way-title">How I got here</h2>
-        <!-- Drawn to scale: each part starts at its month, counted from January 2017 (black-print/css/years.css) -->
-        <div class="year-ruler" aria-hidden="true">
-          <span>2017</span>
-          <span>2018</span>
-          <span>2019</span>
-          <span>2020</span>
-          <span>2021</span>
-          <span>2022</span>
-          <span>2023</span>
-          <span>2024</span>
-          <span>2025</span>
-          <span>2026</span>
-          <span>2027</span>
-          <b>now</b>
+        <div class="way-head">
+          <h2 id="way-title">How I got here</h2>
+          <p id="way-at"></p>
+        </div>
+        <!-- Drawn to scale: --from and --to are months since January 2017 (black-print/css/years.css) -->
+        <div class="year-ruler" id="year-ruler">
+          <span aria-hidden="true">2017</span>
+          <span aria-hidden="true">2018</span>
+          <span aria-hidden="true">2019</span>
+          <span aria-hidden="true">2020</span>
+          <span aria-hidden="true">2021</span>
+          <span aria-hidden="true">2022</span>
+          <span aria-hidden="true">2023</span>
+          <span aria-hidden="true">2024</span>
+          <span aria-hidden="true">2025</span>
+          <span aria-hidden="true">2026</span>
+          <span aria-hidden="true">2027</span>
         </div>
         <ol class="years">
-          <li style="--row: 1; --from: 8; --months: 46; --room: 55">
+          <li style="--row: 1; --from: 8; --to: 54; --room: 55">
             <p class="date">2017 - 2021</p>
             <h3>Journalism</h3>
-            <p>A bachelor’s degree in Kastamonu, Turkey.</p>
+            <p>A bachelor’s degree in Kastamonu, Turkey</p>
           </li>
-          <li style="--row: 2; --from: 25; --months: 5; --room: 31">
+          <li style="--row: 2; --from: 25; --to: 30; --room: 30">
             <p class="date">spring 2019</p>
             <h3>Poland</h3>
-            <p>An Erasmus exchange in Radom. In 2021 I was back in Poland for an internship.</p>
+            <p>An Erasmus exchange</p>
           </li>
-          <li style="--row: 2; --from: 56; --months: 8; --room: 16">
+          <li style="--row: 2; --from: 56; --to: 64; --room: 15">
             <p class="date">2021 - 2022</p>
             <h3>Call center</h3>
-            <p>Turkish Airlines: English calls first, then the difficult cases.</p>
+            <p>Turkish Airlines</p>
           </li>
-          <li style="--row: 1; --from: 64; --months: 7; --room: 26">
+          <li style="--row: 1; --from: 64; --to: 71; --room: 25">
             <p class="date">2022</p>
             <h3>Cabin crew</h3>
-            <p>More than 100 flights. I still know where the exits are.</p>
+            <p>100+ flights. I still know the exits.</p>
           </li>
-          <li style="--row: 2; --from: 72; --months: 18; --room: 31">
+          <li style="--row: 2; --from: 72; --to: 90; --room: 30">
             <p class="date">2023 - 2024</p>
             <h3>Learning Norwegian</h3>
-            <p>A new country, and a new language. Now I speak it at level B2.</p>
+            <p>New country, new language: B2 now</p>
           </li>
-          <li style="--row: 1; --from: 90; --months: calc(var(--now) - 90); --room: 42">
+          <li style="--row: 1; --from: 90; --to: var(--now); --room: 42">
             <p class="date">since 2024</p>
             <h3>Starbucks</h3>
-            <p>Barista. I also made a staffing plan for my store, a one-month trial with a Node.js script.</p>
+            <p>Barista, and one month with my own staffing plan</p>
           </li>
-          <li style="--row: 2; --from: 103; --months: 23; --room: 29">
+          <li style="--row: 2; --from: 103; --to: 126; --room: 29">
             <p class="date">2025 - 2027</p>
             <h3>Noroff</h3>
-            <p>Back-end development. Year 1: an A on average. I finish in June 2027.</p>
+            <p>Back end, an A on average in year 1</p>
           </li>
         </ol>
       </section>

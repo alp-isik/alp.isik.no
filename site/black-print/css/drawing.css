@@ -327,7 +327,7 @@
 /* The ruler is the lower edge of the paper. It starts at the second column and ends at the last one, and 1px more on each
    side for half a tick. The words stand on the edge too, and cut it. */
 .ruler {
-  --handle: 16px;
+  --small: 12;
   position: absolute;
   z-index: 2;
   top: calc(var(--paper-tall) * var(--unit) - 22px);
@@ -353,10 +353,11 @@
 }
 
 .scale {
+  --handle: 16px;
   position: relative;
 }
 
-/* A long tick at each dent, and 12 small steps from one to the next */
+/* A long tick at each dent, and --small steps from one to the next */
 .scale::before {
   content: '';
   position: absolute;
@@ -364,7 +365,11 @@
   border-bottom: 1px solid var(--line);
   background:
     repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px calc((100% - 1px) / var(--gaps))),
-    repeating-linear-gradient(90deg, var(--line-soft) 0 1px, transparent 1px calc((100% - 1px) / 12 / var(--gaps)))
+    repeating-linear-gradient(
+        90deg,
+        var(--line-soft) 0 1px,
+        transparent 1px calc((100% - 1px) / var(--small) / var(--gaps))
+      )
       bottom / 100% 6px no-repeat;
 }
 
@@ -378,7 +383,7 @@
 }
 
 /* The middle of the handle stands on the first tick and on the last one */
-.scale input {
+:is(.scale, .year-ruler) input {
   position: absolute;
   z-index: 1; /* over the dents */
   inset: 0 calc(var(--handle) / -2);
@@ -390,16 +395,16 @@
   cursor: pointer;
 }
 
-.scale input:active {
+:is(.scale, .year-ruler) input:active {
   cursor: grabbing;
 }
 
-.scale input:focus-visible {
+:is(.scale, .year-ruler) input:focus-visible {
   outline-offset: -4px;
 }
 
 /* A browser drops a rule with a name that it does not know, so each one has its own */
-.scale input::-webkit-slider-thumb {
+:is(.scale, .year-ruler) input::-webkit-slider-thumb {
   width: var(--handle);
   height: 24px;
   border: 1px solid var(--ink);
@@ -408,7 +413,7 @@
   cursor: grab;
 }
 
-.scale input::-moz-range-thumb {
+:is(.scale, .year-ruler) input::-moz-range-thumb {
   box-sizing: border-box;
   width: var(--handle);
   height: 24px;
@@ -418,11 +423,11 @@
   cursor: grab;
 }
 
-.scale input:active::-webkit-slider-thumb {
+:is(.scale, .year-ruler) input:active::-webkit-slider-thumb {
   cursor: grabbing;
 }
 
-.scale input:active::-moz-range-thumb {
+:is(.scale, .year-ruler) input:active::-moz-range-thumb {
   cursor: grabbing;
 }
 

@@ -1,6 +1,7 @@
-// The projects, one wide section for each: what it is, the drawing of its layers, one action that runs through them, and
-// the hard part.
+// The projects, one wide section for each: what it is, the drawing of its layers, one action that runs through them, a
+// detail to play with, and the hard part.
 import { makeAction } from './action.js';
+import { makeDetail } from './details/frame.js';
 import { makeDrawing, PHONE } from './drawing.js';
 import { make, prefersCalm } from './make.js';
 
@@ -30,7 +31,7 @@ function makeHardPart({ hardPart, measured }) {
   );
 }
 
-function makeSection(project, onStart) {
+function makeSection(project, index, onStart) {
   const drawing = makeDrawing(project, () => action?.stop());
   const action =
     project.action &&
@@ -60,6 +61,7 @@ function makeSection(project, onStart) {
     ),
     ...(action ? [action.element] : []),
     drawing.element,
+    ...(project.detail ? [makeDetail(project, String.fromCharCode(65 + index))] : []),
     ...(project.hardPart ? [makeHardPart(project)] : []),
   );
   return { element, drawing };
@@ -72,7 +74,7 @@ export function showProjects(list, names, projects) {
     if (running !== action) running?.pause();
     running = action;
   };
-  const sections = projects.map((project) => makeSection(project, onStart));
+  const sections = projects.map((project, index) => makeSection(project, index, onStart));
   list.replaceChildren(...sections.map(({ element }) => element));
   names.append(...projects.map(({ id, name }) => make('li', {}, make('a', { href: `#project-${id}` }, name))));
 
