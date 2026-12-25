@@ -13,6 +13,8 @@ const BAR = 150;
 const BESIDE = 8;
 // The corners of a layer are inside its border, this much from its edge.
 const BORDER = 1;
+// The places of the corners in the list of a layer.
+const [UPPER_RIGHT, LOWER_RIGHT, LOWER_LEFT] = [1, 2, 3];
 
 function makeScreen({ film, picture, pictureText }) {
   const video = make('video', {
@@ -149,12 +151,12 @@ function findWay(panes, from, to) {
   return [from, through, { ...through, x: to.x }, to];
 }
 
-// The lines on which the layers slide out, from the upper right and the lower left corner to the same corner of the next
-// layer. The lines of the other two corners would run behind a layer and come out at the middle of its side.
+// The lines on which the layers slide out, from a corner to the same corner of the next layer. Not from the upper left
+// one: that line would run behind its own layer and come out at the middle of the side.
 function drawAssembly(corners) {
-  return corners.slice(1).flatMap(([, upperRight, , lowerLeft], index) => {
-    const [, upperRightBefore, , lowerLeftBefore] = corners[index];
-    return [line('assembly', [upperRightBefore, upperRight]), line('assembly', [lowerLeftBefore, lowerLeft])];
+  return corners.slice(1).flatMap((pane, index) => {
+    const before = corners[index];
+    return [UPPER_RIGHT, LOWER_RIGHT, LOWER_LEFT].map((corner) => line('assembly', [before[corner], pane[corner]]));
   });
 }
 
