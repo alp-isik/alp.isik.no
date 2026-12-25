@@ -6,7 +6,7 @@
     minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--between);
-  padding: 10px calc(var(--edge) * var(--unit));
+  padding: 10px calc(var(--edge) * var(--unit) - 1px); /* less the border, so it stands on the columns */
   border: 1px solid var(--grid-strong);
   border-bottom: 0;
 }

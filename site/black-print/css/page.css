@@ -48,6 +48,7 @@ body {
     400 1.0625rem/1.5 Jost,
     'Century Gothic',
     sans-serif;
+  overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
 }
 

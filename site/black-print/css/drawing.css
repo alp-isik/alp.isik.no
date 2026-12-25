@@ -435,20 +435,22 @@
   .pane[data-draw='path'] .part::after {
     display: none;
   }
+  /* The tools stand next to the name, and under it when the visitor has large text */
   .layer-text {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     gap: 2px 16px;
     padding-top: 8px;
   }
   .layer-text .tools {
-    grid-area: 1 / 2;
+    flex: 1 1 8rem;
     margin: 0;
     text-align: right;
   }
   .layer-text h4 + p {
-    grid-column: 1 / -1;
+    order: 1;
+    flex-basis: 100%;
   }
 }
 

@@ -4,8 +4,9 @@ import { makeAction } from './action.js';
 import { makeDrawing, PHONE } from './drawing.js';
 import { make, prefersCalm } from './make.js';
 
-// On the first visit the page draws itself first (css/first-visit.css).
-const WAIT_MS = document.documentElement.classList.contains('first-visit') ? 1500 : 300;
+// A drawing opens a moment after it came into view. On the first visit the page draws itself first (css/first-visit.css).
+const WAIT_MS = 300;
+const readyAt = document.documentElement.classList.contains('first-visit') ? performance.now() + 1500 : 0;
 
 // "Open it live" comes only when a stranger can open the app.
 function makeLinks({ name, links }) {
@@ -76,14 +77,16 @@ export function showProjects(list, names, projects) {
   names.append(...projects.map(({ id, name }) => make('li', {}, make('a', { href: `#project-${id}` }, name))));
 
   const drawings = new Map(sections.map(({ drawing }) => [drawing.element, drawing]));
-  // Each drawing opens by itself once, when it comes into view. On a phone it waits for a tap, so the page stays short.
+  // Each drawing opens by itself once, when it comes into view, and with less motion at once. On a phone it waits for a
+  // tap, so the page stays short.
   const opener = new IntersectionObserver(
     (entries) => {
       for (const { target, isIntersecting } of entries) {
         if (!isIntersecting) continue;
         opener.unobserve(target);
         const { open, isWaiting } = drawings.get(target);
-        setTimeout(() => isWaiting() && open(), prefersCalm() ? 0 : WAIT_MS);
+        const wait = Math.max(WAIT_MS, readyAt - performance.now());
+        setTimeout(() => isWaiting() && open(), wait);
       }
     },
     { rootMargin: '0px 0px -35% 0px' },
@@ -91,7 +94,10 @@ export function showProjects(list, names, projects) {
   const watch = () => {
     opener.disconnect();
     if (PHONE.matches) return;
-    for (const { drawing } of sections) if (drawing.isWaiting()) opener.observe(drawing.element);
+    for (const { drawing } of sections.filter(({ drawing }) => drawing.isWaiting())) {
+      if (prefersCalm()) drawing.open();
+      else opener.observe(drawing.element);
+    }
   };
   watch();
   PHONE.addEventListener('change', watch);
