@@ -47,11 +47,6 @@ def make(raw, name, crop=None, size=None, small=False):
 
 
 for time in ("day", "night"):
-    make(f"big-ben-{time}", f"postcard-earth/big-ben-{time}", size=(1080, 748))
-    make(f"ekeberg-{time}", f"postcard-earth/ekeberg-{time}")
-    for view in ("fjord", "london", "akerselva", "akerbrygge", "damstredet"):
-        make(f"{view}-{time}", f"postcard-earth/{view}-{time}", small=True)
-
     make(f"chorelog-list-{time}", f"chorelog/list-{time}")
     make(f"chorelog-points-{time}", f"chorelog/race-{time}", crop=(22, 560, 758, 1262))
     for view in ("points", "stats", "often"):
@@ -61,6 +56,3 @@ for time in ("day", "night"):
     for tram in ("oslo", "istanbul", "lisbon", "melbourne", "countryside"):
         name = f"pull-the-lever/tram-{tram}-{time}"
         make(f"tram-{tram}-{time}", name, crop=(45, 300, 1125, 992), size=(1000, 641), small=True)
-
-for season in ("autumn", "summer", "rain", "winter", "night"):
-    make(f"year-{season}", f"postcard-earth/year-{season}", small=True)

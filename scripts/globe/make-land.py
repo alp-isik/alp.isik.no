@@ -1,10 +1,11 @@
 """Makes the dots of the globe on the black print: which places of the Earth are land.
 
-It reads the world map of Postcard Earth, whose coasts come from Natural Earth (public domain), and writes one
+It reads the world map of Postcard Earth (the tag postcard-earth of the repo meanwhile), whose coasts come from Natural Earth (public domain), and writes one
 bit for each dot. The dots lie on rows, evenly far apart: getDots in site/black-print/js/details/globe.js
 walks over them in the same order.
 
-  python scripts/globe/make-land.py ../postcard-earth/public/globe/world-map.png
+  git -C ../meanwhile show postcard-earth:public/globe/world-map.png > raw/world-map.png
+  python scripts/globe/make-land.py raw/world-map.png
 """
 
 import base64

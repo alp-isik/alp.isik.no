@@ -31,3 +31,7 @@ The layers were the hard part. First they lay under each other, then flat next t
 The album is still there. A small switch goes from one look to the other.
 
 ![One tap on its way through the layers of ChoreLog](2026-12-25-black-print.webp)
+
+## Meanwhile comes first (December 25)
+
+Postcard Earth, my painted clock of the world, grew into another app: Meanwhile, the real Earth with live cameras. So it got its place here too. A film of the turning globe stands in front of its layers, and one button turns it to the night side, where the cities shine.
