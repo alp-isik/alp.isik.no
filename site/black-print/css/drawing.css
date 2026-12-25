@@ -182,12 +182,13 @@
 }
 
 /* What lies closed is out of reach, also for the keyboard. It goes when the layers have arrived. */
-.drawing:not([data-state='open']) :is(.pane .part, li:not(:first-child) .layer-text) {
+.drawing:not([data-parts]) .pane .part,
+.drawing:not([data-state='open']) li:not(:first-child) .layer-text {
   visibility: hidden;
 }
 
 .drawing[data-moving] .pane .part {
-  transition: visibility 900ms;
+  transition: visibility var(--move-time);
 }
 
 @media (min-width: 1000px) {
@@ -195,7 +196,7 @@
     --paper-tall: 20; /* in units, like all numbers here */
   }
   .drawing[data-moving] {
-    transition: --open 900ms var(--calm);
+    transition: --open var(--move-time) var(--calm);
   }
   .layers-across {
     /* As tall as the open stack has room for: one unit stays free above and below it */
@@ -258,11 +259,15 @@
       );
     transform-origin: 0 0;
   }
-  /* The parts keep to the side that the layer in front leaves in view */
+  /* The parts keep to the side that the layer in front leaves in view, also on the way */
   .pane:not(.screen) {
+    --in-view: calc(
+      (var(--peek) + (var(--step) - var(--peek)) * var(--open)) /
+        (var(--grow) + (var(--along) - var(--grow)) * var(--open))
+    );
     gap: calc(0.25 * var(--unit));
     padding: calc(0.35 * var(--unit));
-    padding-right: calc(max(0, var(--wide) - var(--step) / var(--along)) * var(--unit) + 0.35 * var(--unit));
+    padding-right: calc(max(0, var(--wide) - var(--in-view)) * var(--unit) + 0.35 * var(--unit));
   }
   .pane .part {
     padding: 0 4px;
@@ -275,22 +280,22 @@
   .pane[data-draw='path'] .part:has(+ .part)::after {
     height: calc(0.25 * var(--unit) + 1px);
   }
-  /* The parts fade in on the way: before that the layer in front cuts their words off */
+  /* The parts fade in from the second dent to the third: before that the layer in front cuts their words off */
   .pane .part {
-    opacity: clamp(0, 2.5 * var(--open) - 0.75, 1);
+    opacity: clamp(0, 3 * var(--open) - 1, 1);
   }
-  /* The texts and their lines come when the layers are nearly in place. Their room is always there. */
+  /* The texts and their lines come from the third dent to the last one. Their room is always there. */
   .layer-text {
     padding: 18px calc(1.2 * var(--unit)) 0 0;
   }
   .drawing :is(.layer-text, .leader, .dot) {
-    opacity: clamp(0, 2.5 * var(--open) - 1.5, 1);
+    opacity: clamp(0, 3 * var(--open) - 2, 1);
   }
   .drawing:not([data-state='open']) .layer-text {
     visibility: hidden;
   }
   .drawing[data-moving] .layer-text {
-    transition: visibility 900ms;
+    transition: visibility var(--move-time);
   }
   .toggle {
     display: none;
@@ -344,28 +349,38 @@
   position: relative;
 }
 
-/* 40 small ticks and 4 long ones */
+/* 36 small ticks, and a long one at each dent */
 .scale::before {
   content: '';
   position: absolute;
   inset: 12px -0.5px 21px;
   border-bottom: 1px solid var(--line);
   background:
-    repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px calc((100% - 1px) / 4)),
-    repeating-linear-gradient(90deg, var(--line-soft) 0 1px, transparent 1px calc((100% - 1px) / 40)) bottom / 100% 6px
+    repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px calc((100% - 1px) / 3)),
+    repeating-linear-gradient(90deg, var(--line-soft) 0 1px, transparent 1px calc((100% - 1px) / 36)) bottom / 100% 6px
       no-repeat;
+}
+
+/* The dents: a ring on the line at each long tick, 9px wide */
+.scale::after {
+  content: '';
+  position: absolute;
+  inset: 18px -4.5px 17px;
+  background: radial-gradient(circle at 4.5px 50%, var(--paper) 2.5px, var(--line) 3px 4px, transparent 4.5px) 0 0 /
+    calc((100% - 9px) / 3) 100% repeat-x;
 }
 
 /* The middle of the handle stands on the first tick and on the last one */
 .scale input {
   position: absolute;
+  z-index: 1; /* over the dents */
   inset: 0 calc(var(--handle) / -2);
   width: calc(100% + var(--handle));
   height: 100%;
   margin: 0;
   background: none;
   appearance: none;
-  cursor: grab;
+  cursor: pointer;
 }
 
 .scale input:active {
@@ -383,6 +398,7 @@
   border: 1px solid var(--ink);
   background: linear-gradient(var(--paper), var(--paper)) center / 1px 10px no-repeat var(--ink);
   appearance: none;
+  cursor: grab;
 }
 
 .scale input::-moz-range-thumb {
@@ -392,6 +408,15 @@
   border: 1px solid var(--ink);
   border-radius: 0;
   background: linear-gradient(var(--paper), var(--paper)) center / 1px 10px no-repeat var(--ink);
+  cursor: grab;
+}
+
+.scale input:active::-webkit-slider-thumb {
+  cursor: grabbing;
+}
+
+.scale input:active::-moz-range-thumb {
+  cursor: grabbing;
 }
 
 @media (hover: hover) {

@@ -1,7 +1,7 @@
 // The layers of one app as a stack that comes apart. One number, --open, says how far: at 0 the app faces you in the middle
 // and its layers lie behind it, at 1 it stands at the front right and the layers stand apart behind it. css/drawing.css
-// makes the place of each layer from it. The visitor drags it on a ruler. On a phone the layers stand below each other,
-// app first, and a button opens and closes them.
+// makes the place of each layer from it. The visitor drags it on a ruler with dents in it, and it always comes to rest in
+// one. On a phone the layers stand below each other, app first, and a button opens and closes them.
 import { openCode } from './code-box.js';
 import { make, prefersCalm } from './make.js';
 import { circle, cutLine, line, paint, readCorners, toPoint } from './shapes.js';
@@ -15,6 +15,15 @@ const BESIDE = 8;
 const BORDER = 1;
 // The places of the corners in the list of a layer.
 const [UPPER_RIGHT, LOWER_RIGHT, LOWER_LEFT] = [1, 2, 3];
+// From one dent of the ruler to the next one. Each dent shows more: the app, its layers, the parts in them, the texts.
+// The long ticks and what fades in between two dents (css/drawing.css) go by the same thirds.
+const DENT = 1 / 3;
+// How wide the handle of the slider is, in pixels: --handle in css/drawing.css.
+const HANDLE = 16;
+// How long the layers need for no way at all, and for all of it.
+const MOVE_MS = { least: 250, most: 900 };
+
+const findDent = (amount) => Math.round(amount / DENT) * DENT;
 
 function makeScreen({ film, picture, pictureText }) {
   const video = make('video', {
@@ -97,7 +106,7 @@ function makeToggle({ id, name }) {
   );
 }
 
-// The ruler under the drawing, with a slider on it. A word at its end brings the layers all the way there.
+// The ruler under the drawing, with a slider on it. A press on it, or on a word at its end, brings the layers there.
 function makeRuler({ name }) {
   const makeEnd = (text) =>
     make('button', { class: 'ruler-end', type: 'button', 'aria-label': `${text}: ${name}` }, text);
@@ -119,8 +128,7 @@ function makeRuler({ name }) {
 function sayAmount(amount) {
   if (amount === 0) return 'Assembled';
   if (amount === 1) return 'Exploded';
-  if (amount < 0.35) return 'A little apart';
-  return amount < 0.65 ? 'Half apart' : 'Almost exploded';
+  return amount < 0.5 ? 'A little apart' : 'Almost exploded';
 }
 
 // Where a step stands: on the screen, or at the edge of a part where the light comes in, so it does not cover the word.
@@ -193,6 +201,7 @@ export function makeDrawing(project, onClose) {
   const over = make('svg', { class: 'lines over', 'aria-hidden': 'true' });
   const ratio = project.screen.width / project.screen.height;
   // data-state: "waiting" until it came into view, then "closed" at 0 and "open" from there on.
+  // data-parts: the parts in the layers show, so their buttons can be used.
   const element = make(
     'div',
     { class: 'drawing', 'data-state': 'waiting', style: `--ratio:${ratio};--gaps:${layers.length - 1}` },
@@ -204,6 +213,8 @@ export function makeDrawing(project, onClose) {
   let getTrace = () => null;
   let latestMove = 0;
   let amount = 0; // where the layers are, or where they move to
+  let shown = 0; // where the layers are at this moment
+  let held = null; // what the pointer pressed: the "handle", or the "scale" next to it
 
   function draw() {
     const origin = under.getBoundingClientRect();
@@ -222,6 +233,7 @@ export function makeDrawing(project, onClose) {
     amount = value;
     element.style.setProperty('--open', amount);
     element.dataset.state = amount > 0 ? 'open' : 'closed';
+    element.toggleAttribute('data-parts', amount > DENT);
     toggle.setAttribute('aria-expanded', amount > 0);
     slider.setAttribute('aria-valuetext', sayAmount(amount));
   }
@@ -230,12 +242,15 @@ export function makeDrawing(project, onClose) {
   async function moveTo(value) {
     latestMove += 1;
     const move = latestMove;
+    const time = MOVE_MS.least + (MOVE_MS.most - MOVE_MS.least) * Math.abs(value - shown);
+    element.style.setProperty('--move-time', `${time}ms`);
     element.setAttribute('data-moving', '');
     setAmount(value);
     const moving = element.getAnimations({ subtree: true }).filter((animation) => animation instanceof CSSTransition);
     const follow = () => {
       if (move !== latestMove) return;
-      slider.value = getComputedStyle(element).getPropertyValue('--open');
+      shown = Number(getComputedStyle(element).getPropertyValue('--open'));
+      slider.value = shown;
       draw();
       if (element.hasAttribute('data-moving')) requestAnimationFrame(follow);
     };
@@ -245,30 +260,65 @@ export function makeDrawing(project, onClose) {
   }
 
   let opening = null;
+  function glideTo(value) {
+    if (value === 0) onClose();
+    opening = moveTo(value);
+  }
+
   // Gives true when it is open, and false when the visitor closed it on the way.
   async function open() {
-    if (amount !== 1) opening = moveTo(1);
+    glideTo(1);
     await opening;
     return amount > 0;
   }
 
-  function close() {
-    onClose();
-    moveTo(0);
-  }
+  const close = () => glideTo(0);
 
-  // The visitor has the slider in the hand: the layers are where it is, and nothing moves by itself.
+  // The visitor has the handle in the hand: the layers are where it is, and nothing moves by itself.
   function followHand() {
     latestMove += 1;
     element.removeAttribute('data-moving');
     for (const animation of element.getAnimations()) animation.cancel();
-    setAmount(slider.valueAsNumber);
+    shown = slider.valueAsNumber;
+    setAmount(shown);
     if (amount === 0) onClose();
     draw();
   }
 
-  slider.addEventListener('pointerdown', followHand);
-  slider.addEventListener('input', followHand);
+  function press({ clientX, button }) {
+    if (button !== 0) return;
+    const { left, width } = slider.getBoundingClientRect();
+    const middle = left + HANDLE / 2 + slider.valueAsNumber * (width - HANDLE);
+    held = Math.abs(clientX - middle) <= HANDLE / 2 ? 'handle' : 'scale';
+    if (held === 'handle') followHand();
+  }
+
+  function letGo() {
+    if (held === 'handle') glideTo(findDent(amount));
+    held = null;
+  }
+
+  // A key goes one dent further. Home and End go all the way.
+  function findNextDent(value) {
+    if (value === 0 || value === 1) return value;
+    const next = findDent(amount + (value > shown ? DENT : -DENT));
+    return Math.min(1, Math.max(0, next));
+  }
+
+  // The browser has put the handle at its new place already. Only a hand on the handle keeps it there: after a press on
+  // the scale or a key it goes back, and glides to its dent.
+  function handleInput() {
+    if (held === 'handle') return followHand();
+    const value = slider.valueAsNumber;
+    const dent = held === 'scale' ? findDent(value) : findNextDent(value);
+    slider.value = shown;
+    glideTo(dent);
+  }
+
+  slider.addEventListener('pointerdown', press);
+  slider.addEventListener('input', handleInput);
+  addEventListener('pointerup', letGo);
+  addEventListener('pointercancel', letGo);
   assembled.addEventListener('click', close);
   exploded.addEventListener('click', open);
   toggle.addEventListener('click', () => (amount > 0 ? close() : open()));
