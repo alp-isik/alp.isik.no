@@ -6,7 +6,7 @@ const SIZES = [
   ['desktop', { width: 1440, height: 900 }],
 ];
 const ALBUM_PAGES = [
-  ...['cover', 'hi', 'hello', 'postcard-earth', 'postcard-earth-2', 'chorelog', 'chorelog-2'],
+  ...['cover', 'hi', 'hello', 'meanwhile', 'meanwhile-2', 'chorelog', 'chorelog-2'],
   ...['lever', 'lever-2', 'about', 'next', 'end'],
 ];
 
@@ -100,13 +100,13 @@ test('both looks say the same facts', async ({ page }) => {
   expect(await readLinks('#hello .postcard a')).toEqual(contact);
   expect(await readLinks(`#hello ${isCode}`)).toEqual(code);
   expect(await page.locator('#hello h3').allTextContents()).toEqual(names);
-  for (const [index, id] of ['postcard-earth', 'chorelog', 'lever'].entries()) {
+  for (const [index, id] of ['meanwhile', 'chorelog', 'lever'].entries()) {
     expect(await read(page.locator(`#${id} .what`))).toBe(about[index]);
   }
 });
 
 test('an old address of an album page opens that page in the album', async ({ page }) => {
-  for (const name of ALBUM_PAGES) {
+  for (const name of ['postcard-earth', 'postcard-earth-2', ...ALBUM_PAGES]) {
     await page.goto('about:blank');
     await page.goto(`/#${name}`);
     await expect(page).toHaveURL(`/album/#${name}`);

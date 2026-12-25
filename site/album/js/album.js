@@ -61,8 +61,10 @@ let running = null;
 
 const spreadOf = (place) => (onePage.matches ? pages[place].s : place);
 const placeOfSpread = (s) => (onePage.matches ? pages.findIndex((p) => p.s === s) : s);
+// Meanwhile took the pages of Postcard Earth: a saved link to them still opens.
+const OLD_PAGES = { '#postcard-earth': '#meanwhile', '#postcard-earth-2': '#meanwhile-2' };
 const placeOf = (hash) => {
-  const s = spreads.findIndex((spread) => '#' + spread.id === hash);
+  const s = spreads.findIndex((spread) => '#' + spread.id === (OLD_PAGES[hash] ?? hash));
   return placeOfSpread(s < 0 ? HOME : s);
 };
 const lastPlace = () => (onePage.matches ? pages.length - 1 : LAST);

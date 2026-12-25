@@ -928,6 +928,13 @@ h3 {
 .typed b {
   font-weight: 700;
 }
+/* Who made the pictures inside a picture: small, and under all else */
+.credit {
+  margin-top: 1.4rem;
+  max-width: 23rem;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
 /* The last words lie on the back cover, on a card */
 .card-note {
   position: relative;
