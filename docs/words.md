@@ -8,7 +8,6 @@ Its words stand in `site/index.html`, and those of the projects in `site/black-p
 
 | Words                                                                                                                                    | Where it comes from                                |
 | ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| I studied journalism, flew 100+ flights as cabin crew, and now I build web apps from front to back.                                      | about me                                           |
 | With an A on average in year 1                                                                                                           | about me                                           |
 | Pick a look: Black print, Photo album. In the album only the two names                                                                   |                                                    |
 | Pause the videos, Play the videos                                                                                                        |                                                    |

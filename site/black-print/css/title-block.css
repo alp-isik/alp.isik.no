@@ -32,14 +32,6 @@
   letter-spacing: -0.02em;
 }
 
-.who p {
-  margin-top: 8px;
-  max-width: 34ch;
-  font-size: 1.25rem;
-  line-height: 1.35;
-  text-wrap: balance;
-}
-
 .looking {
   align-self: stretch;
   display: grid;
@@ -147,9 +139,6 @@
   .who h1 {
     font-size: 2.75rem;
   }
-  .who p {
-    font-size: 1.125rem;
-  }
   .looking {
     padding: 14px 16px;
   }
@@ -181,10 +170,6 @@
   }
   .who h1 {
     font-size: 3.5rem;
-  }
-  .who p {
-    margin-top: 4px;
-    font-size: 1.125rem;
   }
   .who,
   .looking {
